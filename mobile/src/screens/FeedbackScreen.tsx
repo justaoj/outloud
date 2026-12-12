@@ -162,6 +162,11 @@ function FeedbackPager({active,deck,run,points,hasV3,outdated}:{active:boolean;d
   // point is not cut), so the hints never shift sideways while swiping between points.
   const [readAllSlot,setReadAllSlot]=useState(false);
   if(readAllShown&&!readAllSlot)setReadAllSlot(true);
+  // Build 143 (John): the first card is measured a frame after the page opens, so the bar first showed without Read all
+  // and then changed. Mount the bar once that first measurement is in (or after 300 ms), so it shows only its final hints.
+  const [hintsReady,setHintsReady]=useState(false);
+  if((measured||!view||truncated)&&!hintsReady)setHintsReady(true);
+  useEffect(()=>{if(hintsReady)return;const timer=setTimeout(()=>setHintsReady(true),300);return()=>clearTimeout(timer);},[hintsReady]);
   const r=regions(frame.compact?760:844),quoteLines=frame.compact?2:3;
   // Reserve measured quote space and visible explanation bullets before giving the title the remaining lines.
   const headlineLines=view?headlineLineBudget(r.r1[1]-r.r1[0],
@@ -225,7 +230,7 @@ function FeedbackPager({active,deck,run,points,hasV3,outdated}:{active:boolean;d
   </PanView></Enter>
   {/* OpenAI Codex, 2026-11-20: pin gesture cues while feedback cards swipe or fade. */}
   {/* Supplied Claude patch, Codex integration 2026-11-20: Read all joins pinned cues when text is cut. */}
-  {footer.visible&&<Animated.View pointerEvents={active&&!showDetail?'box-none':'none'}
+  {footer.visible&&hintsReady&&<Animated.View pointerEvents={active&&!showDetail?'box-none':'none'}
     importantForAccessibility={showDetail?'no-hide-descendants':'auto'} style={[StyleSheet.absoluteFill,footer.style]}>
     <HintRow hints={[...(readAllSlot?[{icon:'h-tap' as const,text:'Read all',onPress:readAllShown?open:undefined,hidden:!readAllShown}]:[]),{icon:'h-spin',text:'Next point'},{icon:'h-dn',text:'Overall Review',nudge:'down'}]}/>
   </Animated.View>}

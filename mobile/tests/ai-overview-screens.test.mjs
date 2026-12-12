@@ -1109,6 +1109,8 @@ test('Feedback shows two regions and opens the whole point when the server flags
    for(const part of ['Mountains left out','You describe only the river','YOU SAID','Seoul is shaped by the Han River.','SAY:','“The river divides the city.”','TRY:','Link the river and the mountains','Explanation','+1.4 pts','Priority 1 of 1','Ordered by how much your score can rise'])
     assert.ok(page.includes(part),part);
    assert.equal(byText(r,'Read all'),undefined,'nothing is cut, so nothing to open');
+   assert.equal(r.root.findAllByType(HintRow).length,0,'the bar waits for the first card measurement, so it never flashes a different set');
+   await act(async()=>new Promise(resolve=>setTimeout(resolve,320)));
    assert.deepEqual(r.root.findByType(HintRow).props.hints.map(h=>[h.text,!!h.hidden]),[['Next point',false],['Overall Review',false]],'with nothing cut, Read all is left out so the hints stay centred');
    improvement.headline='Connect the river and the surrounding mountains';
    // OpenAI Codex, 2026-11-20: an empty explanation gives the headline the remaining region height.
