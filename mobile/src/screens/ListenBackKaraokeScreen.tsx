@@ -48,7 +48,7 @@ const VIEW_SWIPE = FRAME_W / 3;
 const VIEW_FLICK = 0.5; // Build 140 (John): firmer, like the page turns
 const VIEW_EDGE_RESISTANCE = 0.35;
 type TranscriptTouch = { x: number; y: number; transcript: boolean; page: number; position: number; moving: boolean; swipe: boolean; zone: boolean;
-  vx?: number; lastX?: number; lastT?: number };
+  vx?: number; lastX?: number; lastT?: number; back?: boolean };
 type FullSection = { key: string; slide: number; seconds: number | null; pages: { page: KaraokePage; index: number }[] };
 
 export function ListenBackKaraokeScreen({ active = true }: { active?: boolean }) {
@@ -320,6 +320,10 @@ export function ListenBackKaraokeScreen({ active = true }: { active?: boolean })
           return;
         }
         if (view === 'full') return;
+        // Build 144 (John): at the first sentence (nothing above), a downward drag on the transcript goes back like the rest of the page.
+        if (start.transcript && !start.moving && !start.back && (!pages.length || start.page === 0) &&
+          dy >= TRANSCRIPT_DRAG_SLOP * frame.s && dy > Math.abs(dx)) start.back = true;
+        if (start.back) { drag.move(dy / frame.s); return; }
         if (start.transcript) {
           if (!pages.length || (!start.moving && (Math.abs(dy) < TRANSCRIPT_DRAG_SLOP * frame.s || Math.abs(dy) <= Math.abs(dx)))) return;
           if (!start.moving) { start.moving = true; setDragPage(start.page); }
@@ -340,6 +344,11 @@ export function ListenBackKaraokeScreen({ active = true }: { active?: boolean })
         if (view === 'full') {
           if (!start.transcript && dy > Math.abs(dx) && drag.closes(dy / frame.s, releaseVelocity().vy, true)) fadeBack();
           else if (!start.transcript) drag.reset();
+          return;
+        }
+        if (start.back) {
+          if (dy > Math.abs(dx) && drag.closes(dy / frame.s, releaseVelocity().vy, true)) fadeBack();
+          else drag.reset();
           return;
         }
         if (start.transcript) {

@@ -376,6 +376,21 @@ test('vertical transcript swipes browse without playback, word tap plays, and ou
   });
 });
 
+// Build 144 (John): at the first sentence there is nothing above, so a downward drag on the transcript goes back.
+test('a downward drag on the transcript at the first sentence goes back, a short one does not', async () => {
+  setup(); await render(async r => {
+    const area = () => r.root.findByProps({ testID: 'listenTranscriptTouchArea' });
+    await act(async () => { area().props.onTouchStart({ nativeEvent: { pageX: 180, pageY: 300 } });
+      area().props.onTouchMove({ nativeEvent: { pageX: 180, pageY: 360 } });
+      area().props.onTouchEnd({ nativeEvent: { pageX: 180, pageY: 360 } }); });
+    assert.equal(runtime.routes.length, 0, 'a short drag springs back');
+    await act(async () => { area().props.onTouchStart({ nativeEvent: { pageX: 180, pageY: 300 } });
+      area().props.onTouchMove({ nativeEvent: { pageX: 180, pageY: 460 } });
+      area().props.onTouchEnd({ nativeEvent: { pageX: 180, pageY: 460 } }); });
+    assert.equal(runtime.routes.at(-1)?.[0], 'full', 'past the threshold it returns to Overall Review');
+  });
+});
+
 test('the transcript follows a finger before release while controls stay fixed', async () => {
   setup();
   runtime.reducedMotion = false;
