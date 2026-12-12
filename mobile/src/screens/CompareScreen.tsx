@@ -16,7 +16,7 @@ import { createThemedStyles, useTheme } from '../design/theme';
 import { Dialog, HintRow, PageSurface, RecordButton } from '../design/ui';
 import { summarizeTake } from '../domain/analysis';
 import { fmt } from '../domain/format';
-import { BACK_T, PAGE_TURN } from '../domain/gestures';
+import { BACK_T, pageTurn } from '../domain/gestures';
 import { buildLines } from '../domain/lines';
 import { partSeconds, runAttemptIds, type Run } from '../domain/run';
 import { scorablePoints } from '../domain/words';
@@ -149,8 +149,9 @@ export function CompareScreen() {
           askToDiscard();
           return;
         }
-        if (horizontal && (g.dx / frame.s < -PAGE_TURN || g.vx < -1)) selectTake('new');
-        else if (horizontal && (g.dx / frame.s > PAGE_TURN || g.vx > 1)) selectTake('old');
+        const step = horizontal ? pageTurn(g.dx / frame.s, g.vx / frame.s) : 0;
+        if (step === 1) selectTake('new');
+        else if (step === -1) selectTake('old');
         else swipe.settle();
       }}
       onTerminate={()=>{panAxis.current=null;swipe.settle();}}>

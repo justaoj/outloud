@@ -30,7 +30,7 @@ import { Dialog, HintRow, IDLE_WAVE, PageSurface, RecordButton, RecordRing, Wave
 import type { IconKey } from '../domain/analysis';
 import { AUDIENCES } from '../domain/presentationRequirements';
 import { fmt, quote } from '../domain/format';
-import { BACK_FADE_Y, BACK_T, PAGE_TURN, REVIEW_PAGE_SWIPE, PAGE_OPEN_MS } from '../domain/gestures';
+import { BACK_FADE_Y, BACK_T, pageTurn, REVIEW_PAGE_SWIPE, PAGE_OPEN_MS } from '../domain/gestures';
 import { randomUUID } from 'expo-crypto';
 import { API_URL } from '../services/api';
 import { useBugReportRecordingGuard } from '../features/recording/bugReportGuard';
@@ -382,7 +382,7 @@ function QA({ model,qa,archived,active,previewing,pageDy,pageClosingRef }: {
   };
   // Build 102 (John): closing Q&A hands its hint bar to the page beneath while it fades, so that page's hints are
   // already there when Q&A is gone (they used to appear only after the fade).
-  usePageFooter(active && !previewing, pageDy, nav.from === 'full' ? 'full' : 'review');
+  const footer = usePageFooter(active && !previewing, pageDy, nav.from === 'full' ? 'full' : 'review');
   const back = useCallback(() => {
     if (rec || count) return;
     questionSwipe.cancel();
@@ -506,7 +506,7 @@ function QA({ model,qa,archived,active,previewing,pageDy,pageClosingRef }: {
     },
     onRelease: (_e: GestureResponderEvent,gs: PanResponderGestureState) => {
       if (pageClosingRef.current) return;
-      if (g.current === 'x') { if (Math.abs(gs.dx / frame.s) > PAGE_TURN) goQ(gs.dx < 0 ? 1 : -1); else questionSwipe.settle(); }
+      if (g.current === 'x') { const step = pageTurn(gs.dx / frame.s, gs.vx / frame.s); if (step) goQ(step); else questionSwipe.settle(); }
       else if (subpage === 'transcript' && transcriptDy.get() > BACK_T) closeTranscript();
       else if (subpage === 'transcript') transcriptDy.set(withTiming(0, { duration: REVIEW_PAGE_SWIPE.resetMs, easing: EASE_SCREEN }));
       else if (phase === 'review' && resultDy.get() > BACK_T) returnToQuestion();
@@ -654,7 +654,9 @@ function QA({ model,qa,archived,active,previewing,pageDy,pageClosingRef }: {
                   <View style={styles.verdictBarLabels}>{(['Missed','Partly','Answered'] as const).map(label=><Txt key={label} style={[styles.verdictBarLabel,{color:c.tertiary}]}>{label}</Txt>)}</View>
                 </View>
                 {ans&&<Pressable accessibilityRole="button" accessibilityLabel={ui("Play your recorded answer")} onPress={playAnswer} style={[styles.playChip,styles.reviewPlay]}><Glyph name={player.playingKey==='a'+key?'p-pause':'p-play'} size={15}/><Txt style={styles.playText}>{'Your answer · '+fmt(ans.durationMs/1000)}</Txt></Pressable>}
-                <View style={styles.nextTime}><Txt style={[styles.over,{color:c.tertiary}]}>NEXT TIME</Txt><Txt verbatim={!!result?.clarify && !short} style={styles.nextTimeText}>{silent?'We didn’t hear an answer. Record it again and speak clearly.':short?'Answer for at least 8 seconds.':result?.clarify||'Keep the answer clear and tied to the question.'}</Txt></View>
+                {/* Build 145 (John): NEXT TIME only for a reviewed answer, with its own advice; no generic filler while it is
+                    still being reviewed, after a failed review, or when the review gave no advice. */}
+                {(silent||short||!!result?.clarify)&&<View style={styles.nextTime}><Txt style={[styles.over,{color:c.tertiary}]}>NEXT TIME</Txt><Txt verbatim={!!result?.clarify && !short} style={styles.nextTimeText}>{silent?'We didn’t hear an answer. Record it again and speak clearly.':short?'Answer for at least 8 seconds.':result?.clarify}</Txt></View>}
                 {ans?.status==='judging'&&<Row icon="i-wave" k="Answer review" t="Transcribing and reviewing your answer…"/>}
                 {active && part === 1 && ans?.status === 'judging' && <TypingDots color={c.accent} bubble={c.accentSoft} />}
                 {ans?.status==='error'&&!archived&&<Pressable accessibilityRole="button" onPress={()=>void judge(key,i,part,ans)}><Row icon="i-flag" k="Couldn’t review this answer" t={(ans.error||'')+' Tap to try again.'}/></Pressable>}
@@ -731,8 +733,12 @@ function QA({ model,qa,archived,active,previewing,pageDy,pageClosingRef }: {
         confirm="Retry" onConfirm={()=>{if(answerAsk){const a=answerAsk;setAnswerAsk(null);void judge(a.k,a.qi,a.p,a.a,true);}else void qa.confirm();}}
         onCancel={()=>{setAnswerAsk(null);qa.cancel();}}/>}
     {/* OpenAI Codex, 2026-11-20: Q&A cards move independently of their gesture cues. */}
-    {(active||previewing)&&!answerConsent&&!qa.ask&&!answerAsk&&
-      <HintRow hints={hints} />}
+    {/* Build 145: no Q&A hints during the pull preview; Overall Review's fade out instead, so only one bar shows. */}
+    {active&&!previewing&&!answerConsent&&!qa.ask&&!answerAsk&&
+      // Build 145 (John): the bar fades out as Q&A is dragged away, so it never overlaps the hints fading in beneath.
+      <Animated.View pointerEvents="box-none" style={[StyleSheet.absoluteFill, active && !previewing ? footer.style : null]}>
+        <HintRow hints={hints} />
+      </Animated.View>}
     </>
   );
 }

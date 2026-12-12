@@ -5,7 +5,7 @@ import Animated, { runOnJS, useAnimatedStyle, useSharedValue, withTiming } from 
 import { Enter, Txt, useFrame } from '../design/frame';
 import { Glyph, UIIcon } from '../design/icons';
 import { EASE_SCREEN, F, FRAME_H, FRAME_W, PRESENTATION_TITLE } from '../design/tokens';
-import { BACK_FADE_Y, REVIEW_PAGE_SWIPE, PAGE_OPEN_MS } from '../domain/gestures';
+import { BACK_FADE_Y, qaPullProgress, REVIEW_PAGE_SWIPE, PAGE_OPEN_MS } from '../domain/gestures';
 import { useTheme } from '../design/theme';
 import { HintRow, PageSurface } from '../design/ui';
 import { useTileEntrance } from '../design/motion';
@@ -43,6 +43,10 @@ export function OverviewScreen({active=true}:{active?:boolean}) {
   const tileRefs=useRef(new Map<number, View>());
   const footer=usePageFooter(active,fadeY,nav.from==='rehearse'?'rehearse':'home');
   const leaving=useRef(false);
+  // Build 145 (John): pulling Q&A up fades these hints out by halfway, so they never overlap the Q&A page coming in.
+  const qaHintFade=useSharedValue(0);
+  const qaHintStyle=useAnimatedStyle(()=>({opacity:Math.max(0,1-2*qaHintFade.value)}));
+  useEffect(()=>{if(active)qaHintFade.set(0);},[active,qaHintFade]);
   const dragDirection=useRef<'up' | 'down' | null>(null);
   const [peek, setPeek] = useState<SlidePeek | null>(null);
   if (!active && peek) setPeek(null);
@@ -140,13 +144,14 @@ export function OverviewScreen({active=true}:{active?:boolean}) {
   // OpenAI Codex, 2026-11-19: Listen Back returns to this screen, regardless of how Full Review was opened.
   const openListen=()=>go('listen',{deckId:model.deck.id,sel:nav.sel,from:'full'});
   const openQA=()=>go('qa',{deckId:model.deck.id,sel:nav.sel,from:'full'});
-  const resetSwipe=()=>drag.reset();
+  const resetSwipe=()=>{drag.reset();qaHintFade.set(withTiming(0,{duration:REVIEW_PAGE_SWIPE.resetMs,easing:EASE_SCREEN}));};
   const fromRehearsal = nav.from === 'rehearse';
   const sharedTitleEntry = fromRehearsal || nav.from === 'wait';
   const pageMove = (g: { dx: number; dy: number }) => {
     const direction = dragDirection.current ??= g.dy < 0 ? 'up' : 'down';
     if (direction === 'up') {
       qaPull?.update({ deckId: model.deck.id, sel: nav.sel, from: 'full' }, -g.dy/frame.s, frame.compact ? 760 : FRAME_H);
+      if (qaPull) qaHintFade.set(qaPullProgress(-g.dy/frame.s, frame.compact ? 760 : FRAME_H));
     } else drag.move(g.dy/frame.s);
   };
   const pageRelease = (g: { dy: number; vy: number }) => {
@@ -155,7 +160,10 @@ export function OverviewScreen({active=true}:{active?:boolean}) {
     const direction=dragDirection.current ?? (distance < 0 ? 'up' : 'down');
     dragDirection.current=null;
     if (direction === 'up') {
-      if (qaPull) qaPull.release(-distance, -g.vy/frame.s);
+      if (qaPull) {
+        const opens = qaPull.release(-distance, -g.vy/frame.s);
+        qaHintFade.set(withTiming(opens ? 1 : 0, { duration: REVIEW_PAGE_SWIPE.resetMs, easing: EASE_SCREEN }));
+      }
       else if (distance < -REVIEW_PAGE_SWIPE.distance) { leaving.current=true; openQA(); }
     } else if (drag.water ? drag.closes(distance, g.vy) : distance > REVIEW_PAGE_SWIPE.distance) {
       leaving.current=true;
@@ -279,8 +287,10 @@ export function OverviewScreen({active=true}:{active?:boolean}) {
       color={tiles[peek.slide]?.score != null ? scoreLevelColor(tiles[peek.slide].level, c) : c.surface} />}
   </PanView></Enter>
   {/* OpenAI Codex, 2026-11-20: review content fades without moving its gesture cues. */}
-  {footer.visible&&<Animated.View pointerEvents={active ? 'box-none' : 'none'} style={[StyleSheet.absoluteFill,footer.style]}>
-    <HintRow hints={[{icon:'h-up',text:'Q&A',nudge:'up',onPress:openQA},{icon:'h-dn',text:nav.from==='rehearse'?'Slide preview':'Home',nudge:'down'}]}/>
+  {footer.visible&&<Animated.View pointerEvents="box-none" style={[StyleSheet.absoluteFill,qaHintStyle]}>
+    <Animated.View pointerEvents={active ? 'box-none' : 'none'} style={[StyleSheet.absoluteFill,footer.style]}>
+      <HintRow hints={[{icon:'h-up',text:'Q&A',nudge:'up',onPress:openQA},{icon:'h-dn',text:nav.from==='rehearse'?'Slide preview':'Home',nudge:'down'}]}/>
+    </Animated.View>
   </Animated.View>}
   </>;
 }
