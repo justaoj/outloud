@@ -412,7 +412,7 @@ function ReviewCard({issue,meta,count}:{issue:ReviewIssue;meta:string;count:stri
  const kicker=(text:string,color:string)=><ReviewText style={[styles.kicker,{color,fontSize:12.5,lineHeight:16}]}>{text}</ReviewText>;
  return <View style={[styles.card,{padding:18,borderRadius:22,borderColor:c.hair,backgroundColor:c.surface06}]}>
   <View style={[styles.cardTop,{gap:8}]}>{kicker(`${meta} · ${count.toUpperCase()}`,c.secondary)}
-   {!!issue.gain&&<ReviewText numberOfLines={1} style={[styles.gain,{color:c.accent,backgroundColor:c.accentSoft}]}>{`+${issue.gain} pts`}</ReviewText>}</View>
+   {!!issue.gain&&<View style={[styles.gain,{backgroundColor:c.accentSoft}]}><ReviewText numberOfLines={1} style={[styles.gainText,{color:c.accent}]}>{`+${issue.gain} pts`}</ReviewText></View>}</View>
   <ReviewText verbatim style={[styles.headline,{color:c.text,marginTop:8,fontSize:22,lineHeight:28}]}>{issue.headline}</ReviewText>
   {!!issue.explanation.length&&<View style={{marginTop:8}}><Bullets items={issue.explanation} color={c.secondary} dot={c.tertiary} size={15} line={21}/></View>}
   {!!issue.quote&&<View style={[styles.said,{borderRadius:16,marginTop:14,padding:12,paddingHorizontal:14,backgroundColor:c.surface08}]}>{kicker('YOU SAID',c.tertiary)}
@@ -476,7 +476,9 @@ const styles=StyleSheet.create({
  box:{flex:1,minHeight:0,marginTop:14,marginHorizontal:-CONTENT_INSET,overflow:'hidden'},reviewPage:{position:'absolute',top:0,bottom:0,width:REVIEW_WIDTH},reviewScroll:{flex:1},track:{position:'absolute',top:0,bottom:0,left:CONTENT_INSET},reviewScrollContent:{paddingBottom:16},
  card:{borderRadius:22,borderWidth:1},cardTop:{flexDirection:'row',alignItems:'center',justifyContent:'space-between',gap:8},
  kicker:{flexShrink:1,fontFamily:F.bold,letterSpacing:1.1},
- gain:{flexShrink:0,fontFamily:F.bold,fontSize:13,lineHeight:18,includeFontPadding:false,textAlign:'center',borderRadius:999,paddingHorizontal:9,paddingVertical:2,overflow:'hidden'},
+ // Build 142 (John): the pill is a View so Android's font padding cannot clip the text inside it.
+ gain:{flexShrink:0,borderRadius:999,paddingHorizontal:9,paddingVertical:3,alignItems:'center',justifyContent:'center'},
+ gainText:{fontFamily:F.bold,fontSize:13,includeFontPadding:false,textAlignVertical:'center',textAlign:'center'},
  headline:{fontFamily:F.display,letterSpacing:-0.2},bullet:{flexDirection:'row',alignItems:'flex-start',gap:10},bulletDot:{width:5,height:5,borderRadius:3},
  bulletText:{flex:1,minWidth:0,fontFamily:F.medium},said:{borderRadius:16},quote:{fontFamily:F.medium},try:{borderRadius:16,borderWidth:1.5},
  example:{fontFamily:F.semibold},split:{height:1,opacity:0.35},status:{fontFamily:F.semibold},bodyText:{fontFamily:F.medium},

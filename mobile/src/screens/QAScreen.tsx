@@ -22,6 +22,7 @@ import Animated, { Easing, cancelAnimation, runOnJS, useAnimatedStyle, useShared
 import { Enter, Txt, useFrame } from '../design/frame';
 import { Glyph, UIIcon } from '../design/icons';
 import { PanView } from '../design/PanView';
+import { EdgePull, type Edges } from '../design/EdgePull';
 import { MiniSlide } from '../design/SlideCard';
 import { C, EASE_SCREEN, F, TONE } from '../design/tokens';
 import { createThemedStyles, useTheme } from '../design/theme';
@@ -149,6 +150,11 @@ function QA({ model,qa,archived,active,previewing,pageDy,pageClosingRef }: {
   const reviewScrollY = useRef(0);
   const chatScrollY = useRef(0);
   const transcriptScrollY = useRef(0);
+  // Build 142 (John): Android's scroll views keep a touch that starts inside them, so each box carries an EdgePull that
+  // hands a downward drag at its top to this page's swipe (see design/EdgePull.tsx).
+  const transcriptEdges = useSharedValue<Edges>({ on: true, top: true, bottom: false });
+  const reviewEdges = useSharedValue<Edges>({ on: true, top: true, bottom: false });
+  const chatEdges = useSharedValue<Edges>({ on: true, top: true, bottom: false });
   const backExiting = useRef(false);
   const player = useSegmentPlayer();
   useLayoutEffect(() => () => {
@@ -418,6 +424,7 @@ function QA({ model,qa,archived,active,previewing,pageDy,pageClosingRef }: {
     stopSpeak(); player.stop();
     transcriptDy.set(BACK_FADE_Y);
     transcriptScrollY.current = 0;
+    transcriptEdges.set({ on: true, top: true, bottom: false });
     setSubpage('transcript');
   };
   useEffect(() => {
@@ -446,8 +453,8 @@ function QA({ model,qa,archived,active,previewing,pageDy,pageClosingRef }: {
     }));
   };
   useEffect(() => { if (phase !== 'review') resultDy.set(0); }, [phase, resultDy]);
-  useEffect(() => { reviewScrollY.current = 0; }, [i, part]);
-  useEffect(() => { chatScrollY.current = 0; }, [i, part, language, Q?.question, Q?.follow_up]);
+  useEffect(() => { reviewScrollY.current = 0; reviewEdges.set({ ...reviewEdges.get(), top: true }); }, [i, part, reviewEdges]);
+  useEffect(() => { chatScrollY.current = 0; chatEdges.set({ ...chatEdges.get(), top: true }); }, [i, part, language, Q?.question, Q?.follow_up, chatEdges]);
   const g = useRef<'x' | 'y' | null>(null);
   const busy = rec || !!count;
   const gestureThreshold = 14 * frame.s;
@@ -522,6 +529,21 @@ function QA({ model,qa,archived,active,previewing,pageDy,pageClosingRef }: {
       g.current = null;
     },
   };
+  useEffect(() => {
+    reviewEdges.set({ ...reviewEdges.get(), on: !busy });
+    chatEdges.set({ ...chatEdges.get(), on: !busy });
+  }, [busy, chatEdges, reviewEdges]);
+  const noTouch = {} as GestureResponderEvent;
+  const pullMove = (dyPx: number) => {
+    if ((busy && subpage !== 'transcript') || backExiting.current || pageClosingRef.current) return;
+    g.current = 'y';
+    pan.onMove(noTouch, { dx: 0, dy: dyPx } as PanResponderGestureState);
+  };
+  const pullEnd = (dyPx: number, vy: number, canceled: boolean) => {
+    if (backExiting.current || pageClosingRef.current || g.current !== 'y') return;
+    if (canceled) { pan.onTerminate(); return; }
+    pan.onRelease(noTouch, { dx: 0, dy: dyPx, vy } as PanResponderGestureState);
+  };
   useBack(active, () => {
     if (subpage === 'transcript' && !pageClosingRef.current && !backExiting.current) { closeTranscript(); return true; }
     if (busy || pageClosingRef.current || backExiting.current) return true;
@@ -556,8 +578,11 @@ function QA({ model,qa,archived,active,previewing,pageDy,pageClosingRef }: {
     : [...(!Q||last ? [] : [{ icon: 'h-spin' as const, text: 'Next', onPress: active ? () => goQ(1, false) : undefined }]), { icon: 'h-dn', text: phase === 'review' ? 'Question' : subpage === 'followup' ? 'Answer review' : nav.from === 'full' ? 'Overall Review' : 'Slide feedback', nudge: 'down', onPress: !active ? undefined : phase === 'review' ? returnToQuestion : subpage === 'followup' ? returnFromFollowup : () => { if (!pageClosingRef.current) back(); } }];
   const result = answerWaiting ? undefined : displayedAnswer.value;
   const transcriptPreview = savedAnswer?.result?.transcript.text.trim();
-  const short = result?.verdict === 'too_short';
-  const verdict = !result ? null : short ? { text: 'Too short', tone: TONE.plain, icon: 'i-clock' as IconKey }
+  // Build 142 (John): an answer with no words heard gets no coaching; it only asks for the answer again.
+  const silent = !!result && result.verdict !== 'too_short' && !/[\p{L}\p{N}]/u.test((transcriptPreview ?? '').replace(/\((?:silence|inaudible|no speech)[^)]*\)|\[[^\]]*\]/giu, ''));
+  const short = result?.verdict === 'too_short' || silent;
+  const verdict = !result ? null : silent ? { text: 'No answer heard', tone: TONE.plain, icon: 'i-clock' as IconKey }
+    : short ? { text: 'Too short', tone: TONE.plain, icon: 'i-clock' as IconKey }
     : result.verdict === 'answered' ? { text: 'Answered', tone: TONE.good, icon: 'i-check' as IconKey } : { text: 'Partly answered', tone: TONE.warn, icon: 'i-flag' as IconKey };
 
   return (
@@ -588,8 +613,9 @@ function QA({ model,qa,archived,active,previewing,pageDy,pageClosingRef }: {
             <Animated.View style={[styles.stage, slideStyle]}>
               <View style={StyleSheet.absoluteFill} pointerEvents={phase==='review'?'none':'auto'} importantForAccessibility={phase==='review'?'no-hide-descendants':'auto'}>
               <View style={[styles.chat,{top:CHAT_TOP,height:layout.chatHeight}]}>
+                <EdgePull edges={chatEdges} slop={12*frame.s} onMove={pullMove} onEnd={pullEnd}>
                 <FitBox key={JSON.stringify([jobId,i,part,language,Q.question,part?Q.follow_up:''])} height={layout.chatHeight}
-                  onScrollY={y=>{chatScrollY.current=y;}}>
+                  onScrollY={y=>{chatScrollY.current=y;chatEdges.set({...chatEdges.get(),top:y<=1});}}>
                   <ChatQuestion name={panelist(i)} slideNumber={Q.slide_index+1} slideTitle={deck.slides[Q.slide_index]?.title??''}
                     slide={(w,h)=><MiniSlide hue={deck.hue} page={deck.pages[Q.slide_index]} title={deck.slides[Q.slide_index]?.title ?? ''} width={w} height={h} radius={10} />}
                     question={quote(Q.question)} followUp={part===1?quote(Q.follow_up):null} recording={rec} countdown={!!count} speechReady={questionReady}
@@ -598,6 +624,7 @@ function QA({ model,qa,archived,active,previewing,pageDy,pageClosingRef }: {
                     followLabel={ui((hearing('f' + i) ? 'Stop the follow-up: ' : 'Hear the follow-up: ') + Q.follow_up)}
                     onFollow={()=>{if(!rec)speak(Q.follow_up,'f'+i);}} playing={hearing(part===1?'f'+i:'q'+i)} last={last}/>
                 </FitBox>
+                </EdgePull>
               </View>
               <Pressable accessibilityRole={ans&&!rec?'button':undefined} accessibilityLabel={ans&&!rec?ui('View answer review'):undefined} disabled={!ans||rec}
                 onPress={()=>{stopSpeak();player.stop();setQuestionViewKey(null);}}
@@ -612,8 +639,9 @@ function QA({ model,qa,archived,active,previewing,pageDy,pageClosingRef }: {
               </Pressable>
               </View>
               {phase==='review'&&<Animated.View style={[styles.resultOverlay,{backgroundColor:c.bg},resultFade]}>
-              <ScrollView style={[styles.reviewLayout,{bottom:resultScrollBottom}]} contentContainerStyle={styles.reviewContent} showsVerticalScrollIndicator={false}
-                onScroll={event=>{reviewScrollY.current=event.nativeEvent.contentOffset.y;}} scrollEventThrottle={16}>
+              <EdgePull edges={reviewEdges} slop={12*frame.s} onMove={pullMove} onEnd={pullEnd} style={[styles.reviewLayout,{bottom:resultScrollBottom}]}>
+              <ScrollView style={styles.fill} contentContainerStyle={styles.reviewContent} showsVerticalScrollIndicator={false}
+                onScroll={event=>{reviewScrollY.current=event.nativeEvent.contentOffset.y;reviewEdges.set({...reviewEdges.get(),top:reviewScrollY.current<=1});}} scrollEventThrottle={16}>
                 <View style={styles.reviewVerdict}>
                   <Txt style={[styles.reviewVerdictText,{color:short?c.tertiary:verdict?.tone.fg??c.secondary}]}>{verdict?.text??(ans?.status==='judging'?'Reviewing answer':'Answer saved')}</Txt>
                   <View style={styles.reviewBar}>{(['Missed','Partly','Answered'] as const).map(label=>{
@@ -623,7 +651,7 @@ function QA({ model,qa,archived,active,previewing,pageDy,pageClosingRef }: {
                   <View style={styles.verdictBarLabels}>{(['Missed','Partly','Answered'] as const).map(label=><Txt key={label} style={[styles.verdictBarLabel,{color:c.tertiary}]}>{label}</Txt>)}</View>
                 </View>
                 {ans&&<Pressable accessibilityRole="button" accessibilityLabel={ui("Play your recorded answer")} onPress={playAnswer} style={[styles.playChip,styles.reviewPlay]}><Glyph name={player.playingKey==='a'+key?'p-pause':'p-play'} size={15}/><Txt style={styles.playText}>{'Your answer · '+fmt(ans.durationMs/1000)}</Txt></Pressable>}
-                <View style={styles.nextTime}><Txt style={[styles.over,{color:c.tertiary}]}>NEXT TIME</Txt><Txt verbatim={!!result?.clarify && !short} style={styles.nextTimeText}>{short?'Answer for at least 8 seconds.':result?.clarify||'Keep the answer clear and tied to the question.'}</Txt></View>
+                <View style={styles.nextTime}><Txt style={[styles.over,{color:c.tertiary}]}>NEXT TIME</Txt><Txt verbatim={!!result?.clarify && !short} style={styles.nextTimeText}>{silent?'We didn’t hear an answer. Record it again and speak clearly.':short?'Answer for at least 8 seconds.':result?.clarify||'Keep the answer clear and tied to the question.'}</Txt></View>
                 {ans?.status==='judging'&&<Row icon="i-wave" k="Answer review" t="Transcribing and reviewing your answer…"/>}
                 {active && part === 1 && ans?.status === 'judging' && <TypingDots color={c.accent} bubble={c.accentSoft} />}
                 {ans?.status==='error'&&!archived&&<Pressable accessibilityRole="button" onPress={()=>void judge(key,i,part,ans)}><Row icon="i-flag" k="Couldn’t review this answer" t={(ans.error||'')+' Tap to try again.'}/></Pressable>}
@@ -639,6 +667,7 @@ function QA({ model,qa,archived,active,previewing,pageDy,pageClosingRef }: {
                   </Pressable>
                 </View>
               </ScrollView>
+              </EdgePull>
               </Animated.View>}
             </Animated.View>
           </>}
@@ -674,8 +703,9 @@ function QA({ model,qa,archived,active,previewing,pageDy,pageClosingRef }: {
               <Txt style={styles.title}>Transcript</Txt>
               <Txt verbatim style={styles.label}>{Q ? presenterHeader : ui('Your answer')}</Txt>
             </View>
-            <ScrollView style={[styles.transcriptScroll,frame.compact&&{bottom:60}]} contentContainerStyle={styles.transcriptContent}
-              showsVerticalScrollIndicator={false} onScroll={event=>{transcriptScrollY.current=event.nativeEvent.contentOffset.y;}} scrollEventThrottle={16}>
+            <EdgePull edges={transcriptEdges} slop={12*frame.s} onMove={pullMove} onEnd={pullEnd} style={[styles.transcriptScroll,frame.compact&&{bottom:60}]}>
+            <ScrollView style={styles.fill} contentContainerStyle={styles.transcriptContent}
+              showsVerticalScrollIndicator={false} onScroll={event=>{transcriptScrollY.current=event.nativeEvent.contentOffset.y;transcriptEdges.set({...transcriptEdges.get(),top:transcriptScrollY.current<=1});}} scrollEventThrottle={16}>
               <Txt style={[styles.over,{color:c.tertiary}]}>{part===1?'FOLLOW-UP QUESTION':'QUESTION'}</Txt>
               <Txt verbatim style={styles.transcriptQuestion}>{Q ? quote(part===1?Q.follow_up:Q.question) : ''}</Txt>
               {ans&&<Pressable accessibilityRole="button" accessibilityLabel={ui('Play your recorded answer')} onPress={playAnswer} style={[styles.playChip,styles.reviewPlay]}>
@@ -686,6 +716,7 @@ function QA({ model,qa,archived,active,previewing,pageDy,pageClosingRef }: {
               {!!result?.did && !short && <Row icon="i-check" k={language === 'ko' ? '잘한 점' : 'What you covered'} t={result.did} verbatim />}
               {!!result?.evidence && !short && <Row icon="i-bubble" k={language === 'ko' ? '답변 근거' : 'Answer evidence'} t={result.evidence} verbatim />}
             </ScrollView>
+            </EdgePull>
           </Animated.View>}
         </Animated.View>
       </PanView>
@@ -801,6 +832,7 @@ const styles = createThemedStyles({
   askBubble:{top:196,borderWidth:1,borderRadius:22,padding:16},
   answerBubble:{position:'absolute',left:16,right:16,top:520,height:100,borderWidth:1,borderRadius:20,paddingHorizontal:16,paddingVertical:14,justifyContent:'center',gap:8},
   answerPlaceholderText:{fontFamily:F.medium,fontSize:15,lineHeight:21},
+  fill: { flex: 1 },
   reviewLayout: { position: 'absolute', left: 24, right: 24, top: 0, bottom: 0 },
   reviewContent: { flexGrow: 1, justifyContent: 'space-between', gap: 16, paddingBottom: 12 },
   reviewVerdict: { gap: 12 },

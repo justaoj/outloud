@@ -4,6 +4,7 @@ import { resolve as domainResolve } from './domain-loader.mjs';
 export { load } from './domain-loader.mjs';
 const native = new URL('./recording-cues-runtime-native.mjs', import.meta.url).href;
 export function resolve(specifier, context, nextResolve) {
+  if (specifier.endsWith('/EdgePull')) return { url: new URL('./edge-pull-stub.mjs', import.meta.url).href, shortCircuit: true };
   if (specifier === './serverDeck' && context.parentURL?.endsWith('/useSlideProfiles.ts'))
     return { url: new URL('./cue-server-deck.mjs', import.meta.url).href, shortCircuit: true };
   if (specifier.endsWith('/modules/outloud-recorder') || specifier.endsWith('/recording/incremental') || specifier.endsWith('/recording/LiveFeedbackPanel'))

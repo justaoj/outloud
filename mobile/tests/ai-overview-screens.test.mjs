@@ -156,7 +156,8 @@ test('compact Review wraps slide text, scrolls long feedback, and preserves navi
  try{await render(ReviewScreen,{},async r=>{
   const gain=r.root.findAllByType('text').find(n=>n.children.join('')==='+13.3 pts');
   assert.equal(gain?.props.numberOfLines,1);
-  assert.equal(gain.props.style.flat().find(style=>style?.borderRadius===999)?.flexShrink,0);
+  let pill=gain.parent;while(pill&&!(Array.isArray(pill.props.style)&&pill.props.style.flat().some(st=>st?.borderRadius===999)))pill=pill.parent;
+  assert.equal(pill.props.style.flat().find(style=>style?.borderRadius===999)?.flexShrink,0,'the pill is a View around the text');
   const scroll=()=>r.root.findByProps({testID:'slide-review-page-0'}).findByType('scroll');
   const box=r.root.findAllByType('animated').find(n=>n.props.onLayout);
   await act(async()=>box.props.onLayout({nativeEvent:{layout:{y:165,height:483}}}));
