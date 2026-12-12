@@ -51,9 +51,7 @@ function MotionIcon({ children, kind }: { children: ReactNode; kind: IconMotion 
   });
   return <Animated.View pointerEvents="none" style={motion}>{children}</Animated.View>;
 }
-const HINT_LAYOUT = Reanimated.LinearTransition?.duration?.(200);
 const HINT_IN = Reanimated.FadeIn?.duration?.(160);
-const HINT_OUT = Reanimated.FadeOut?.duration?.(120);
 /** Hints already on screen when a row mounts appear with their page, not with their own fade. */
 function SkipFirstEntering({ children }: { children: ReactNode }) {
   const Config = Reanimated.LayoutAnimationConfig;
@@ -62,14 +60,14 @@ function SkipFirstEntering({ children }: { children: ReactNode }) {
 export function HintRow({ hints, gap = 18, style }: { hints: Hint[]; gap?: number; style?: StyleProp<ViewStyle> }) {
   const ui = useUiText();
   const frame = useFrame();
-  // Build 142 (John): the row is always centred on the hints it shows. A hint that comes or goes fades, and the others
-  // slide to their new centred places instead of jumping (hidden hints take no room).
+  // Build 143 (John): the row is always centred on the hints it shows (hidden hints take no room). Hints never move:
+  // no layout animation, only a new hint fading in place (opacity only, never on mount).
   const shown = hints.filter(h => !h.hidden);
   return <View pointerEvents={shown.some(h => h.onPress) ? 'box-none' : 'none'} style={[s.hints, frame.compact && { bottom: 12 }, { gap }, style]}>
     <SkipFirstEntering>{shown.map(h => {
       const content = <><HintIcon hint={h} /><Txt style={s.hintText}>{h.text}</Txt></>;
       const rowStyle = [s.hint, { gap: gap === 16 ? 5 : 6 }];
-      return <Animated.View key={h.icon + h.text} layout={HINT_LAYOUT} entering={HINT_IN} exiting={HINT_OUT}>
+      return <Animated.View key={h.icon + h.text} entering={HINT_IN}>
         {h.onPress
           ? <Pressable accessibilityRole="button" accessibilityLabel={ui(h.text)} onPress={h.onPress} style={[rowStyle, { minHeight: 44 }]}>{content}</Pressable>
           : <View style={rowStyle}>{content}</View>}
