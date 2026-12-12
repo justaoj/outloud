@@ -18,7 +18,7 @@ import { useUiText } from '../design/language';
 import { HintRow, PageSurface } from '../design/ui';
 import { MiniSlide } from '../design/SlideCard';
 import { fmt } from '../domain/format';
-import { BACK_FADE_Y, REVIEW_PAGE_SWIPE, PAGE_OPEN_MS } from '../domain/gestures';
+import { BACK_FADE_Y, PAGE_FLICK, PAGE_TURN, REVIEW_PAGE_SWIPE, PAGE_OPEN_MS } from '../domain/gestures';
 import { compactFeedbackRows } from '../features/feedback/compactFeedbackRows';
 import { slideText } from '../domain/lines';
 import { covers, fillerTotal } from '../domain/words';
@@ -48,8 +48,6 @@ const PAGE_STRIDE=REVIEW_WIDTH+PAGE_GAP;
 const ISSUE_SWIPE_MS=220;
 const EDGE_RESISTANCE=0.35;
 // Build 140 (John): a flick must be quicker and longer before it turns the page or leaves the slide.
-const FLICK_VELOCITY=0.5;
-const FLICK_MIN_X=48;
 const SLIDE_EXIT_X=REVIEW_WIDTH/3;
 const EMPTY_SCORE:ScoreDisplay={score:null,level:null,status:'Not graded',state:null,result:null,target:null};
 type ScrollMeasurements=Map<number,{height:number;y:number}>;
@@ -161,10 +159,10 @@ function ReviewContent({model,s,active,initialX,runScores,item}:{model:DeckModel
    const axis=panAxis.current??(Math.abs(g.dx)>Math.abs(g.dy)?'x':g.dy<0?'up':'down');
    panAxis.current=null;
    const sideways=axis==='x';
-   const dx=g.dx/frame.s,flick=Math.abs(g.vx)>=FLICK_VELOCITY&&Math.sign(g.vx)===Math.sign(dx)&&Math.abs(dx)>=FLICK_MIN_X;
+   const dx=g.dx/frame.s,flick=Math.abs(g.vx)>=PAGE_FLICK.velocity&&Math.sign(g.vx)===Math.sign(dx)&&Math.abs(dx)>=PAGE_FLICK.minX;
    const direction=dx<0?1:-1,target=page+direction,inside=target>=0&&target<pageCount;
    // A page turns past a third of the width or on a flick. Leaving the slide needs the full drag or a flick.
-   if(sideways&&(flick||Math.abs(dx)>(inside?REVIEW_WIDTH/3:SLIDE_EXIT_X))){
+   if(sideways&&(flick||Math.abs(dx)>(inside?PAGE_TURN:SLIDE_EXIT_X))){
     dy.set(0);
     if(inside){pageTick();changePage(target);}
     else leaveSlide(direction);

@@ -11,7 +11,7 @@ import { Glyph } from '../design/icons';
 import { PanView } from '../design/PanView';
 import { EdgePull, type Edges } from '../design/EdgePull';
 import { EASE_SCREEN, F, FRAME_W, type Palette } from '../design/tokens';
-import { BACK_FADE_Y, BACK_T, REVIEW_PAGE_SWIPE, PAGE_OPEN_MS } from '../domain/gestures';
+import { BACK_FADE_Y, BACK_T, pageTurn, REVIEW_PAGE_SWIPE, PAGE_OPEN_MS } from '../domain/gestures';
 import { useTheme } from '../design/theme';
 import { HintRow, PageSurface } from '../design/ui';
 import { fmt } from '../domain/format';
@@ -41,8 +41,6 @@ type ListenView = 'line' | 'full';
 const FULL_TOP = 140;
 const FULL_BOTTOM = 498;
 // Build 102: the two views sit side by side and follow the finger; a flick or a third of the width switches.
-const VIEW_SWIPE = FRAME_W / 3;
-const VIEW_FLICK = 0.5; // Build 140 (John): firmer, like the page turns
 const VIEW_EDGE_RESISTANCE = 0.35;
 type TranscriptTouch = { x: number; y: number; transcript: boolean; page: number; position: number; moving: boolean; swipe: boolean; zone: boolean;
   vx?: number; lastX?: number; lastT?: number; back?: boolean };
@@ -332,8 +330,9 @@ export function ListenBackKaraokeScreen({ active = true }: { active?: boolean })
         if (!start) return;
         const dx = e.nativeEvent.pageX - start.x, dy = e.nativeEvent.pageY - start.y;
         if (start.swipe) {
-          const flick = Math.abs(start.vx ?? 0) >= VIEW_FLICK * frame.s && Math.sign(start.vx ?? 0) === Math.sign(dx);
-          showView(flick || Math.abs(dx) > VIEW_SWIPE * frame.s ? (dx < 0 ? 'full' : 'line') : view);
+          // Build 145 (John): the same distance or flick as every other sideways page turn.
+          const step = pageTurn(dx / frame.s, (start.vx ?? 0) / frame.s);
+          showView(step ? (step === 1 ? 'full' : 'line') : view);
           return;
         }
         if (view === 'full') {

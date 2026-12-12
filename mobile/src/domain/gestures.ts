@@ -30,8 +30,10 @@ export function qaPullProgress(distance: number, height: number) {
   return Math.max(0, Math.min(1, distance / (0.8 * height)));
 }
 
+// Build 145 (John): swipes that do the same kind of thing need the same drag. Going back a page (down), opening Q&A
+// (up) and leaving a review page all use BACK_T; turning a page sideways uses PAGE_TURN or a PAGE_FLICK everywhere.
 export function qaPullOpens(distance: number, velocity: number, height: number, msSinceMove = 0) {
-  return qaPullProgress(distance, height) > 0.36 ||
+  return distance > BACK_T ||
     (msSinceMove <= 90 && distance >= 24 && velocity * 1000 / (0.8 * height) > 1.1);
 }
 
@@ -41,7 +43,14 @@ export const BACK_FADE_Y = 180;
 // OpenAI Codex, 2026-11-25: keep the Review and Audience Q&A page transitions in step.
 /** Sideways drag (design units) that turns to the next or previous page. */
 export const PAGE_TURN = 90;
-export const REVIEW_PAGE_SWIPE = { distance: 110, enterMs: 220, exitMs: 180, resetMs: 160 };
+/** A quick sideways flick also turns the page: at least this speed (design units per ms) and this much travel. */
+export const PAGE_FLICK = { velocity: 0.5, minX: 48 };
+/** -1 = previous page, 1 = next page, 0 = stay. dx in design units, vx in design units per ms. */
+export function pageTurn(dx: number, vx: number): -1 | 0 | 1 {
+  const flick = Math.abs(vx) >= PAGE_FLICK.velocity && Math.sign(vx) === Math.sign(dx) && Math.abs(dx) >= PAGE_FLICK.minX;
+  return Math.abs(dx) > PAGE_TURN || flick ? (dx < 0 ? 1 : -1) : 0;
+}
+export const REVIEW_PAGE_SWIPE = { distance: BACK_T, enterMs: 220, exitMs: 180, resetMs: 160 };
 // Build 102 (John, 2026-12-12): a tapped review page fades in over 340 ms; 220 ms read as a cut. A Q&A pull that is
 // already following the finger still finishes in enterMs.
 export const PAGE_OPEN_MS = 340;

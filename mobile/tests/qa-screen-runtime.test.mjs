@@ -186,7 +186,7 @@ test('Q&A returns to Overall Review promptly even as its question batch refreshe
  try{
   await act(async()=>{r=create(React.createElement(QAScreen));});
   await act(async()=>runtime.finishTimings());
-  const event={nativeEvent:{pageY:280}},pull={dx:0,dy:130};
+  const event={nativeEvent:{pageY:280}},pull={dx:0,dy:150};
   const move=()=>{
    const pan=r.root.findByType(PanView);
    assert.equal(pan.props.onMoveShouldCapture(event,pull),true);pan.props.onGrant();pan.props.onMove(event,pull);

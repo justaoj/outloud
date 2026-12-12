@@ -139,14 +139,13 @@ test('a Q&A pull preview leaves cached history and retry confirmation alone unti
  } finally { if(renderer)await act(async()=>renderer.unmount()); }
 });
 
-test('Q&A footer is visible during the pull preview and becomes interactive once open',async()=>{
+test('Q&A hints stay hidden during the pull preview and appear, interactive, once open',async()=>{
  setup(3);
  let renderer;
  try{
   await act(async()=>{renderer=create(React.createElement(QAScreen,{active:false,previewing:true}));});
   const backHint=()=>renderer.root.findByType('hints').props.hints.find(hint=>['Slide feedback','Overall Review'].includes(hint.text));
-  assert.ok(backHint());
-  assert.equal(backHint().onPress,undefined);
+  assert.equal(renderer.root.findAllByType('hints').length,0,'the page beneath keeps its own bar until Q&A is open');
   await act(async()=>renderer.update(React.createElement(QAScreen)));
   assert.equal(typeof backHint().onPress,'function');
  }finally{if(renderer)await act(async()=>renderer.unmount());}

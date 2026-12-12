@@ -258,7 +258,7 @@ test('Review swipes down to its opening page and keeps the selected slide',async
   await render(ReviewScreen,{},async r=>{
    assert.equal(r.root.findByType('hints').children.at(-1),from==='full'?'Overall Review':'Slide preview');
    const pan=r.root.findByType('pan');
-   await act(async()=>{pan.props.onMove({}, {dx:0,dy:130});pan.props.onRelease({}, {dx:0,dy:130});});
+   await act(async()=>{pan.props.onMove({}, {dx:0,dy:150});pan.props.onRelease({}, {dx:0,dy:150});});
    assert.deepEqual(runtime.routes.at(-1),from==='full'?['full',{deckId:'deck',sel:1}]:['rehearse',{deckId:'deck',slide:1,sel:1}]);
   });
  }
@@ -355,8 +355,8 @@ test('Full Review fades in from rehearsal and returns to its selected slide prev
   const pan=r.root.findByType('pan');
   await act(async()=>{pan.props.onMove({}, {dy:90,dx:0});r.update(React.createElement(OverviewScreen));});
   assert.equal(r.root.findByType('pan').props.style[1].opacity,0.5);
-  await act(async()=>{r.root.findByType('pan').props.onMove({}, {dy:130,dx:0});r.update(React.createElement(OverviewScreen));});
-  await act(async()=>r.root.findByType('pan').props.onRelease({}, {dy:130,dx:0}));
+  await act(async()=>{r.root.findByType('pan').props.onMove({}, {dy:150,dx:0});r.update(React.createElement(OverviewScreen));});
+  await act(async()=>r.root.findByType('pan').props.onRelease({}, {dy:150,dx:0}));
   assert.deepEqual(runtime.routes.at(-1),['rehearse',{deckId:'deck',slide:1,sel:1}]);
  });
  setup();runtime.nav={...runtime.nav,from:'home',nav:'fade'};await render(OverviewScreen,{},async r=>{
@@ -582,8 +582,8 @@ test('Full Review and Listen Back fade halfway with a downward swipe before navi
   const pan=r.root.findByType('pan');
   await act(async()=>{pan.props.onMove({}, {dy:90,dx:0});r.update(React.createElement(OverviewScreen));});
   assert.equal(r.root.findByType('pan').props.style[1].opacity,0.5);
-  await act(async()=>{r.root.findByType('pan').props.onMove({}, {dy:130,dx:0});r.update(React.createElement(OverviewScreen));});
-  await act(async()=>r.root.findByType('pan').props.onRelease({}, {dy:130,dx:0}));
+  await act(async()=>{r.root.findByType('pan').props.onMove({}, {dy:150,dx:0});r.update(React.createElement(OverviewScreen));});
+  await act(async()=>r.root.findByType('pan').props.onRelease({}, {dy:150,dx:0}));
   assert.equal(runtime.routes.at(-1)[0],'home');
  });
  runtime.nav={...runtime.nav,from:'full'};
@@ -605,11 +605,11 @@ test('Full Review stays in place and opens Q&A when the upward swipe is released
   const release=dy=>act(async()=>r.root.findByType('pan').props.onRelease({}, {dx:0,dy}));
   await drag(-30);await release(-30);
   assert.deepEqual(runtime.routes,[],'a short upward pull leaves Review open');
-  await drag(-130);
+  await drag(-150);
   assert.equal(r.root.findByType('pan').props.style[1].opacity,1);
   assert.equal(r.root.findAllByType('animated').some(n=>n.props.style?.[1]?.transform?.[0]?.translateY<0),false);
   assert.deepEqual(runtime.routes,[],'the accepted pull opens Q&A on release');
-  await release(-130);await release(-130);
+  await release(-150);await release(-150);
   assert.deepEqual(runtime.routes,[['qa',{deckId:'deck',sel:1,from:'full'}]]);
   await act(async()=>r.update(React.createElement(OverviewScreen,{active:false})));
   assert.equal(r.root.findByType('pan').props.style[1].opacity,1);
@@ -702,7 +702,7 @@ test('Wait finishes an accepted Home swipe ahead of the ready timer',async t=>{
  try {await render(WaitScreen,{},async r=>{
   const pan = r.root.findByType('pan');
   assert.equal(pan.findByType('page-surface').props.fullBleed,true);
-  await act(async()=>pan.props.onRelease({}, {dx:0,dy:130}));
+  await act(async()=>pan.props.onRelease({}, {dx:0,dy:150}));
   await act(async()=>t.mock.timers.tick(250));
   assert.deepEqual(runtime.routes,[]);
   await act(async()=>runtime.timingCallbacks.shift()(true));
