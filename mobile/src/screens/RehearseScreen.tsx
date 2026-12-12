@@ -2,7 +2,6 @@ import { useDisplayTranslation } from '../features/localization/useDisplayTransl
 import { displayProfileCues, translatedProfile } from '../features/localization/generatedProse';
 import { useUiText } from '../design/language';
 import { useReportView } from '../design/reportView';
-import { LiveFeedbackPanel } from '../features/recording/LiveFeedbackPanel';
 import { captureVersion, readCapture, subscribeCaptures } from '../features/recording/incremental';
 // OpenAI Codex review routing: docs/ai-collaboration/prompt-logs/seoyeon/iteration-2.md#record-137
 // OpenAI Codex reliability fixes: docs/ai-collaboration/prompt-logs/unattributed/iteration-2.md#record-138
@@ -284,10 +283,8 @@ function Rehearse({ model, active }: { model: DeckModel; active: boolean }) {
   const [recoveryId, setRecoveryId] = useState<string | null>(null);
   const [recoveryCursor, setRecoveryCursor] = useState(0);
   const [engineKey, setEngineKey] = useState(0);
-  const [captureId, setCaptureId] = useState<string | null>(null);
-  const [showLiveFeedback, setShowLiveFeedback] = useState(false);
+  const [, setCaptureId] = useState<string | null>(null);
   useSyncExternalStore(subscribeCaptures, captureVersion);
-  const liveCapture = captureId ? readCapture(captureId) : null;
   const [burst, setBurst] = useState<{ total: number; compare: boolean } | null>(null);
   const engine = useRef<CaptureHandle>(null);
   const longFired = useRef(false);
@@ -331,7 +328,7 @@ function Rehearse({ model, active }: { model: DeckModel; active: boolean }) {
   const [refreshCard, setRefreshCard] = useState<
     { status: 'confirm' | 'checking' | 'checked' | 'linked' } | { status: 'failed'; message: string } | null
   >(null);
-  useReportView('rehearse', recoveryId ? 'saved-recording' : showLiveFeedback ? 'live-feedback' : refreshCard ? 'cue-refresh'
+  useReportView('rehearse', recoveryId ? 'saved-recording' : refreshCard ? 'cue-refresh'
     : redoAsk ? 'redo-confirmation' : setupOpen ? 'presentation-settings'
     : cueSheetOpen || fullscreenCues ? 'cue-cards' : pdfRotated ? 'fullscreen' : undefined);
   useEffect(() => {
@@ -557,7 +554,6 @@ function Rehearse({ model, active }: { model: DeckModel; active: boolean }) {
       playSound('chime', { whileBusy: true }); haptic('confirm'); silenceNextNavigation();
       setBurst({ total: take.durationMs / 1000, compare: !!compare });
       setPhase('burst');
-      setShowLiveFeedback(false);
       openReview(next.takeNo, next.sel, !!compare, compare ? 'rise' : 'fade', !!readCapture(take.attemptId), true);
     } catch (e) {
       taskFinish(saveAttempt.current, 'failed', reasonOf(e));
@@ -870,7 +866,6 @@ function Rehearse({ model, active }: { model: DeckModel; active: boolean }) {
   // The capture owner stays at the same React position when the visual layout changes.
   return <>
     {captureEngine}
-    {showLiveFeedback && captureId && <LiveFeedbackPanel id={captureId} landscape={pdfRotated} close={() => setShowLiveFeedback(false)} />}
     <View pointerEvents={rotating ? 'none' : 'box-none'} accessibilityElementsHidden={rotating}
       importantForAccessibility={rotating ? 'no-hide-descendants' : 'auto'} style={StyleSheet.absoluteFill}>
     {(showLandscape || preparingLandscape) && <LandscapeRehearse model={model} live={live} slide={cur} phase={phase} glyph={glyph} btnLabel={btnLabel}
@@ -926,9 +921,10 @@ function Rehearse({ model, active }: { model: DeckModel; active: boolean }) {
           <RoundButton glyph="h-landscape"
             label="Open full-screen landscape player" caption="Rotate" android_disableSound onPress={() => rotate()} style={{ left: 49 }} />
           <View pointerEvents="box-none" style={[styles.rightControlLayer, portraitFrame.compact && { top: 621 }]}>
-            <RoundButton glyph="h-review-bars" label={recording && liveCapture ? 'Feedback so far' : state.compare ? 'Compare takes' : 'Review overall feedback'} caption={recording && liveCapture ? 'Feedback' : state.compare ? 'Compare' : 'Review'}
-              disabled={recording ? !liveCapture : !run || phase !== 'idle'}
-              onPress={() => recording && liveCapture ? setShowLiveFeedback(true) : run && (state.compare ? openReview(state.takes,cur,true,'rise') : openOverallReview(cur))}
+            <RoundButton glyph="h-review-bars" label={state.compare ? 'Compare takes' : 'Review overall feedback'} caption={state.compare ? 'Compare' : 'Review'}
+              // Build 143 (John): no live "Feedback so far" panel; Review is simply off while recording (slides are still graded in the background).
+              disabled={recording || !run || phase !== 'idle'}
+              onPress={() => run && (state.compare ? openReview(state.takes,cur,true,'rise') : openOverallReview(cur))}
               style={{ left: 0, top: 0 }} />
           </View>
           <RecordRing progress={ringP} visible={ringV} style={styles.recordSpacing} />
@@ -1001,7 +997,7 @@ function Rehearse({ model, active }: { model: DeckModel; active: boolean }) {
       {active&&setupOpen&&setupHintVisible&&<Animated.View pointerEvents="none" style={[StyleSheet.absoluteFill, !setupOnArrival && setupHintMotion]}>
         <PresentationSetupHint />
       </Animated.View>}
-      {footer.visible&&(!pdfRotated||portraitLanding)&&(!setupOpen||active)&&!redoAsk&&!cueRetryAsk&&!refreshCard&&!recoveryId&&!showLiveFeedback&&!cueSheetOpen&&
+      {footer.visible&&(!pdfRotated||portraitLanding)&&(!setupOpen||active)&&!redoAsk&&!cueRetryAsk&&!refreshCard&&!recoveryId&&!cueSheetOpen&&
         <Animated.View pointerEvents="none" accessibilityElementsHidden={setupOpen} importantForAccessibility={setupOpen ? 'no-hide-descendants' : 'auto'}
           style={[StyleSheet.absoluteFill, active ? rehearsalHintMotion : footer.style]}>
           <HintRow hints={hints} />

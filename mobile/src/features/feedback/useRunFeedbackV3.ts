@@ -23,7 +23,7 @@ import { automaticFeedbackV3Enabled } from './automaticFeedback';
 import { feedbackRunActive, feedbackRunHasFailures, feedbackRunNeedsStart, feedbackRunOutdated, selectRunFeedbackV3,
   type FeedbackRun } from './feedbackRun';
 import { storedVersion } from '../../services/storage';
-import { feedbackV3Capability, feedbackV3CapabilityChecked, fetchFeedbackRun, readSavedRun, readStartState, startFeedbackRun } from './feedbackRunClient';
+import { feedbackV3Capability, fetchFeedbackRun, readSavedRun, readStartState, startFeedbackRun } from './feedbackRunClient';
 import { useRunPresentationScores } from './useRunPresentationScores';
 import { useSelectedFeedback } from './useSelectedFeedback';
 import { taskFinishKey } from '../../services/telemetry';
@@ -99,7 +99,9 @@ export function useRunFeedbackV3(model: DeckModel | null, active = true, prose?:
   const maySync = visible && online;
   const [offline, setOffline] = useState(false), [busy, setBusy] = useState(false);
   const capability = feedbackV3Capability(api);
-  const selected = useSelectedFeedback(model, api, visible && feedbackV3CapabilityChecked(api), capability === true, online);
+  // Build 143: the saved capability is enough here. Since finished runs are no longer refetched on open, a session may never
+  // ask the server again, and waiting for that answer left a kept-retake score stuck on "Scoring selected takes…".
+  const selected = useSelectedFeedback(model, api, visible, capability === true, online);
   const selectedRun = selected?.run;
   // Build 102 speed-up: Home, Overview, Review and Feedback redraw often (swipes, animations, timers) while the saved
   // feedback stays the same. Everything below reads only what this key describes, so rebuild it only when the key changes.
