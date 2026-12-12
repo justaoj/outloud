@@ -621,6 +621,16 @@ test('swiping down from an answer result quickly reveals its question and trunca
   assert.ok(button(r,'Open answer transcript'));
   assert.equal(button(r,'Report a problem'),report);
   assert.deepEqual(runtime.routes,[],'transcript closes back to the same answer result');
+  // Build 142 (John): a countdown or recording started before opening the transcript does not trap the transcript.
+  await act(async()=>button(r,'Answer the question again').props.onPress());
+  assert.ok(button(r,'Starting in 3. Tap to cancel'));
+  await act(async()=>button(r,'Open answer transcript').props.onPress());
+  await act(async()=>{
+   assert.equal(pan.props.onMoveShouldCapture({nativeEvent:{pageY:200}},{dx:0,dy:150}),true,'the transcript closes while the answer counts down');
+   pan.props.onMove({}, {dx:0,dy:150});pan.props.onRelease({}, {dx:0,dy:150});
+  });
+  assert.ok(button(r,'Open answer transcript'));
+  await act(async()=>button(r,'Starting in 3. Tap to cancel').props.onPress());
   await act(async()=>button(r,'Open answer transcript').props.onPress());
   await act(async()=>{assert.equal(runtime.back(),true);});
   assert.ok(button(r,'Open answer transcript'),'Android Back from the transcript returns to its result');

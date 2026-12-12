@@ -452,7 +452,8 @@ function QA({ model,qa,archived,active,previewing,pageDy,pageClosingRef }: {
   const busy = rec || !!count;
   const gestureThreshold = 14 * frame.s;
   const shouldCaptureDown = (e: GestureResponderEvent, gs: PanResponderGestureState) => {
-    if (busy || backExiting.current || pageClosingRef.current ||
+    // Build 142 (John): closing the answer transcript never touches a running recording, so it works while recording.
+    if ((busy && subpage !== 'transcript') || backExiting.current || pageClosingRef.current ||
         gs.dy < gestureThreshold || gs.dy < 1.25 * Math.abs(gs.dx)) return false;
     const y = (e.nativeEvent.pageY - frame.top) / frame.s;
     if (subpage === 'transcript') {
@@ -466,7 +467,7 @@ function QA({ model,qa,archived,active,previewing,pageDy,pageClosingRef }: {
     return true;
   };
   const shouldHandleSwipe = (e: GestureResponderEvent, gs: PanResponderGestureState) => {
-    if (busy || backExiting.current || pageClosingRef.current) return false;
+    if ((busy && subpage !== 'transcript') || backExiting.current || pageClosingRef.current) return false;
     if (Q && subpage !== 'transcript' && Math.abs(gs.dx) >= gestureThreshold && Math.abs(gs.dx) >= 1.25 * Math.abs(gs.dy)) {
       g.current = 'x';
       return true;
@@ -522,6 +523,7 @@ function QA({ model,qa,archived,active,previewing,pageDy,pageClosingRef }: {
     },
   };
   useBack(active, () => {
+    if (subpage === 'transcript' && !pageClosingRef.current && !backExiting.current) { closeTranscript(); return true; }
     if (busy || pageClosingRef.current || backExiting.current) return true;
     if (subpage === 'transcript') closeTranscript();
     else if (phase === 'review') returnToQuestion();
