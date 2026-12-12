@@ -278,7 +278,7 @@ export function UploadScreen({ hue = 'violet', empty = false, active = true, onR
               <Pressable accessibilityRole="button" accessibilityLabel={ui("Choose a PDF to upload")} onPress={() => void pick()} style={styles.pickButton} />
             </View>
             <Animated.View testID="add-copy" pointerEvents="none" style={[StyleSheet.absoluteFill, pickerCopy]}>
-              <View style={styles.newHeader}><Txt style={styles.newLabel}>New</Txt></View>
+              <View style={styles.newHeader}><View style={styles.newPill}><Txt style={styles.newLabel}>New</Txt></View></View>
               <View style={styles.text}>
                 <Txt style={styles.title}>Add your presentation</Txt>
                 <Txt style={styles.sub}>{phase === 'picking' ? 'Opening your files…' : 'Tap the icon to upload'}</Txt>
@@ -328,7 +328,8 @@ export function UploadScreen({ hue = 'violet', empty = false, active = true, onR
 
 const styles = createThemedStyles({
   newHeader: { position: 'absolute', top: 205, left: 0, right: 0, alignItems: 'center' },
-  newLabel: { paddingHorizontal: 12, paddingVertical: 6, borderRadius: 99, overflow: 'hidden', fontFamily: F.semibold, fontSize: 13.5, color: C.secondary, backgroundColor: C.surface06 },
+  newPill: { paddingHorizontal: 12, paddingVertical: 6, borderRadius: 99, backgroundColor: C.surface06, alignItems: 'center', justifyContent: 'center' },
+  newLabel: { fontFamily: F.semibold, fontSize: 13.5, color: C.secondary, includeFontPadding: false, textAlignVertical: 'center' },
   pickArea: { position: 'absolute', left: 0, right: 0, top: 211, alignItems: 'center' },
   pickButton: { width: 260, height: 223 },
   text: { position: 'absolute', left: 28, right: 28, top: 560, alignItems: 'center' },

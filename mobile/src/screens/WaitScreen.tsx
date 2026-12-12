@@ -17,6 +17,7 @@ import { onlineAllowed, subscribePrivacy } from '../services/storePrivacy';
 import { useShell } from './shared';
 import { useWaterDrag } from './waterGestures';
 import { PanView } from '../design/PanView';
+import { EdgePull, type Edges } from '../design/EdgePull';
 import { navigationSoundNow, silenceNextNavigation } from '../design/feedback';
 
 // OpenAI Codex, 2026-11-25: show a brief ready state before opening Overall Review.
@@ -44,6 +45,8 @@ export function WaitScreen({ active = true }: { active?: boolean }) {
   const runScores = useRunScores(model, active && canWait), v3 = runScores.v3, scores = runScores.scores, v2 = runScores.v2;
   const feedback = useRunFeedbackStatus(model, active && canWait && !v3);
   const moved = useRef(false);
+  // Build 142 (John): when the slide tiles scroll, a downward drag at their top still goes Home (design/EdgePull).
+  const tileEdges = useSharedValue<Edges>({ on: true, top: true, bottom: false });
   const [timedOut, setTimedOut] = useState(false);
   const scorePending = v3 ? /scoring|pending|outdated/i.test(scores.overall.status) : /grading|scoring|updating|pending/i.test(scores.overall.status);
   const scoreResolved = v3 ? !scorePending : scores.overall.score !== null || /graded|unavailable|incomplete|insufficient|invalid|not applicable|no speech detected|select a complete|combined recordings/i.test(scores.overall.status);
@@ -83,21 +86,24 @@ export function WaitScreen({ active = true }: { active?: boolean }) {
     go('listen', { deckId: deck.id, sel: 0, from: 'full' });
   };
   const scrollTiles = times.length > TILES_PER_ROW * VISIBLE_ROWS;
+  const dragMove=(dy:number)=>{if(drag.water)drag.move(dy/frame.s);else fadeY.set(Math.max(0,Math.min(BACK_FADE_Y,dy)));};
+  const dragRelease=(dy:number,vy=0)=>{
+    if(moved.current)return;
+    if(drag.water?drag.closes(dy/frame.s,vy):dy>REVIEW_PAGE_SWIPE.distance){
+      // A confirmed swipe wins over the ready timer while the exit animates.
+      moved.current=true;
+      navigationSoundNow('close');
+      if(drag.water)hintHome();
+      else fadeY.set(withTiming(BACK_FADE_Y,{duration:460,easing:EASE_SCREEN},done=>{if(done)runOnJS(hintHome)();}));
+    }else if(drag.water)drag.reset();else fadeY.set(withTiming(0,{duration:360,easing:EASE_SCREEN}));
+  };
+  const dragCancel=()=>{if(!moved.current){if(drag.water)drag.reset();else fadeY.set(withTiming(0,{duration:280,easing:EASE_SCREEN}));}};
   const terminalCount = v3 ? v3.aggregate.settled : feedback.items.filter(item => ['reviewed','partial','insufficient','unavailable','recovery_needed','outdated','not_analyzed'].includes(item.status)).length;
   return <><Enter kind={nav.nav} scaleIn={false}><PanView fromTouchStart style={[StyleSheet.absoluteFill,swipeFade]}
     onMoveShould={(_e,g)=>!moved.current&&g.dy>12&&g.dy>Math.abs(g.dx)}
-    onMove={(_e,g)=>{if(drag.water)drag.move(g.dy/frame.s);else fadeY.set(Math.max(0,Math.min(BACK_FADE_Y,g.dy)));}}
-    onRelease={(_e,g)=>{
-      if(moved.current)return;
-      if(drag.water?drag.closes(g.dy/frame.s,g.vy):g.dy>REVIEW_PAGE_SWIPE.distance){
-        // A confirmed swipe wins over the ready timer while the exit animates.
-        moved.current=true;
-        navigationSoundNow('close');
-        if(drag.water)hintHome();
-        else fadeY.set(withTiming(BACK_FADE_Y,{duration:460,easing:EASE_SCREEN},done=>{if(done)runOnJS(hintHome)();}));
-      }else if(drag.water)drag.reset();else fadeY.set(withTiming(0,{duration:360,easing:EASE_SCREEN}));
-    }}
-    onTerminate={()=>{if(!moved.current){if(drag.water)drag.reset();else fadeY.set(withTiming(0,{duration:280,easing:EASE_SCREEN}));}}}>
+    onMove={(_e,g)=>dragMove(g.dy)}
+    onRelease={(_e,g)=>dragRelease(g.dy,g.vy)}
+    onTerminate={dragCancel}>
     <PageSurface hue={deck.hue} fullBleed />
     <View style={styles.header}><Txt testID="processing-title" verbatim numberOfLines={1} style={[styles.title,{color:c.text}]}>{deck.title}</Txt></View>
     {canWait&&<View style={styles.score}><Txt style={[styles.ghostScore,{color:c.tertiary}]}>—%</Txt>
@@ -121,7 +127,10 @@ export function WaitScreen({ active = true }: { active?: boolean }) {
       </>}
       {(!allowed || access.state === 'locked') && <Txt style={[styles.detail,styles.unavailable,{color:c.secondary}]}>Online feedback unavailable</Txt>}
     </View>
-    {canWait&&<><ScrollView testID="processing-slide-tiles" style={styles.tiles} contentContainerStyle={styles.tileRows}
+    {canWait&&<><EdgePull edges={tileEdges} slop={12*frame.s} style={styles.tiles}
+      onMove={dy=>{if(!moved.current)dragMove(dy);}} onEnd={(dy,vy,canceled)=>{if(canceled)dragCancel();else dragRelease(dy,vy);}}>
+      <ScrollView testID="processing-slide-tiles" style={styles.tilesScroll} contentContainerStyle={styles.tileRows}
+      onScroll={event=>tileEdges.set({on:true,top:event.nativeEvent.contentOffset.y<=1,bottom:false})} scrollEventThrottle={16}
       scrollEnabled={scrollTiles} nestedScrollEnabled showsVerticalScrollIndicator={scrollTiles}>
       {Array.from({length:Math.ceil(times.length/TILES_PER_ROW)},(_,row)=><View key={row} style={styles.tileRow}>{times.slice(row*TILES_PER_ROW,(row+1)*TILES_PER_ROW).map((_,col)=>{
         const i=row*TILES_PER_ROW+col;
@@ -131,6 +140,7 @@ export function WaitScreen({ active = true }: { active?: boolean }) {
         return <View key={i} style={[styles.tile,{backgroundColor:available?fill:settled?c.surface:c.track,borderColor:settled&&!available?c.hair:'transparent',borderWidth:settled&&!available?1:0}]}><Txt style={[styles.tileText,{color:available?c.gradeOnFill:settled?c.good:c.secondary}]}>{available?score.score:settled?'✓':i+1}</Txt></View>;
       })}</View>)}
     </ScrollView>
+    </EdgePull>
     {timedOut && !allReady && <Txt style={[styles.note,{color:c.secondary}]}>Showing the results available so far. You can refresh the review later.</Txt>}</>}
     <View style={styles.actions}>
       <Pressable accessibilityRole="button" onPress={openListen} style={[styles.primary,{backgroundColor:c.strong}]}><Txt style={[styles.buttonText,{color:c.onAccent}]}>{canWait ? 'Listen back while you wait' : 'Listen back'}</Txt></Pressable>
@@ -153,5 +163,5 @@ const styles=StyleSheet.create({
   unavailable:{marginLeft:46},
   header:{position:'absolute',top:PRESENTATION_TITLE.top,left:PRESENTATION_TITLE.inset,right:PRESENTATION_TITLE.inset,alignItems:'center'},title:{...PRESENTATION_TITLE.text},
   score:{position:'absolute',left:24,right:24,top:104,alignItems:'center'},ghostScore:{fontFamily:F.display,fontSize:58,lineHeight:66,letterSpacing:-2,fontVariant:['tabular-nums']},scoreError:{marginTop:2,fontFamily:F.medium,fontSize:13.5},retry:{minHeight:34,minWidth:100,marginTop:4,paddingHorizontal:14,borderRadius:17,borderWidth:1,alignItems:'center',justifyContent:'center'},retryText:{fontFamily:F.semibold,fontSize:13.5},cancelRetry:{minHeight:30,justifyContent:'center'},steps:{position:'absolute',left:40,right:24,top:200,gap:14},step:{minHeight:48,flexDirection:'row',alignItems:'center',gap:14},check:{width:32,height:32,borderRadius:16,borderWidth:1,alignItems:'center',justifyContent:'center'},checkText:{fontFamily:F.bold,fontSize:15},copy:{flex:1,gap:3},label:{fontFamily:F.semibold,fontSize:15},detail:{fontFamily:F.medium,fontSize:13.5,lineHeight:18},
-  tiles:{position:'absolute',top:388,left:24,right:24,maxHeight:TILE_VIEWPORT_HEIGHT},tileRows:{gap:TILE_ROW_GAP},tileRow:{height:TILE_ROW_HEIGHT,flexDirection:'row',justifyContent:'space-between',gap:8},tile:{width:50,height:50,borderRadius:18,alignItems:'center',justifyContent:'center'},tileText:{fontFamily:F.bold,fontSize:14},note:{position:'absolute',left:24,right:24,top:562,fontFamily:F.medium,fontSize:14,lineHeight:20},actions:{position:'absolute',left:24,right:24,top:618,height:52,flexDirection:'row',gap:10},primary:{flex:1,minWidth:0,height:52,borderRadius:26,alignItems:'center',justifyContent:'center',paddingHorizontal:8},secondary:{flex:1,minWidth:0,height:52,borderWidth:1,borderRadius:26,alignItems:'center',justifyContent:'center',paddingHorizontal:8},buttonText:{fontFamily:F.semibold,fontSize:14,textAlign:'center'}
+  tiles:{position:'absolute',top:388,left:24,right:24,maxHeight:TILE_VIEWPORT_HEIGHT},tilesScroll:{flexGrow:0,flexShrink:1},tileRows:{gap:TILE_ROW_GAP},tileRow:{height:TILE_ROW_HEIGHT,flexDirection:'row',justifyContent:'space-between',gap:8},tile:{width:50,height:50,borderRadius:18,alignItems:'center',justifyContent:'center'},tileText:{fontFamily:F.bold,fontSize:14},note:{position:'absolute',left:24,right:24,top:562,fontFamily:F.medium,fontSize:14,lineHeight:20},actions:{position:'absolute',left:24,right:24,top:618,height:52,flexDirection:'row',gap:10},primary:{flex:1,minWidth:0,height:52,borderRadius:26,alignItems:'center',justifyContent:'center',paddingHorizontal:8},secondary:{flex:1,minWidth:0,height:52,borderWidth:1,borderRadius:26,alignItems:'center',justifyContent:'center',paddingHorizontal:8},buttonText:{fontFamily:F.semibold,fontSize:14,textAlign:'center'}
 });

@@ -25,3 +25,7 @@ export const createThemedStyles=x=>x;
 export const useTheme=()=>({mode:'dark',c:{text:'#F5F5F7',body:'#E6E7EC',secondary:'#A7A9B4',tertiary:'#8A8D99'}});
 export const runOnJS=f=>f;
 export const FadeOut={duration:()=>undefined};
+
+// Gesture-handler stubs (EdgePull): a detector renders its child; gesture hooks return their config.
+export const GestureDetector='gesture-detector',useNativeGesture=config=>config,usePanGesture=config=>config,State={ACTIVE:4},GestureStateManager={fail:()=>{},activate:()=>{}};
+export const EdgePull=({children})=>children;

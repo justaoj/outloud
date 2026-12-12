@@ -9,6 +9,7 @@ import { useUiText } from '../design/language';
 import { Enter, Txt, useFrame } from '../design/frame';
 import { Glyph } from '../design/icons';
 import { PanView } from '../design/PanView';
+import { EdgePull, type Edges } from '../design/EdgePull';
 import { EASE_SCREEN, F, FRAME_W, type Palette } from '../design/tokens';
 import { BACK_FADE_Y, REVIEW_PAGE_SWIPE, PAGE_OPEN_MS } from '../domain/gestures';
 import { useTheme } from '../design/theme';
@@ -397,7 +398,9 @@ export function ListenBackKaraokeScreen({ active = true }: { active?: boolean })
         importantForAccessibility={view === 'full' ? 'auto' : 'no-hide-descendants'} style={[StyleSheet.absoluteFill, fullMotion]}>
         <FullTranscript sections={sections} slides={model.deck.slides} current={found?.index ?? null}
           lit={live ? found?.word ?? -1 : null} live={live} shown={view === 'full'} following={following}
-          onFollow={setFollowing} onWord={onFullWord} />
+          onFollow={setFollowing} onWord={onFullWord}
+          onPull={dy => { if (!leaving.current) drag.move(dy / frame.s); }}
+          onPullEnd={(dy, vy, canceled) => { if (leaving.current) return; if (!canceled && drag.closes(dy / frame.s, vy)) fadeBack(); else drag.reset(); }} />
         {view === 'full' && live && !following && <Pressable accessibilityRole="button" onPress={() => setFollowing(true)}
           style={[styles.backPill, { backgroundColor: c.accent, boxShadow: `0px 6px 16px ${c.accent}4D` }]}>
           <Txt style={[styles.backPillText, { color: c.onAccent }]}>{`Back to ${fmt(position)}`}</Txt>
@@ -493,10 +496,14 @@ const KaraokeText = memo(function KaraokeText({ page, lit, onWord }: { page: Kar
 
 /** Full transcript: one section per slide visit, every word tappable, the current word lit while it plays.
  * Following keeps the current sentence about a third of the way down; a manual scroll stops it until "Back to" is pressed. */
-function FullTranscript({ sections, slides, current, lit, live, shown, following, onFollow, onWord }: {
+function FullTranscript({ sections, slides, current, lit, live, shown, following, onFollow, onWord, onPull, onPullEnd }: {
   sections: readonly FullSection[]; slides: DeckModel['deck']['slides']; current: number | null; lit: number | null; live: boolean;
   shown: boolean; following: boolean; onFollow: (following: boolean) => void; onWord: (page: KaraokePage, index: number) => void;
+  onPull: (dy: number) => void; onPullEnd: (dy: number, vy: number, canceled: boolean) => void;
 }) {
+  // Build 142 (John): at the top of the full transcript a downward drag goes back, as it does outside it (design/EdgePull).
+  const edges = useSharedValue<Edges>({ on: true, top: true, bottom: false });
+  const { s: scale } = useFrame();
   const scroll = useRef<ScrollView>(null);
   const layouts = useRef(new Map<string, LayoutRectangle>());
   const scrollY = useRef(0);
@@ -528,8 +535,9 @@ function FullTranscript({ sections, slides, current, lit, live, shown, following
     if (live) follow(true, false);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [shown, following, current, lit, live]);
-  return <ScrollView ref={scroll} style={styles.full} contentContainerStyle={styles.fullContent} showsVerticalScrollIndicator={false}
-    scrollEventThrottle={32} onScroll={e => { scrollY.current = e.nativeEvent.contentOffset.y; }}
+  return <EdgePull edges={edges} slop={12 * scale} onMove={onPull} onEnd={onPullEnd} style={styles.full}>
+  <ScrollView ref={scroll} style={styles.fill} contentContainerStyle={styles.fullContent} showsVerticalScrollIndicator={false}
+    scrollEventThrottle={32} onScroll={e => { scrollY.current = e.nativeEvent.contentOffset.y; edges.set({ on: true, top: scrollY.current <= 1, bottom: false }); }}
     onScrollBeginDrag={() => onFollow(false)}>
     {sections.map((section, i) => <FullSectionView key={section.key} section={section} title={slides[section.slide]?.title}
       relation={i < currentSection ? 'before' : i > currentSection ? 'after' : 'in'} live={live}
@@ -538,7 +546,8 @@ function FullTranscript({ sections, slides, current, lit, live, shown, following
         layouts.current.set(section.key, layout);
         if (i === currentSection && pendingJump.current && shown && following && follow(false, true)) pendingJump.current = false;
       }} />)}
-  </ScrollView>;
+  </ScrollView>
+  </EdgePull>;
 }
 
 const FULL_HEAD = 34;
@@ -610,6 +619,7 @@ const styles = StyleSheet.create({
   switch: { position: 'absolute', top: 102, alignSelf: 'center', left: 85, right: 85, height: 32, flexDirection: 'row', padding: 3, borderRadius: 999, borderWidth: 1 },
   switchOption: { flex: 1, borderRadius: 999, alignItems: 'center', justifyContent: 'center' },
   switchText: { fontFamily: F.semibold, fontSize: 13, lineHeight: 17 },
+  fill: { flex: 1 },
   full: { position: 'absolute', top: FULL_TOP, height: FULL_BOTTOM - FULL_TOP, left: 0, right: 0 },
   fullContent: { paddingHorizontal: 24, paddingTop: 8, paddingBottom: (FULL_BOTTOM - FULL_TOP) * 0.55 },
   fullSection: { marginBottom: 22 },

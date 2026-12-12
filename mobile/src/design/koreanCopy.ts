@@ -91,6 +91,8 @@ export const koreanCopy: Record<string, string> = {
   "Analyzing": "분석 중",
   "Answer": "답변",
   "Answer for at least 8 seconds.": "8초 이상 답변해 주세요.",
+  "We didn’t hear an answer. Record it again and speak clearly.": "답변이 들리지 않았어요. 다시 녹음하고 또렷하게 말해 주세요.",
+  "No answer heard": "답변이 들리지 않음",
   "Answer identity changed. Your recording is preserved.": "답변 정보가 달라졌어요. 녹음은 저장돼 있어요.",
   "Answer is saved. Reopen to check its result.": "답변이 저장됐어요. 다시 열어 결과를 확인해 주세요.",
   "Answer processing stopped. Refresh and retry; your recording is saved.": "답변 처리가 중단됐어요. 녹음은 저장돼 있으니 새로고침한 뒤 다시 시도해 주세요.",
