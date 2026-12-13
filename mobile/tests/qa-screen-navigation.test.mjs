@@ -116,7 +116,7 @@ test('unfinished selected sources wait for transcription without generating or a
 // Build 151 (John): like the score, Q&A needs more than half the slides recorded (here 2 of 4); no record button.
 test('Q&A waits until more than half the slides are recorded, with no record button',async()=>{
  setup(0,'absent');const model=globalThis.qaScreenModel;model.state.run.parts=[{attemptId:'ready'},{attemptId:'silent'},null,{attemptId:'ready'}];model.transcripts.set('ready',{});model.stages.set('silent','no_speech');globalThis.qaScreenValue.state=null;let r;
- try{await act(async()=>{r=create(React.createElement(QAScreen));});assert.match(text(r),/Record more than half the slides/);assert.equal(action(r,'Generate questions'),undefined);assert.equal(action(r,'Record slide 2'),undefined);}finally{if(r)await act(async()=>r.unmount());}
+ try{await act(async()=>{r=create(React.createElement(QAScreen));});assert.match(text(r),/more than half the slides are recorded\. 2 of 4 slides recorded so far/);assert.equal(action(r,'Generate questions'),undefined);assert.equal(action(r,'Record slide 2'),undefined);}finally{if(r)await act(async()=>r.unmount());}
 });
 test('question batch retains its historical audience when current presentation audience differs',async()=>{
  setup(1);globalThis.qaScreenValue.requirements.audience='Current presentation audience';globalThis.qaScreenValue.state.requirements.audience='Historical audience';let r;

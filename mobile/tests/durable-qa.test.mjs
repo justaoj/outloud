@@ -78,3 +78,9 @@ test('Q&A needs more than half the slides recorded with speech (Build 151)',asyn
  // 6 middle slides of 8, 4 spoken.
  assert.equal(qaMissingSlide({parts:[null,p('a'),p('b'),null,p('c'),p('d'),null,null]},stages),-1);
 });
+
+test('the Q&A readiness rule reads in Korean with the counts (Build 152)',async()=>{
+ const {koreanText}=await import('../src/design/koreanText.ts');
+ assert.equal(koreanText('Audience questions open once more than half the slides are recorded. 3 of 10 slides recorded so far.'),
+  '슬라이드를 절반 넘게 녹음하면 청중 질문이 열려요. 지금까지 10장 중 3장을 녹음했어요.');
+});
