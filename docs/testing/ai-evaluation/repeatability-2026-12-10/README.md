@@ -20,7 +20,7 @@ Nine saved talks were each scored three times by the current feedback engine. Th
 - Median within-talk range: 4 points. Largest range: 10 points (campus shuttle).
 - Mean absolute change between two runs of the same talk: 2.9 points (27 pairs).
 
-For comparison, the 12 November measurement of the same nine talks used the earlier single-call engine with its then-current rubric. It returned 26/27 grades, with a median range of 4 points and a largest range of 8 points (testing document §4.4). Absolute scores are not comparable between the two engines because the rubric and scoring arithmetic changed.
+For comparison, the 12 November measurement of the same nine talks used the earlier single-call engine with its then-current rubric. It returned 26/27 grades, with a median range of 4 points and a largest range of 8 points (testing document §7.2). Absolute scores are not comparable between the two engines because the rubric and scoring arithmetic changed.
 
 ## Method
 

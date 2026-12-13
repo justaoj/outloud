@@ -1,6 +1,6 @@
 # AI evaluation set
 
-Frozen data for the AI module tests in the testing document (§4). Nothing here was edited by hand after the runs.
+Frozen data for the AI module tests in the testing document (§8). Nothing here was edited by hand after the runs.
 
 | Folder | What it holds | Used for |
 | --- | --- | --- |
