@@ -298,7 +298,12 @@ _SMALL_NUMBERS = ('zero one two three four five six seven eight nine ten eleven 
 _TENS = 'twenty thirty forty fifty sixty seventy eighty ninety'.split()
 _ENGLISH_NUMBERS = dict(zip(_SMALL_NUMBERS, range(20))) | {word: n * 10 for n, word in enumerate(_TENS, 2)}
 _ENGLISH_COUNT = re.compile(r'\b(' + '|'.join(_TENS) + r')(?:[- ](' + '|'.join(_SMALL_NUMBERS[1:10])
-                            + r'))?\b|\b(' + '|'.join(_SMALL_NUMBERS) + r')\b', re.I)
+                            + r'))?\b|\b(' + '|'.join(_SMALL_NUMBERS) + r')(?:s|th)?\b', re.I)
+# Korean names number bases with a digit: hexadecimal is "16진수", binary "2진수". Such a digit names the base the
+# English already names in words, so it is not a new quantity (Build 146: a hexadecimal deck failed every field).
+_BASE_WORDS = {'binary': '2', 'octal': '8', 'decimal': '10', 'hexadecimal': '16', 'hex': '16'}
+_ENGLISH_BASE = re.compile(r'\b(' + '|'.join(_BASE_WORDS) + r')\b', re.I)
+_KOREAN_BASE = re.compile(r'(?<![\d.,])(2|8|10|16)\s*진(?:수|법)')
 _KOREAN_COUNTS = {'한': 1, '두': 2, '세': 3, '네': 4, '다섯': 5, '여섯': 6, '일곱': 7,
                   '여덟': 8, '아홉': 9, '열': 10}
 _KOREAN_COUNT = re.compile(r'(?<![가-힣])(' + '|'.join(_KOREAN_COUNTS) + r')\s*(?=개|명|번|곳|가지|달|해|년|주|개월|거리|그룹|집단|팀)')
@@ -315,6 +320,9 @@ _ONE_DURATION = {unit: re.compile(r'(?<![\d.,])1\s*[-‑]?\s*(?:' + unit + r'\b|
 
 
 def _numbers_preserved(source, target):
+    bases = {_BASE_WORDS[word.lower()] for word in _ENGLISH_BASE.findall(source)}
+    if bases:
+        target = _KOREAN_BASE.sub(lambda m: ' ' if m[1] in bases else m[0], target)
     original, displayed = Counter(NUMBER.findall(source)), Counter(NUMBER.findall(target))
     if original - displayed:
         return False
