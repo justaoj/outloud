@@ -247,6 +247,15 @@ class TranslationTests(TestCase):
         self.assertFalse(check('Compare the two groups for 3 years.', '2개 집단을 5년간 비교하세요.'))
         self.assertFalse(check('Compare the groups.', '12개 집단을 비교하세요.'))
 
+    def test_number_bases_may_be_named_with_their_korean_digit(self):
+        check = display_translator._numbers_preserved
+        self.assertTrue(check('Define hexadecimal as compact binary notation.', '16진수를 2진수의 간결한 표기로 정의하세요.'))
+        self.assertTrue(check('Contrast decimal and hexadecimal accurately.', '10진수와 16진수를 정확히 대조하세요.'))
+        self.assertTrue(check('Sixteen symbols represent values from zero through fifteen.', '16개의 기호가 0부터 15까지의 값을 나타냅니다.'))
+        self.assertTrue(check('Read it from right to left: ones, sixteens, then more.', '오른쪽에서 왼쪽으로 1의 자리, 16의 자리 순으로 읽으세요.'))
+        self.assertFalse(check('Define binary notation.', '16진수 표기를 정의하세요.'))
+        self.assertFalse(check('Define hexadecimal notation.', '16진수 표기와 3개 예시를 정의하세요.'))
+
     def test_singular_duration_may_be_a_digit_only_in_its_matching_unit(self):
         check = display_translator._numbers_preserved
         self.assertTrue(check('The library has a year-long membership.', '이 도서관은 1년 회원권을 제공합니다.'))
