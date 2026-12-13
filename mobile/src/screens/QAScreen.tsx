@@ -30,7 +30,7 @@ import { Dialog, HintRow, IDLE_WAVE, PageSurface, RecordButton, RecordRing, Wave
 import type { IconKey } from '../domain/analysis';
 import { AUDIENCES } from '../domain/presentationRequirements';
 import { fmt, quote } from '../domain/format';
-import { BACK_FADE_Y, BACK_T, pageTurn, REVIEW_PAGE_SWIPE, PAGE_OPEN_MS } from '../domain/gestures';
+import { BACK_FADE_Y, BACK_T, pageTurn, PAGE_FLICK, REVIEW_PAGE_SWIPE, PAGE_OPEN_MS } from '../domain/gestures';
 import { randomUUID } from 'expo-crypto';
 import { API_URL } from '../services/api';
 import { useBugReportRecordingGuard } from '../features/recording/bugReportGuard';
@@ -163,6 +163,7 @@ function QA({ model,qa,archived,active,previewing,pageDy,pageClosingRef }: {
   const transcriptEdges = useSharedValue<Edges>({ on: true, top: true, bottom: false });
   const reviewEdges = useSharedValue<Edges>({ on: true, top: true, bottom: false });
   const chatEdges = useSharedValue<Edges>({ on: true, top: true, bottom: false });
+  const [chatAtEnd, setChatAtEnd] = useState(true);
   const backExiting = useRef(false);
   const player = useSegmentPlayer();
   useLayoutEffect(() => () => {
@@ -219,7 +220,7 @@ function QA({ model,qa,archived,active,previewing,pageDy,pageClosingRef }: {
   const noSpeechSlide=qaMissingSlide(run,model.stages);
   const generationAction=qa.state?.stale?'Update questions':qa.state?.feedback_revision?'Retry questions':'Generate questions';
   const serviceUnavailable=qa.state?.availability?.state==='disabled'||qa.state?.availability?.state==='unavailable';
-  const readinessMessage=noSpeechSlide>=0?'Record the whole presentation to get audience questions.':qa.requirementsDirty?'Presentation choices are saved on this phone. Synchronize them before preparing questions.':sourcesPending?'Finish uploading and transcribing the selected recordings before preparing audience questions.':'';
+  const readinessMessage=noSpeechSlide>=0?'Record more than half the slides to get audience questions.':qa.requirementsDirty?'Presentation choices are saved on this phone. Synchronize them before preparing questions.':sourcesPending?'Finish uploading and transcribing the selected recordings before preparing audience questions.':'';
   const generating=qa.operation==='generate';
   const statusMessage=generating?'Preparing to generate questions…':load.message||readinessMessage||qa.notice||
     (qa.state?.stale?'Questions outdated. Update using the selected recordings.'
@@ -493,9 +494,11 @@ function QA({ model,qa,archived,active,previewing,pageDy,pageClosingRef }: {
       return true;
     }
     // Build 147 (John): on an answered question, a swipe up opens its review (outside the scrolling chat).
+    // Build 151 (John: it took 2-3 tries): judged from where the finger STARTED, and from inside the chat too once the
+    // chat rests at its end.
     if (phase === 'ask' && ans && !subpage && -gs.dy >= gestureThreshold && -gs.dy >= 1.25 * Math.abs(gs.dx)) {
-      const y = (e.nativeEvent.pageY - frame.top) / frame.s;
-      if (y > CHAT_TOP && y < layout.answerTop) return false;
+      const y = (e.nativeEvent.pageY - gs.dy - frame.top) / frame.s;
+      if (y > CHAT_TOP && y < layout.answerTop && !chatAtEnd) return false;
       g.current = 'up';
       return true;
     }
@@ -526,7 +529,7 @@ function QA({ model,qa,archived,active,previewing,pageDy,pageClosingRef }: {
     },
     onRelease: (_e: GestureResponderEvent,gs: PanResponderGestureState) => {
       if (pageClosingRef.current) return;
-      if (g.current === 'up') { if (-gs.dy / frame.s > BACK_T) openReview(); }
+      if (g.current === 'up') { if (reviewSwipeOpens(-gs.dy / frame.s, -gs.vy / frame.s)) openReview(); }
       else if (g.current === 'x') { const step = pageTurn(gs.dx / frame.s, gs.vx / frame.s); if (step) goQ(step); else questionSwipe.settle(); }
       else if (subpage === 'transcript' && transcriptDy.get() > BACK_T) closeTranscript();
       else if (subpage === 'transcript') transcriptDy.set(withTiming(0, { duration: REVIEW_PAGE_SWIPE.resetMs, easing: EASE_SCREEN }));
@@ -555,6 +558,8 @@ function QA({ model,qa,archived,active,previewing,pageDy,pageClosingRef }: {
       g.current = null;
     },
   };
+  const upToReview = phase === 'ask' && !!ans && !subpage && chatAtEnd;
+  useEffect(() => { chatEdges.set({ ...chatEdges.get(), bottom: upToReview }); }, [chatEdges, upToReview]);
   useEffect(() => {
     reviewEdges.set({ ...reviewEdges.get(), on: !busy });
     chatEdges.set({ ...chatEdges.get(), on: !busy });
@@ -562,10 +567,12 @@ function QA({ model,qa,archived,active,previewing,pageDy,pageClosingRef }: {
   const noTouch = {} as GestureResponderEvent;
   const pullMove = (dyPx: number) => {
     if ((busy && subpage !== 'transcript') || backExiting.current || pageClosingRef.current) return;
+    if (g.current === 'up' || (dyPx < 0 && phase === 'ask' && ans && !subpage)) { g.current = 'up'; return; }
     g.current = 'y';
     pan.onMove(noTouch, { dx: 0, dy: dyPx } as PanResponderGestureState);
   };
   const pullEnd = (dyPx: number, vy: number, canceled: boolean) => {
+    if (g.current === 'up') { g.current = null; if (!canceled && reviewSwipeOpens(-dyPx / frame.s, -vy / frame.s)) openReview(); return; }
     if (backExiting.current || pageClosingRef.current || g.current !== 'y') return;
     if (canceled) { pan.onTerminate(); return; }
     pan.onRelease(noTouch, { dx: 0, dy: dyPx, vy } as PanResponderGestureState);
@@ -640,7 +647,7 @@ function QA({ model,qa,archived,active,previewing,pageDy,pageClosingRef }: {
               <View style={[styles.chat,{top:CHAT_TOP,height:layout.chatHeight}]}>
                 <EdgePull edges={chatEdges} slop={12*frame.s} onMove={pullMove} onEnd={pullEnd}>
                 <FitBox key={JSON.stringify([jobId,i,part,language,Q.question,part?Q.follow_up:''])} height={layout.chatHeight}
-                  onScrollY={y=>{chatScrollY.current=y;chatEdges.set({...chatEdges.get(),top:y<=1});}}>
+                  onScrollY={y=>{chatScrollY.current=y;chatEdges.set({...chatEdges.get(),top:y<=1});}} onEnd={setChatAtEnd}>
                   <ChatQuestion name={panelist(i)} slideNumber={Q.slide_index+1} slideTitle={deck.slides[Q.slide_index]?.title??''}
                     slide={(w,h)=><MiniSlide hue={deck.hue} page={deck.pages[Q.slide_index]} title={deck.slides[Q.slide_index]?.title ?? ''} width={w} height={h} radius={10} />}
                     question={quote(Q.question)} followUp={part===1?quote(Q.follow_up):null} recording={rec} countdown={!!count} speechReady={questionReady}
@@ -768,10 +775,16 @@ function QA({ model,qa,archived,active,previewing,pageDy,pageClosingRef }: {
 const CHAT_TOP = 180, ANSWER_HEIGHT = 132, MIN_FIT = 0.72;
 // OpenAI Codex, 2026-11-21, Iteration 2: remeasure after shrinking so a long question scrolls only at the 72% floor.
 const Fit = createContext(1);
-function FitBox({ height, onScrollY, children }: { height: number; onScrollY: (y: number) => void; children: ReactNode }) {
+/** A swipe up from an answered question opens its review: past BACK_T, or a quick flick (as page turns). */
+function reviewSwipeOpens(distance: number, velocity: number) {
+  return distance > BACK_T || (velocity >= PAGE_FLICK.velocity && distance >= PAGE_FLICK.minX);
+}
+function FitBox({ height, onScrollY, onEnd, children }: { height: number; onScrollY: (y: number) => void; onEnd?: (atEnd: boolean) => void; children: ReactNode }) {
   const [fit, setFit] = useState({ scale: 1, overflow: false });
+  // Build 151: whether the box rests at its end (always, when nothing scrolls), so a swipe up there can open the review.
+  useEffect(() => { onEnd?.(!fit.overflow); }, [fit.overflow, onEnd]);
   return <ScrollView style={{ height }} scrollEnabled={fit.overflow} showsVerticalScrollIndicator={fit.overflow} bounces={false} overScrollMode="never"
-    onScroll={event=>onScrollY(event.nativeEvent.contentOffset.y)} scrollEventThrottle={16}>
+    onScroll={event=>{const n=event.nativeEvent;onScrollY(n.contentOffset.y);if(n.layoutMeasurement&&n.contentSize)onEnd?.(n.contentOffset.y+n.layoutMeasurement.height>=n.contentSize.height-1);}} scrollEventThrottle={16}>
     <View onLayout={e => {
       const h = e.nativeEvent.layout.height;
       if (h > height + 1 && fit.scale > MIN_FIT) {

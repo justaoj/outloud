@@ -100,7 +100,7 @@ export function useDurableQa(model:DeckModel,automatic=false,visible=true){
    bump();
    if(requirementsDirty(model.deck.id,API_URL))throw new Error('Synchronize presentation choices before updating Q&A.');
    if(model.state.compare)throw new Error('Choose Keep or Overwrite before updating Q&A.');
-   if(noSpeech)throw new Error('Record the whole presentation to get audience questions.');
+   if(noSpeech)throw new Error('Record more than half the slides to get audience questions.');
    if(!model.transcribed)throw new Error('Wait for the selected recordings to finish transcription.');
    if(!requirements.audience.trim())throw new Error('Presentation audience is missing. Edit presentation time and audience to add it.');
    const revisions:Record<string,number>={};

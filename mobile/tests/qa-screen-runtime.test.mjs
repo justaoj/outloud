@@ -710,3 +710,28 @@ test('a sideways drag follows the finger from where it was picked up, without a 
   assert.equal(horizontalOffset(text(cached.questions[0].question)),-30);
  }finally{if(r)await act(async()=>r.unmount());}
 });
+
+// Build 151 (John: question → review needed 2-3 swipes): a quick flick works, judged from where the finger started, and
+// a swipe up that starts on the question in the chat opens the review too.
+test('a quick flick up, or a swipe up from the chat, opens the answer review',async()=>{
+ const cached=setup();
+ const answer={audioUri:'file:///synthetic-answer.m4a',durationMs:20000,status:'done',at:'2026-01-01T00:00:00Z',
+  result:{verdict:'answered',did:'Direct answer',evidence:'Relevant example',clarify:'',transcript:{text:'A recorded answer.',words:[]},duration_ms:20000}};
+ saveQaV2(API_URL,'runtime-deck',cached.jobId,{...cached,answers:{'0-0':answer}});
+ let r;
+ try{
+  await act(async()=>{r=create(React.createElement(QAScreen));});
+  const pan=r.root.findByType(PanView);
+  // Finger ends inside the chat but started below it: still a swipe up.
+  const event={nativeEvent:{pageY:640}};
+  await act(async()=>{assert.equal(pan.props.onMoveShouldCapture(event,{dx:0,dy:-80}),true);pan.props.onRelease(event,{dx:0,dy:-80,vx:0,vy:-1.2});});
+  assert.ok(button(r,'Play your recorded answer'),'a flick opens the review');
+  await act(async()=>r.unmount());r=undefined;
+  await act(async()=>{r=create(React.createElement(QAScreen));});
+  const chat=r.root.findAll(n=>n.props?.edges&&n.props.onEnd&&n.props.onMove)[0];
+  assert.ok(chat);
+  assert.equal(chat.props.edges.get().bottom,true,'the chat hands a swipe up to the review');
+  await act(async()=>{chat.props.onMove(-200);chat.props.onEnd(-200,0,false);});
+  assert.ok(button(r,'Play your recorded answer'),'a swipe up from the chat opens the review');
+ }finally{if(r)await act(async()=>r.unmount());}
+});
