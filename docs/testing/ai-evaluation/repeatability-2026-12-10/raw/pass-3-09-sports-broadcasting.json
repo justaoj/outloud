@@ -1,0 +1,2065 @@
+{
+ "case": "09-sports-broadcasting",
+ "title": "Live and post production for sports broadcasting",
+ "pass": 3,
+ "seconds": 11.4,
+ "usage": {
+  "input_tokens": 24284,
+  "output_tokens": 8705,
+  "calls": 11
+ },
+ "scores": {
+  "overall": 54,
+  "overall_level": "competent",
+  "slide_average": 52.0,
+  "whole": 58,
+  "withheld": []
+ },
+ "result": {
+  "slides": {
+   "0": {
+    "status": "scored",
+    "criteria": [
+     {
+      "id": "essential_coverage",
+      "label": "Essential coverage",
+      "maximum_points": 40,
+      "level": "competent",
+      "anchor": "Essential meaning communicated appropriately",
+      "points": 26.67,
+      "reason": "You introduce yourself and identify China Mobile Migu, establishing who is presenting; the sports-broadcasting topic is not stated aloud.",
+      "next_level": "Name the talk’s focus on live and post-production for sports broadcasting alongside your role.",
+      "evidence": [
+       {
+        "kind": "speech",
+        "id": "s1.1",
+        "slide_index": 0,
+        "start_ms": 0,
+        "end_ms": 7000,
+        "text": "Hello I am He Zhi, the web-based media production team leader from China Mobile Migu Company."
+       }
+      ]
+     },
+     {
+      "id": "explanation_depth",
+      "label": "Explanation depth",
+      "maximum_points": 35,
+      "level": "beginning",
+      "anchor": "Essential meaning remains unexplained",
+      "points": 0.0,
+      "reason": "The introduction identifies your role and company but does not explain the topic or establish why it matters.",
+      "next_level": "Add a brief explanation of what the talk will cover in sports broadcasting.",
+      "evidence": [
+       {
+        "kind": "speech",
+        "id": "s1.1",
+        "slide_index": 0,
+        "start_ms": 0,
+        "end_ms": 7000,
+        "text": "Hello I am He Zhi, the web-based media production team leader from China Mobile Migu Company."
+       }
+      ]
+     },
+     {
+      "id": "clarity_relevance",
+      "label": "Clarity and relevance",
+      "maximum_points": 25,
+      "level": "competent",
+      "anchor": "Clear, relevant expression supports understanding",
+      "points": 16.67,
+      "reason": "Your introduction is concise and relevant, with your name, team role, and company clearly stated.",
+      "next_level": "State the presentation topic as well as your introduction to orient the audience.",
+      "evidence": [
+       {
+        "kind": "speech",
+        "id": "s1.1",
+        "slide_index": 0,
+        "start_ms": 0,
+        "end_ms": 7000,
+        "text": "Hello I am He Zhi, the web-based media production team leader from China Mobile Migu Company."
+       }
+      ]
+     }
+    ],
+    "must_cover": [],
+    "strength": {
+     "text": "You establish your connection to web-based media production and name your company.",
+     "evidence": [
+      {
+       "kind": "speech",
+       "id": "s1.1",
+       "slide_index": 0,
+       "start_ms": 0,
+       "end_ms": 7000,
+       "text": "Hello I am He Zhi, the web-based media production team leader from China Mobile Migu Company."
+      }
+     ]
+    },
+    "improvements": [
+     {
+      "criterion": "essential_coverage",
+      "headline": "Name the topic",
+      "explanation": [
+       "The slide names live and post-production for sports broadcasting; you do not say that topic.",
+       "Your introduction gives your role and company, but not the talk’s focus."
+      ],
+      "example": "I’m He Zhi from China Mobile Migu, and I’ll discuss live and post-production for sports broadcasting.",
+      "steps": [
+       "Add the slide topic to your introduction.",
+       "Link your role to the talk’s focus."
+      ],
+      "over_limit": [
+       "explanation.0",
+       "example"
+      ],
+      "problem": "The slide names live and post-production for sports broadcasting; you do not say that topic. Your introduction gives your role and company, but not the talk’s focus.",
+      "action": "Add the slide topic to your introduction. Link your role to the talk’s focus.",
+      "evidence": [
+       {
+        "kind": "speech",
+        "id": "s1.1",
+        "slide_index": 0,
+        "start_ms": 0,
+        "end_ms": 7000,
+        "text": "Hello I am He Zhi, the web-based media production team leader from China Mobile Migu Company."
+       }
+      ],
+      "gain_slide_points": 13.3,
+      "gain_overall_points": 0.9
+     },
+     {
+      "criterion": "explanation_depth",
+      "headline": "Set expectations",
+      "explanation": [
+       "You identify your role, but do not explain what the audience will learn.",
+       "The slide presents a topic without any explanation of its scope."
+      ],
+      "example": "I’ll share how live and post-production fit into sports broadcasting for the web.",
+      "steps": [
+       "Briefly describe the talk’s scope.",
+       "Connect the topic to web media production."
+      ],
+      "over_limit": [],
+      "problem": "You identify your role, but do not explain what the audience will learn. The slide presents a topic without any explanation of its scope.",
+      "action": "Briefly describe the talk’s scope. Connect the topic to web media production.",
+      "evidence": [
+       {
+        "kind": "speech",
+        "id": "s1.1",
+        "slide_index": 0,
+        "start_ms": 0,
+        "end_ms": 7000,
+        "text": "Hello I am He Zhi, the web-based media production team leader from China Mobile Migu Company."
+       }
+      ],
+      "gain_slide_points": 11.7,
+      "gain_overall_points": 0.8
+     }
+    ],
+    "score": 43,
+    "level": "emerging"
+   },
+   "1": {
+    "status": "scored",
+    "criteria": [
+     {
+      "id": "essential_coverage",
+      "label": "Essential coverage",
+      "maximum_points": 40,
+      "level": "emerging",
+      "anchor": "Partial meaning with consequential gaps",
+      "points": 13.33,
+      "reason": "You introduce the application and mention live and post production, but most agenda topics are not communicated.",
+      "next_level": "Preview the main sections, including streaming, AI-enhanced production, requirements, and expectations for web production.",
+      "evidence": [
+       {
+        "kind": "speech",
+        "id": "s2.1",
+        "slide_index": 1,
+        "start_ms": 7000,
+        "end_ms": 17000,
+        "text": "Today, I would like to share the application of Migu web editing technology in live and post production for sports broadcasting."
+       }
+      ]
+     },
+     {
+      "id": "explanation_depth",
+      "label": "Explanation depth",
+      "maximum_points": 35,
+      "level": "beginning",
+      "anchor": "Essential meaning remains unexplained",
+      "points": 0.0,
+      "reason": "The sentence names the presentation topic but does not explain the agenda items or how they relate.",
+      "next_level": "Briefly explain what attendees will learn in each main section and how the sections connect.",
+      "evidence": [
+       {
+        "kind": "speech",
+        "id": "s2.1",
+        "slide_index": 1,
+        "start_ms": 7000,
+        "end_ms": 17000,
+        "text": "Today, I would like to share the application of Migu web editing technology in live and post production for sports broadcasting."
+       }
+      ]
+     },
+     {
+      "id": "clarity_relevance",
+      "label": "Clarity and relevance",
+      "maximum_points": 25,
+      "level": "competent",
+      "anchor": "Clear, relevant expression supports understanding",
+      "points": 16.67,
+      "reason": "The opening is clear and relevant: it identifies the technology's application and the sports-broadcasting context.",
+      "next_level": "Keep the clear opening, then use a short roadmap that names the remaining agenda topics.",
+      "evidence": [
+       {
+        "kind": "speech",
+        "id": "s2.1",
+        "slide_index": 1,
+        "start_ms": 7000,
+        "end_ms": 17000,
+        "text": "Today, I would like to share the application of Migu web editing technology in live and post production for sports broadcasting."
+       }
+      ]
+     }
+    ],
+    "must_cover": [],
+    "strength": {
+     "text": "You clearly establish the presentation's topic and context.",
+     "evidence": [
+      {
+       "kind": "speech",
+       "id": "s2.1",
+       "slide_index": 1,
+       "start_ms": 7000,
+       "end_ms": 17000,
+       "text": "Today, I would like to share the application of Migu web editing technology in live and post production for sports broadcasting."
+      }
+     ]
+    },
+    "improvements": [
+     {
+      "criterion": "essential_coverage",
+      "headline": "Preview the agenda",
+      "explanation": [
+       "You introduce the topic, but the slide's agenda topics are not said.",
+       "Streaming, AI, requirements, and web-production expectations are on the slide but were not said."
+      ],
+      "example": "I’ll cover live streaming, post-production, AI, requirements, and expectations for web production.",
+      "steps": [
+       "Name the agenda's main sections.",
+       "Include the topics not yet mentioned."
+      ],
+      "over_limit": [
+       "explanation.1"
+      ],
+      "problem": "You introduce the topic, but the slide's agenda topics are not said. Streaming, AI, requirements, and web-production expectations are on the slide but were not said.",
+      "action": "Name the agenda's main sections. Include the topics not yet mentioned.",
+      "evidence": [
+       {
+        "kind": "speech",
+        "id": "s2.1",
+        "slide_index": 1,
+        "start_ms": 7000,
+        "end_ms": 17000,
+        "text": "Today, I would like to share the application of Migu web editing technology in live and post production for sports broadcasting."
+       }
+      ],
+      "gain_slide_points": 13.3,
+      "gain_overall_points": 0.9
+     },
+     {
+      "criterion": "explanation_depth",
+      "headline": "Explain the sections",
+      "explanation": [
+       "You name the application, but do not explain what attendees will learn.",
+       "The agenda lists production areas without explaining how they fit together."
+      ],
+      "example": "I’ll show how these production workflows apply to sports broadcasting on the web.",
+      "steps": [
+       "Explain the purpose of each section.",
+       "Connect the sections to the presentation topic."
+      ],
+      "over_limit": [],
+      "problem": "You name the application, but do not explain what attendees will learn. The agenda lists production areas without explaining how they fit together.",
+      "action": "Explain the purpose of each section. Connect the sections to the presentation topic.",
+      "evidence": [
+       {
+        "kind": "speech",
+        "id": "s2.1",
+        "slide_index": 1,
+        "start_ms": 7000,
+        "end_ms": 17000,
+        "text": "Today, I would like to share the application of Migu web editing technology in live and post production for sports broadcasting."
+       }
+      ],
+      "gain_slide_points": 11.7,
+      "gain_overall_points": 0.8
+     }
+    ],
+    "score": 30,
+    "level": "emerging"
+   },
+   "2": {
+    "status": "scored",
+    "criteria": [
+     {
+      "id": "essential_coverage",
+      "label": "Essential coverage",
+      "maximum_points": 40,
+      "level": "emerging",
+      "anchor": "Partial meaning with consequential gaps",
+      "points": 13.33,
+      "reason": "You identified the past use of web technologies and the three production categories, but left out the slide’s sub-licensed event coverage.",
+      "next_level": "Also state that the coverage is sub-licensed and name the events shown, including Beijing 2022 and the Qatar 2022 World Cup.",
+      "evidence": [
+       {
+        "kind": "speech",
+        "id": "s3.1",
+        "slide_index": 2,
+        "start_ms": 18000,
+        "end_ms": 30000,
+        "text": "During the UEFA Euro 2020 and the Tokyo 2020 web-based technologies have been largely deployed for live and post production."
+       },
+       {
+        "kind": "speech",
+        "id": "s3.2",
+        "slide_index": 2,
+        "start_ms": 30000,
+        "end_ms": 42000,
+        "text": "The application tools are mainly divided into three categories, live broadcast and streaming, post production and editing, and AI enhanced production."
+       }
+      ]
+     },
+     {
+      "id": "explanation_depth",
+      "label": "Explanation depth",
+      "maximum_points": 35,
+      "level": "emerging",
+      "anchor": "Important relationships remain unclear",
+      "points": 11.67,
+      "reason": "You named the categories and technologies, but did not explain how the categories differ or what the listed technologies do.",
+      "next_level": "Briefly explain the distinct purpose of each category and connect the protocols and technologies to the relevant production stages shown on the slide.",
+      "evidence": [
+       {
+        "kind": "speech",
+        "id": "s3.2",
+        "slide_index": 2,
+        "start_ms": 30000,
+        "end_ms": 42000,
+        "text": "The application tools are mainly divided into three categories, live broadcast and streaming, post production and editing, and AI enhanced production."
+       },
+       {
+        "kind": "speech",
+        "id": "s3.3",
+        "slide_index": 2,
+        "start_ms": 43000,
+        "end_ms": 49000,
+        "text": "These tools are implemented based on HTML5 and ffmpeg technology."
+       },
+       {
+        "kind": "speech",
+        "id": "s3.4",
+        "slide_index": 2,
+        "start_ms": 50000,
+        "end_ms": 54000,
+        "text": "The below tables list used protocols and technologies."
+       }
+      ]
+     },
+     {
+      "id": "clarity_relevance",
+      "label": "Clarity and relevance",
+      "maximum_points": 25,
+      "level": "competent",
+      "anchor": "Clear, relevant expression supports understanding",
+      "points": 16.67,
+      "reason": "The overview is easy to follow, with a clear three-part grouping; the reference to “below tables” is imprecise for the slide’s layout.",
+      "next_level": "Refer directly to the slide’s three production columns and explain what the listed protocols and technologies represent.",
+      "evidence": [
+       {
+        "kind": "speech",
+        "id": "s3.2",
+        "slide_index": 2,
+        "start_ms": 30000,
+        "end_ms": 42000,
+        "text": "The application tools are mainly divided into three categories, live broadcast and streaming, post production and editing, and AI enhanced production."
+       },
+       {
+        "kind": "speech",
+        "id": "s3.4",
+        "slide_index": 2,
+        "start_ms": 50000,
+        "end_ms": 54000,
+        "text": "The below tables list used protocols and technologies."
+       }
+      ]
+     }
+    ],
+    "must_cover": [],
+    "strength": {
+     "text": "You gave the audience a clear framework by grouping the tools into three production categories.",
+     "evidence": [
+      {
+       "kind": "speech",
+       "id": "s3.2",
+       "slide_index": 2,
+       "start_ms": 30000,
+       "end_ms": 42000,
+       "text": "The application tools are mainly divided into three categories, live broadcast and streaming, post production and editing, and AI enhanced production."
+      }
+     ]
+    },
+    "improvements": [
+     {
+      "criterion": "essential_coverage",
+      "headline": "Rights context missing",
+      "explanation": [
+       "The slide states sub-licensed rights to live and on-demand event coverage.",
+       "You mention two events but omit Beijing 2022 and the Qatar World Cup."
+      ],
+      "example": "We held sub-licensed live and on-demand rights for these events, including Beijing 2022 and the Qatar World Cup.",
+      "steps": [
+       "State the sub-licensed rights context.",
+       "Name the remaining events."
+      ],
+      "over_limit": [
+       "example"
+      ],
+      "problem": "The slide states sub-licensed rights to live and on-demand event coverage. You mention two events but omit Beijing 2022 and the Qatar World Cup.",
+      "action": "State the sub-licensed rights context. Name the remaining events.",
+      "evidence": [
+       {
+        "kind": "speech",
+        "id": "s3.1",
+        "slide_index": 2,
+        "start_ms": 18000,
+        "end_ms": 30000,
+        "text": "During the UEFA Euro 2020 and the Tokyo 2020 web-based technologies have been largely deployed for live and post production."
+       }
+      ],
+      "gain_slide_points": 13.3,
+      "gain_overall_points": 0.9
+     },
+     {
+      "criterion": "explanation_depth",
+      "headline": "Explain the categories",
+      "explanation": [
+       "You name three categories but do not explain their different roles.",
+       "The slide shows distinct live, editing, and AI-enhanced workflows."
+      ],
+      "example": "Live tools receive and stream content, editing tools prepare it, and AI tools analyze it.",
+      "steps": [
+       "Describe each category’s role.",
+       "Connect the listed technologies to each workflow."
+      ],
+      "over_limit": [],
+      "problem": "You name three categories but do not explain their different roles. The slide shows distinct live, editing, and AI-enhanced workflows.",
+      "action": "Describe each category’s role. Connect the listed technologies to each workflow.",
+      "evidence": [
+       {
+        "kind": "speech",
+        "id": "s3.2",
+        "slide_index": 2,
+        "start_ms": 30000,
+        "end_ms": 42000,
+        "text": "The application tools are mainly divided into three categories, live broadcast and streaming, post production and editing, and AI enhanced production."
+       }
+      ],
+      "gain_slide_points": 11.7,
+      "gain_overall_points": 0.8
+     },
+     {
+      "criterion": "clarity_relevance",
+      "headline": "Clarify the layout",
+      "explanation": [
+       "You refer to “below tables,” but the slide presents three production categories.",
+       "That wording does not tell listeners what the lists show."
+      ],
+      "example": "The three columns show the protocols and technologies used in each production stage.",
+      "steps": [
+       "Refer to the three columns.",
+       "Say what their technology lists represent."
+      ],
+      "over_limit": [],
+      "problem": "You refer to “below tables,” but the slide presents three production categories. That wording does not tell listeners what the lists show.",
+      "action": "Refer to the three columns. Say what their technology lists represent.",
+      "evidence": [
+       {
+        "kind": "speech",
+        "id": "s3.4",
+        "slide_index": 2,
+        "start_ms": 50000,
+        "end_ms": 54000,
+        "text": "The below tables list used protocols and technologies."
+       }
+      ],
+      "gain_slide_points": 8.3,
+      "gain_overall_points": 0.6
+     }
+    ],
+    "score": 42,
+    "level": "emerging"
+   },
+   "3": {
+    "status": "scored",
+    "criteria": [
+     {
+      "id": "essential_coverage",
+      "label": "Essential coverage",
+      "maximum_points": 40,
+      "level": "emerging",
+      "anchor": "Partial meaning with consequential gaps",
+      "points": 13.33,
+      "reason": "You explain the live editing workflow and improvements, but the key step of splitting around a hotspot’s start and end is not stated.",
+      "next_level": "State explicitly that the tool receives the live stream and splits it around the hotspot’s start and end times.",
+      "evidence": [
+       {
+        "kind": "speech",
+        "id": "s4.2",
+        "slide_index": 3,
+        "start_ms": 59333,
+        "end_ms": 62000,
+        "text": "The favorite function is to strip and publish."
+       },
+       {
+        "kind": "speech",
+        "id": "s4.4",
+        "slide_index": 3,
+        "start_ms": 71000,
+        "end_ms": 81000,
+        "text": "First, uniformly recode live stream as HLS with ffmpeg, and slice each ts file within 2 seconds."
+       },
+       {
+        "kind": "speech",
+        "id": "s4.6",
+        "slide_index": 3,
+        "start_ms": 91000,
+        "end_ms": 101000,
+        "text": "Third, provide key frame pictures, which are displayed by DOM on the operation track to facilitate interception and location."
+       }
+      ]
+     },
+     {
+      "id": "explanation_depth",
+      "label": "Explanation depth",
+      "maximum_points": 35,
+      "level": "competent",
+      "anchor": "Suitable explanations or examples establish meaning",
+      "points": 23.33,
+      "reason": "You connect several technical steps to their purposes, such as faster publishing, easier editing, and reduced bandwidth use.",
+      "next_level": "Explain how the hotspot split enables the quick strip-and-publish workflow, then connect it to the 30-second target.",
+      "evidence": [
+       {
+        "kind": "speech",
+        "id": "s4.3",
+        "slide_index": 3,
+        "start_ms": 63000,
+        "end_ms": 70000,
+        "text": "In order to produce and publish video within 30s, we have made lots of improvements."
+       },
+       {
+        "kind": "speech",
+        "id": "s4.5",
+        "slide_index": 3,
+        "start_ms": 81000,
+        "end_ms": 90000,
+        "text": "The second is to quickly compress 720p low bit stream for web browsing and editing."
+       },
+       {
+        "kind": "speech",
+        "id": "s4.6",
+        "slide_index": 3,
+        "start_ms": 91000,
+        "end_ms": 101000,
+        "text": "Third, provide key frame pictures, which are displayed by DOM on the operation track to facilitate interception and location."
+       },
+       {
+        "kind": "speech",
+        "id": "s4.11",
+        "slide_index": 3,
+        "start_ms": 135000,
+        "end_ms": 150000,
+        "text": "We hope that they can share data to avoid repeated downloading and save network bandwidth, so that we can open more windows and preview the contents in different periods at the same time."
+       }
+      ]
+     },
+     {
+      "id": "clarity_relevance",
+      "label": "Clarity and relevance",
+      "maximum_points": 25,
+      "level": "competent",
+      "anchor": "Clear, relevant expression supports understanding",
+      "points": 16.67,
+      "reason": "The sequence of improvements is easy to follow and relevant, though “strip” is unclear without explaining what is being removed.",
+      "next_level": "Briefly define “strip” in plain language and use it consistently when describing the editing action.",
+      "evidence": [
+       {
+        "kind": "speech",
+        "id": "s4.2",
+        "slide_index": 3,
+        "start_ms": 59333,
+        "end_ms": 62000,
+        "text": "The favorite function is to strip and publish."
+       },
+       {
+        "kind": "speech",
+        "id": "s4.4",
+        "slide_index": 3,
+        "start_ms": 71000,
+        "end_ms": 81000,
+        "text": "First, uniformly recode live stream as HLS with ffmpeg, and slice each ts file within 2 seconds."
+       },
+       {
+        "kind": "speech",
+        "id": "s4.5",
+        "slide_index": 3,
+        "start_ms": 81000,
+        "end_ms": 90000,
+        "text": "The second is to quickly compress 720p low bit stream for web browsing and editing."
+       },
+       {
+        "kind": "speech",
+        "id": "s4.10",
+        "slide_index": 3,
+        "start_ms": 122000,
+        "end_ms": 134000,
+        "text": "And there is still an ongoing issue, which is, there are two video.js objects with two play windows, both need to download m3u8 files."
+       }
+      ]
+     }
+    ],
+    "must_cover": [],
+    "strength": {
+     "text": "You link technical choices to practical benefits, including faster editing and less repeated downloading.",
+     "evidence": [
+      {
+       "kind": "speech",
+       "id": "s4.5",
+       "slide_index": 3,
+       "start_ms": 81000,
+       "end_ms": 90000,
+       "text": "The second is to quickly compress 720p low bit stream for web browsing and editing."
+      },
+      {
+       "kind": "speech",
+       "id": "s4.11",
+       "slide_index": 3,
+       "start_ms": 135000,
+       "end_ms": 150000,
+       "text": "We hope that they can share data to avoid repeated downloading and save network bandwidth, so that we can open more windows and preview the contents in different periods at the same time."
+      }
+     ]
+    },
+    "improvements": [
+     {
+      "criterion": "essential_coverage",
+      "headline": "Name hotspot splitting",
+      "explanation": [
+       "The slide says the tool splits the stream around the hotspot’s start and end.",
+       "You describe slicing into two-second files, but not that hotspot-based split."
+      ],
+      "example": "The tool receives the live stream and splits it around the hotspot’s start and end.",
+      "steps": [
+       "State the hotspot split explicitly.",
+       "Connect it to the editing workflow."
+      ],
+      "over_limit": [],
+      "problem": "The slide says the tool splits the stream around the hotspot’s start and end. You describe slicing into two-second files, but not that hotspot-based split.",
+      "action": "State the hotspot split explicitly. Connect it to the editing workflow.",
+      "evidence": [
+       {
+        "kind": "speech",
+        "id": "s4.4",
+        "slide_index": 3,
+        "start_ms": 71000,
+        "end_ms": 81000,
+        "text": "First, uniformly recode live stream as HLS with ffmpeg, and slice each ts file within 2 seconds."
+       }
+      ],
+      "gain_slide_points": 13.3,
+      "gain_overall_points": 0.9
+     },
+     {
+      "criterion": "clarity_relevance",
+      "headline": "Clarify “strip”",
+      "explanation": [
+       "You call strip-and-publish the favorite function, but do not define “strip.”",
+       "The audience may not know which segment is removed or published."
+      ],
+      "example": "The tool lets us select a live segment, remove the unwanted parts, and publish it.",
+      "steps": [
+       "Define “strip” in plain language.",
+       "Use the definition when describing the workflow."
+      ],
+      "over_limit": [],
+      "problem": "You call strip-and-publish the favorite function, but do not define “strip.” The audience may not know which segment is removed or published.",
+      "action": "Define “strip” in plain language. Use the definition when describing the workflow.",
+      "evidence": [
+       {
+        "kind": "speech",
+        "id": "s4.2",
+        "slide_index": 3,
+        "start_ms": 59333,
+        "end_ms": 62000,
+        "text": "The favorite function is to strip and publish."
+       }
+      ],
+      "gain_slide_points": 8.3,
+      "gain_overall_points": 0.6
+     }
+    ],
+    "score": 53,
+    "level": "competent"
+   },
+   "4": {
+    "status": "scored",
+    "criteria": [
+     {
+      "id": "essential_coverage",
+      "label": "Essential coverage",
+      "maximum_points": 40,
+      "level": "competent",
+      "anchor": "Essential meaning communicated appropriately",
+      "points": 26.67,
+      "reason": "You establish the shift to professional post-editing and explain its performance focus, while describing multi-track content and several processing choices.",
+      "next_level": "Name the editing capabilities shown on this slide, such as combining media and adding titles, subtitles, or music, before explaining the performance approach.",
+      "evidence": [
+       {
+        "kind": "speech",
+        "id": "s5.3",
+        "slide_index": 4,
+        "start_ms": 159000,
+        "end_ms": 162000,
+        "text": "Here we no longer pursue timeliness, but professionalism."
+       },
+       {
+        "kind": "speech",
+        "id": "s5.4",
+        "slide_index": 4,
+        "start_ms": 163000,
+        "end_ms": 171000,
+        "text": "We need control different types of content through complex multi-track object and display them by canvas."
+       },
+       {
+        "kind": "speech",
+        "id": "s5.7",
+        "slide_index": 4,
+        "start_ms": 179000,
+        "end_ms": 189000,
+        "text": "Firstly, for the whole architecture, it keeps the way of WebGL simulating with final processing by media services to reduce the web load."
+       },
+       {
+        "kind": "speech",
+        "id": "s5.10",
+        "slide_index": 4,
+        "start_ms": 210000,
+        "end_ms": 220000,
+        "text": "Thirdly, in order to preview content without delay by mouse hover, we recode content as HLS with ffmpeg during uploading."
+       }
+      ]
+     },
+     {
+      "id": "explanation_depth",
+      "label": "Explanation depth",
+      "maximum_points": 35,
+      "level": "competent",
+      "anchor": "Suitable explanations or examples establish meaning",
+      "points": 23.33,
+      "reason": "You explain how lower resolution and HLS encoding address rendering load and preview delay, with reasons for both choices.",
+      "next_level": "Connect these optimizations to the expected user benefit, then explain how WebCodecs could improve performance as well as add functions.",
+      "evidence": [
+       {
+        "kind": "speech",
+        "id": "s5.8",
+        "slide_index": 4,
+        "start_ms": 189000,
+        "end_ms": 198000,
+        "text": "Secondly, we try to control the window resolution of the displayed content at 480 * 270."
+       },
+       {
+        "kind": "speech",
+        "id": "s5.9",
+        "slide_index": 4,
+        "start_ms": 199000,
+        "end_ms": 209000,
+        "text": "This is because rendering special effect processing at high resolution by WebGL takes ordinary laptop 80% CPU."
+       },
+       {
+        "kind": "speech",
+        "id": "s5.10",
+        "slide_index": 4,
+        "start_ms": 210000,
+        "end_ms": 220000,
+        "text": "Thirdly, in order to preview content without delay by mouse hover, we recode content as HLS with ffmpeg during uploading."
+       }
+      ]
+     },
+     {
+      "id": "clarity_relevance",
+      "label": "Clarity and relevance",
+      "maximum_points": 25,
+      "level": "competent",
+      "anchor": "Clear, relevant expression supports understanding",
+      "points": 16.67,
+      "reason": "The sequence from challenge to proposed solutions is easy to follow and stays relevant, though some technical descriptions could be more precise.",
+      "next_level": "Use concise, specific terms for the architecture and editing workflow so listeners can map each solution to the slide.",
+      "evidence": [
+       {
+        "kind": "speech",
+        "id": "s5.5",
+        "slide_index": 4,
+        "start_ms": 172000,
+        "end_ms": 176000,
+        "text": "The difficulty here lies in the processing performance and efficiency."
+       },
+       {
+        "kind": "speech",
+        "id": "s5.6",
+        "slide_index": 4,
+        "start_ms": 177000,
+        "end_ms": 178000,
+        "text": "How to achieve this?"
+       },
+       {
+        "kind": "speech",
+        "id": "s5.7",
+        "slide_index": 4,
+        "start_ms": 179000,
+        "end_ms": 189000,
+        "text": "Firstly, for the whole architecture, it keeps the way of WebGL simulating with final processing by media services to reduce the web load."
+       },
+       {
+        "kind": "speech",
+        "id": "s5.8",
+        "slide_index": 4,
+        "start_ms": 189000,
+        "end_ms": 198000,
+        "text": "Secondly, we try to control the window resolution of the displayed content at 480 * 270."
+       }
+      ]
+     }
+    ],
+    "must_cover": [],
+    "strength": {
+     "text": "You connect the low-resolution preview choice to its rendering cost, making the performance constraint concrete.",
+     "evidence": [
+      {
+       "kind": "speech",
+       "id": "s5.8",
+       "slide_index": 4,
+       "start_ms": 189000,
+       "end_ms": 198000,
+       "text": "Secondly, we try to control the window resolution of the displayed content at 480 * 270."
+      },
+      {
+       "kind": "speech",
+       "id": "s5.9",
+       "slide_index": 4,
+       "start_ms": 199000,
+       "end_ms": 209000,
+       "text": "This is because rendering special effect processing at high resolution by WebGL takes ordinary laptop 80% CPU."
+      }
+     ]
+    },
+    "improvements": [
+     {
+      "criterion": "essential_coverage",
+      "headline": "Name editing tools",
+      "explanation": [
+       "You describe multi-track content, but not the slide's titles, subtitles, or music.",
+       "The slide lists combining media and adding these elements."
+      ],
+      "example": "The tool combines different media and lets editors add titles, subtitles, music, and effects.",
+      "steps": [
+       "Name the key editing capabilities.",
+       "Then describe the performance challenge."
+      ],
+      "over_limit": [],
+      "problem": "You describe multi-track content, but not the slide's titles, subtitles, or music. The slide lists combining media and adding these elements.",
+      "action": "Name the key editing capabilities. Then describe the performance challenge.",
+      "evidence": [
+       {
+        "kind": "speech",
+        "id": "s5.4",
+        "slide_index": 4,
+        "start_ms": 163000,
+        "end_ms": 171000,
+        "text": "We need control different types of content through complex multi-track object and display them by canvas."
+       }
+      ],
+      "gain_slide_points": 13.3,
+      "gain_overall_points": 0.9
+     },
+     {
+      "criterion": "explanation_depth",
+      "headline": "Link benefits clearly",
+      "explanation": [
+       "You explain the cost of rendering and the HLS preview approach.",
+       "You do not state how WebCodecs could improve WebGL performance."
+      ],
+      "example": "We hope WebCodecs will add these functions and reduce the performance cost of WebGL.",
+      "steps": [
+       "State the user benefit of each optimization.",
+       "Connect the WebCodecs expectation to performance."
+      ],
+      "over_limit": [],
+      "problem": "You explain the cost of rendering and the HLS preview approach. You do not state how WebCodecs could improve WebGL performance.",
+      "action": "State the user benefit of each optimization. Connect the WebCodecs expectation to performance.",
+      "evidence": [
+       {
+        "kind": "speech",
+        "id": "s5.15",
+        "slide_index": 4,
+        "start_ms": 257000,
+        "end_ms": 262000,
+        "text": "We expect that WebCodecs could support more such kinds of functions."
+       }
+      ],
+      "gain_slide_points": 11.7,
+      "gain_overall_points": 0.8
+     }
+    ],
+    "score": 67,
+    "level": "competent"
+   },
+   "5": {
+    "status": "scored",
+    "criteria": [
+     {
+      "id": "essential_coverage",
+      "label": "Essential coverage",
+      "maximum_points": 40,
+      "level": "competent",
+      "anchor": "Essential meaning communicated appropriately",
+      "points": 26.67,
+      "reason": "You name the slide’s main features, including image and cover editing, subtitles, templates, horizontal-to-vertical conversion, and watermark removal.",
+      "next_level": "Prioritize which features matter most to web production and briefly distinguish the main groups.",
+      "evidence": [
+       {
+        "kind": "speech",
+        "id": "s6.1",
+        "slide_index": 5,
+        "start_ms": 264000,
+        "end_ms": 284000,
+        "text": "OK, in order to meet the different needs of editing, we have also developed a series of tool sets, including image editing, cover production, subtitle production, video template, horizontal to vertical screen, removing watermark tools and so on."
+       }
+      ]
+     },
+     {
+      "id": "explanation_depth",
+      "label": "Explanation depth",
+      "maximum_points": 35,
+      "level": "competent",
+      "anchor": "Suitable explanations or examples establish meaning",
+      "points": 23.33,
+      "reason": "You explain that modular design makes basic capabilities reusable and enables incremental features, giving a reason these tools can be extended.",
+      "next_level": "Connect that reusability to a concrete benefit for production teams, such as how it helps them use or adapt the listed tools.",
+      "evidence": [
+       {
+        "kind": "speech",
+        "id": "s6.2",
+        "slide_index": 5,
+        "start_ms": 285000,
+        "end_ms": 298000,
+        "text": "Due to the web framework and modular design, it makes most basic capabilities reusable, and it could easily implement incremental functions."
+       }
+      ]
+     },
+     {
+      "id": "clarity_relevance",
+      "label": "Clarity and relevance",
+      "maximum_points": 25,
+      "level": "competent",
+      "anchor": "Clear, relevant expression supports understanding",
+      "points": 16.67,
+      "reason": "The feature list and modular-design point are relevant and understandable, though the long list and phrase “incremental functions” could be more precise.",
+      "next_level": "Group the tools into categories and use a specific phrase to clarify what incremental functions means.",
+      "evidence": [
+       {
+        "kind": "speech",
+        "id": "s6.1",
+        "slide_index": 5,
+        "start_ms": 264000,
+        "end_ms": 284000,
+        "text": "OK, in order to meet the different needs of editing, we have also developed a series of tool sets, including image editing, cover production, subtitle production, video template, horizontal to vertical screen, removing watermark tools and so on."
+       },
+       {
+        "kind": "speech",
+        "id": "s6.2",
+        "slide_index": 5,
+        "start_ms": 285000,
+        "end_ms": 298000,
+        "text": "Due to the web framework and modular design, it makes most basic capabilities reusable, and it could easily implement incremental functions."
+       }
+      ]
+     }
+    ],
+    "must_cover": [],
+    "strength": {
+     "text": "You link the tools to a useful design principle: reusable capabilities support adding functions.",
+     "evidence": [
+      {
+       "kind": "speech",
+       "id": "s6.2",
+       "slide_index": 5,
+       "start_ms": 285000,
+       "end_ms": 298000,
+       "text": "Due to the web framework and modular design, it makes most basic capabilities reusable, and it could easily implement incremental functions."
+      }
+     ]
+    },
+    "improvements": [
+     {
+      "criterion": "clarity_relevance",
+      "headline": "Group the features",
+      "explanation": [
+       "The long list in s6.1 makes the feature groups hard to distinguish.",
+       "The slide lists editing, creation, and format tools together."
+      ],
+      "example": "The tools cover image and cover editing, subtitle creation, templates, format conversion, and watermark removal.",
+      "steps": [
+       "Group the features by task.",
+       "Pause briefly between groups."
+      ],
+      "over_limit": [
+       "example"
+      ],
+      "problem": "The long list in s6.1 makes the feature groups hard to distinguish. The slide lists editing, creation, and format tools together.",
+      "action": "Group the features by task. Pause briefly between groups.",
+      "evidence": [
+       {
+        "kind": "speech",
+        "id": "s6.1",
+        "slide_index": 5,
+        "start_ms": 264000,
+        "end_ms": 284000,
+        "text": "OK, in order to meet the different needs of editing, we have also developed a series of tool sets, including image editing, cover production, subtitle production, video template, horizontal to vertical screen, removing watermark tools and so on."
+       }
+      ],
+      "gain_slide_points": 8.3,
+      "gain_overall_points": 0.6
+     },
+     {
+      "criterion": "explanation_depth",
+      "headline": "Clarify the benefit",
+      "explanation": [
+       "s6.2 says functions are reusable but does not explain the production benefit.",
+       "The slide lists tools without showing how modularity helps users."
+      ],
+      "example": "Because the tools are modular, teams can reuse basic capabilities and add features as needed.",
+      "steps": [
+       "Explain who benefits from reuse.",
+       "Connect modularity to adding a listed tool."
+      ],
+      "over_limit": [],
+      "problem": "s6.2 says functions are reusable but does not explain the production benefit. The slide lists tools without showing how modularity helps users.",
+      "action": "Explain who benefits from reuse. Connect modularity to adding a listed tool.",
+      "evidence": [
+       {
+        "kind": "speech",
+        "id": "s6.2",
+        "slide_index": 5,
+        "start_ms": 285000,
+        "end_ms": 298000,
+        "text": "Due to the web framework and modular design, it makes most basic capabilities reusable, and it could easily implement incremental functions."
+       }
+      ],
+      "gain_slide_points": 11.7,
+      "gain_overall_points": 0.8
+     }
+    ],
+    "score": 67,
+    "level": "competent"
+   },
+   "6": {
+    "status": "scored",
+    "criteria": [
+     {
+      "id": "essential_coverage",
+      "label": "Essential coverage",
+      "maximum_points": 40,
+      "level": "competent",
+      "anchor": "Essential meaning communicated appropriately",
+      "points": 26.67,
+      "reason": "You identify the light-front/heavy-back architecture and cover performance, flexibility, and compatibility, though performance is only referenced.",
+      "next_level": "Prioritize the three reasons by briefly stating what each contributes, including the performance benefit.",
+      "evidence": [
+       {
+        "kind": "speech",
+        "id": "s7.1",
+        "slide_index": 6,
+        "start_ms": 298000,
+        "end_ms": 307000,
+        "text": "On the whole, we choose W/S architecture of the light front and heavy back, which is mainly due to three reasons."
+       },
+       {
+        "kind": "speech",
+        "id": "s7.2",
+        "slide_index": 6,
+        "start_ms": 309000,
+        "end_ms": 311000,
+        "text": "First, there are the performance issue mentioned above."
+       },
+       {
+        "kind": "speech",
+        "id": "s7.3",
+        "slide_index": 6,
+        "start_ms": 312000,
+        "end_ms": 319000,
+        "text": "Second, for flexibility, light front can be easily integrated into commercial applications."
+       },
+       {
+        "kind": "speech",
+        "id": "s7.4",
+        "slide_index": 6,
+        "start_ms": 320000,
+        "end_ms": 322000,
+        "text": "The third is for compatibility."
+       },
+       {
+        "kind": "speech",
+        "id": "s7.5",
+        "slide_index": 6,
+        "start_ms": 323000,
+        "end_ms": 328000,
+        "text": "Background services can provide API for various terminals on cloud."
+       }
+      ]
+     },
+     {
+      "id": "explanation_depth",
+      "label": "Explanation depth",
+      "maximum_points": 35,
+      "level": "emerging",
+      "anchor": "Important relationships remain unclear",
+      "points": 11.67,
+      "reason": "You name the benefits and say the light front supports integration, but the performance and compatibility relationships remain unclear.",
+      "next_level": "Explain how the architecture addresses performance and how APIs for cloud terminals support compatibility.",
+      "evidence": [
+       {
+        "kind": "speech",
+        "id": "s7.2",
+        "slide_index": 6,
+        "start_ms": 309000,
+        "end_ms": 311000,
+        "text": "First, there are the performance issue mentioned above."
+       },
+       {
+        "kind": "speech",
+        "id": "s7.3",
+        "slide_index": 6,
+        "start_ms": 312000,
+        "end_ms": 319000,
+        "text": "Second, for flexibility, light front can be easily integrated into commercial applications."
+       },
+       {
+        "kind": "speech",
+        "id": "s7.5",
+        "slide_index": 6,
+        "start_ms": 323000,
+        "end_ms": 328000,
+        "text": "Background services can provide API for various terminals on cloud."
+       }
+      ]
+     },
+     {
+      "id": "clarity_relevance",
+      "label": "Clarity and relevance",
+      "maximum_points": 25,
+      "level": "competent",
+      "anchor": "Clear, relevant expression supports understanding",
+      "points": 16.67,
+      "reason": "The sequence of three reasons is clear and relevant, though the performance reference depends on context not given on this slide.",
+      "next_level": "Make the performance point self-contained, then connect each reason directly to the architecture.",
+      "evidence": [
+       {
+        "kind": "speech",
+        "id": "s7.1",
+        "slide_index": 6,
+        "start_ms": 298000,
+        "end_ms": 307000,
+        "text": "On the whole, we choose W/S architecture of the light front and heavy back, which is mainly due to three reasons."
+       },
+       {
+        "kind": "speech",
+        "id": "s7.2",
+        "slide_index": 6,
+        "start_ms": 309000,
+        "end_ms": 311000,
+        "text": "First, there are the performance issue mentioned above."
+       },
+       {
+        "kind": "speech",
+        "id": "s7.3",
+        "slide_index": 6,
+        "start_ms": 312000,
+        "end_ms": 319000,
+        "text": "Second, for flexibility, light front can be easily integrated into commercial applications."
+       },
+       {
+        "kind": "speech",
+        "id": "s7.4",
+        "slide_index": 6,
+        "start_ms": 320000,
+        "end_ms": 322000,
+        "text": "The third is for compatibility."
+       }
+      ]
+     }
+    ],
+    "must_cover": [],
+    "strength": {
+     "text": "You clearly signpost the three reasons and give a concrete flexibility benefit.",
+     "evidence": [
+      {
+       "kind": "speech",
+       "id": "s7.1",
+       "slide_index": 6,
+       "start_ms": 298000,
+       "end_ms": 307000,
+       "text": "On the whole, we choose W/S architecture of the light front and heavy back, which is mainly due to three reasons."
+      },
+      {
+       "kind": "speech",
+       "id": "s7.3",
+       "slide_index": 6,
+       "start_ms": 312000,
+       "end_ms": 319000,
+       "text": "Second, for flexibility, light front can be easily integrated into commercial applications."
+      }
+     ]
+    },
+    "improvements": [
+     {
+      "criterion": "explanation_depth",
+      "headline": "Explain performance",
+      "explanation": [
+       "You refer to an issue mentioned above without explaining it here.",
+       "The slide highlights high CPU/GPU consumption and server-side work."
+      ],
+      "example": "The heavy backend handles demanding processing, reducing CPU and GPU load on the client.",
+      "steps": [
+       "State the performance issue explicitly.",
+       "Connect the backend to reduced client load."
+      ],
+      "over_limit": [],
+      "problem": "You refer to an issue mentioned above without explaining it here. The slide highlights high CPU/GPU consumption and server-side work.",
+      "action": "State the performance issue explicitly. Connect the backend to reduced client load.",
+      "evidence": [
+       {
+        "kind": "speech",
+        "id": "s7.2",
+        "slide_index": 6,
+        "start_ms": 309000,
+        "end_ms": 311000,
+        "text": "First, there are the performance issue mentioned above."
+       }
+      ],
+      "gain_slide_points": 11.7,
+      "gain_overall_points": 0.8
+     },
+     {
+      "criterion": "explanation_depth",
+      "headline": "Link API to compatibility",
+      "explanation": [
+       "You say services provide APIs for terminals but not how that enables compatibility.",
+       "The slide presents compatibility as a reason for this architecture."
+      ],
+      "example": "Backend APIs let different cloud-connected clients use the media services.",
+      "steps": [
+       "Explain how the API serves different clients."
+      ],
+      "over_limit": [
+       "headline"
+      ],
+      "problem": "You say services provide APIs for terminals but not how that enables compatibility. The slide presents compatibility as a reason for this architecture.",
+      "action": "Explain how the API serves different clients.",
+      "evidence": [
+       {
+        "kind": "speech",
+        "id": "s7.5",
+        "slide_index": 6,
+        "start_ms": 323000,
+        "end_ms": 328000,
+        "text": "Background services can provide API for various terminals on cloud."
+       }
+      ],
+      "gain_slide_points": 11.7,
+      "gain_overall_points": 0.8
+     }
+    ],
+    "score": 55,
+    "level": "competent"
+   },
+   "7": {
+    "status": "scored",
+    "criteria": [
+     {
+      "id": "essential_coverage",
+      "label": "Essential coverage",
+      "maximum_points": 40,
+      "level": "emerging",
+      "anchor": "Partial meaning with consequential gaps",
+      "points": 13.33,
+      "reason": "You name several AI production functions, but omit the slide’s football example and its scene, score, face, time, and label details.",
+      "next_level": "Connect the automation to the football example by mentioning its scene, score, face, time, and label.",
+      "evidence": [
+       {
+        "kind": "speech",
+        "id": "s8.1",
+        "slide_index": 7,
+        "start_ms": 338000,
+        "end_ms": 358000,
+        "text": "In order to produce more content with low cost, we add AI functions, such as automatically add label, automatically add subtitles, automatically remove watermark, automatically turn horizontal to vertical screen, automatically cut video, and so on."
+       }
+      ]
+     },
+     {
+      "id": "explanation_depth",
+      "label": "Explanation depth",
+      "maximum_points": 35,
+      "level": "emerging",
+      "anchor": "Important relationships remain unclear",
+      "points": 11.67,
+      "reason": "You list automated tasks and a cost goal, but do not explain how AI analyzes the example or how that analysis enables the tasks.",
+      "next_level": "Explain how the football scene’s information is identified and used to add labels or cut video.",
+      "evidence": [
+       {
+        "kind": "speech",
+        "id": "s8.1",
+        "slide_index": 7,
+        "start_ms": 338000,
+        "end_ms": 358000,
+        "text": "In order to produce more content with low cost, we add AI functions, such as automatically add label, automatically add subtitles, automatically remove watermark, automatically turn horizontal to vertical screen, automatically cut video, and so on."
+       }
+      ]
+     },
+     {
+      "id": "clarity_relevance",
+      "label": "Clarity and relevance",
+      "maximum_points": 25,
+      "level": "competent",
+      "anchor": "Clear, relevant expression supports understanding",
+      "points": 16.67,
+      "reason": "The goal and relevant functions are easy to follow, though the list is compressed and “and so on” leaves the scope vague.",
+      "next_level": "Replace “and so on” with one specific example from the football scene.",
+      "evidence": [
+       {
+        "kind": "speech",
+        "id": "s8.1",
+        "slide_index": 7,
+        "start_ms": 338000,
+        "end_ms": 358000,
+        "text": "In order to produce more content with low cost, we add AI functions, such as automatically add label, automatically add subtitles, automatically remove watermark, automatically turn horizontal to vertical screen, automatically cut video, and so on."
+       }
+      ]
+     }
+    ],
+    "must_cover": [],
+    "strength": {
+     "text": "You clearly connect AI functions to producing more content at lower cost.",
+     "evidence": [
+      {
+       "kind": "speech",
+       "id": "s8.1",
+       "slide_index": 7,
+       "start_ms": 338000,
+       "end_ms": 358000,
+       "text": "In order to produce more content with low cost, we add AI functions, such as automatically add label, automatically add subtitles, automatically remove watermark, automatically turn horizontal to vertical screen, automatically cut video, and so on."
+      }
+     ]
+    },
+    "improvements": [
+     {
+      "criterion": "essential_coverage",
+      "headline": "Add match details",
+      "explanation": [
+       "The slide shows a football match with a 1:1 score.",
+       "Its face, time, and label details were not said."
+      ],
+      "example": "For example, AI identifies a football scene, a 1:1 score, and Marco Asensio at 32:20.",
+      "steps": [
+       "Mention the match metadata shown on the slide.",
+       "Connect it to the automated labels."
+      ],
+      "over_limit": [],
+      "problem": "The slide shows a football match with a 1:1 score. Its face, time, and label details were not said.",
+      "action": "Mention the match metadata shown on the slide. Connect it to the automated labels.",
+      "evidence": [
+       {
+        "kind": "speech",
+        "id": "s8.1",
+        "slide_index": 7,
+        "start_ms": 338000,
+        "end_ms": 358000,
+        "text": "In order to produce more content with low cost, we add AI functions, such as automatically add label, automatically add subtitles, automatically remove watermark, automatically turn horizontal to vertical screen, automatically cut video, and so on."
+       }
+      ],
+      "gain_slide_points": 13.3,
+      "gain_overall_points": 0.9
+     },
+     {
+      "criterion": "explanation_depth",
+      "headline": "Explain the workflow",
+      "explanation": [
+       "You name automated tasks but do not explain how analysis supports them.",
+       "The slide shows analysis and metadata alongside the production tools."
+      ],
+      "example": "AI analyzes the match, identifies its details, and uses them to label or cut the video.",
+      "steps": [
+       "Explain how analysis leads to an automated task.",
+       "Use one football example to show the connection."
+      ],
+      "over_limit": [],
+      "problem": "You name automated tasks but do not explain how analysis supports them. The slide shows analysis and metadata alongside the production tools.",
+      "action": "Explain how analysis leads to an automated task. Use one football example to show the connection.",
+      "evidence": [
+       {
+        "kind": "speech",
+        "id": "s8.1",
+        "slide_index": 7,
+        "start_ms": 338000,
+        "end_ms": 358000,
+        "text": "In order to produce more content with low cost, we add AI functions, such as automatically add label, automatically add subtitles, automatically remove watermark, automatically turn horizontal to vertical screen, automatically cut video, and so on."
+       }
+      ],
+      "gain_slide_points": 11.7,
+      "gain_overall_points": 0.8
+     },
+     {
+      "criterion": "clarity_relevance",
+      "headline": "Close the list",
+      "explanation": [
+       "“And so on” leaves the range of AI functions unclear.",
+       "The slide offers specific examples you can name instead."
+      ],
+      "example": "These functions include adding subtitles and cutting video around an action.",
+      "steps": [
+       "Replace “and so on” with a specific function.",
+       "Keep the examples tied to the slide."
+      ],
+      "over_limit": [],
+      "problem": "“And so on” leaves the range of AI functions unclear. The slide offers specific examples you can name instead.",
+      "action": "Replace “and so on” with a specific function. Keep the examples tied to the slide.",
+      "evidence": [
+       {
+        "kind": "speech",
+        "id": "s8.1",
+        "slide_index": 7,
+        "start_ms": 338000,
+        "end_ms": 358000,
+        "text": "In order to produce more content with low cost, we add AI functions, such as automatically add label, automatically add subtitles, automatically remove watermark, automatically turn horizontal to vertical screen, automatically cut video, and so on."
+       }
+      ],
+      "gain_slide_points": 8.3,
+      "gain_overall_points": 0.6
+     }
+    ],
+    "score": 42,
+    "level": "emerging"
+   },
+   "8": {
+    "status": "scored",
+    "criteria": [
+     {
+      "id": "essential_coverage",
+      "label": "Essential coverage",
+      "maximum_points": 40,
+      "level": "competent",
+      "anchor": "Essential meaning communicated appropriately",
+      "points": 26.67,
+      "reason": "You cover the main reasons for choosing web editing: copyright, operation, product needs, cost, and time.",
+      "next_level": "To reach advanced, prioritize the strongest reasons and make their connection to web editing explicit, especially for product needs.",
+      "evidence": [
+       {
+        "kind": "speech",
+        "id": "s9.3",
+        "slide_index": 8,
+        "start_ms": 372000,
+        "end_ms": 374800,
+        "text": "The first is the need of copyright."
+       },
+       {
+        "kind": "speech",
+        "id": "s9.4",
+        "slide_index": 8,
+        "start_ms": 374800,
+        "end_ms": 381000,
+        "text": "Through web editing, we can minimize the risk of content copy, download and disclosure."
+       },
+       {
+        "kind": "speech",
+        "id": "s9.5",
+        "slide_index": 8,
+        "start_ms": 382000,
+        "end_ms": 385294,
+        "text": "The second is the need of operation."
+       },
+       {
+        "kind": "speech",
+        "id": "s9.6",
+        "slide_index": 8,
+        "start_ms": 385294,
+        "end_ms": 392000,
+        "text": "Users could save a lot of time by online modification and resubmission the content for operation."
+       },
+       {
+        "kind": "speech",
+        "id": "s9.7",
+        "slide_index": 8,
+        "start_ms": 392000,
+        "end_ms": 393818,
+        "text": "The third is R&D needs."
+       },
+       {
+        "kind": "speech",
+        "id": "s9.8",
+        "slide_index": 8,
+        "start_ms": 393818,
+        "end_ms": 399181,
+        "text": "As mentioned above, for better performance, flexibility and compatibility."
+       }
+      ]
+     },
+     {
+      "id": "explanation_depth",
+      "label": "Explanation depth",
+      "maximum_points": 35,
+      "level": "competent",
+      "anchor": "Suitable explanations or examples establish meaning",
+      "points": 23.33,
+      "reason": "You explain benefits with concrete outcomes, including reduced content risk, saved user time, and claimed cost and time savings.",
+      "next_level": "To reach advanced, connect each claimed saving to its cause, such as shared cloud servers replacing workstations and web technology shortening development.",
+      "evidence": [
+       {
+        "kind": "speech",
+        "id": "s9.4",
+        "slide_index": 8,
+        "start_ms": 374800,
+        "end_ms": 381000,
+        "text": "Through web editing, we can minimize the risk of content copy, download and disclosure."
+       },
+       {
+        "kind": "speech",
+        "id": "s9.6",
+        "slide_index": 8,
+        "start_ms": 385294,
+        "end_ms": 392000,
+        "text": "Users could save a lot of time by online modification and resubmission the content for operation."
+       },
+       {
+        "kind": "speech",
+        "id": "s9.10",
+        "slide_index": 8,
+        "start_ms": 402090,
+        "end_ms": 410000,
+        "text": "Compared with purchasing workstations, web editing can save more than 80% of cost with shared cloud servers."
+       },
+       {
+        "kind": "speech",
+        "id": "s9.11",
+        "slide_index": 8,
+        "start_ms": 411000,
+        "end_ms": 418000,
+        "text": "Fifth, the construction and maturity cycle is shorter, which can save 70% of time."
+       }
+      ]
+     },
+     {
+      "id": "clarity_relevance",
+      "label": "Clarity and relevance",
+      "maximum_points": 25,
+      "level": "competent",
+      "anchor": "Clear, relevant expression supports understanding",
+      "points": 16.67,
+      "reason": "The numbered sequence makes the reasons easy to follow, and the points stay relevant to the slide.",
+      "next_level": "To reach advanced, state each point in concise, parallel phrasing and make comparisons explicit.",
+      "evidence": [
+       {
+        "kind": "speech",
+        "id": "s9.3",
+        "slide_index": 8,
+        "start_ms": 372000,
+        "end_ms": 374800,
+        "text": "The first is the need of copyright."
+       },
+       {
+        "kind": "speech",
+        "id": "s9.5",
+        "slide_index": 8,
+        "start_ms": 382000,
+        "end_ms": 385294,
+        "text": "The second is the need of operation."
+       },
+       {
+        "kind": "speech",
+        "id": "s9.7",
+        "slide_index": 8,
+        "start_ms": 392000,
+        "end_ms": 393818,
+        "text": "The third is R&D needs."
+       },
+       {
+        "kind": "speech",
+        "id": "s9.9",
+        "slide_index": 8,
+        "start_ms": 399181,
+        "end_ms": 402090,
+        "text": "Fourth, for the cost."
+       }
+      ]
+     }
+    ],
+    "must_cover": [],
+    "strength": {
+     "text": "The numbered sequence clearly guides the audience through the five reasons.",
+     "evidence": [
+      {
+       "kind": "speech",
+       "id": "s9.3",
+       "slide_index": 8,
+       "start_ms": 372000,
+       "end_ms": 374800,
+       "text": "The first is the need of copyright."
+      },
+      {
+       "kind": "speech",
+       "id": "s9.5",
+       "slide_index": 8,
+       "start_ms": 382000,
+       "end_ms": 385294,
+       "text": "The second is the need of operation."
+      },
+      {
+       "kind": "speech",
+       "id": "s9.7",
+       "slide_index": 8,
+       "start_ms": 392000,
+       "end_ms": 393818,
+       "text": "The third is R&D needs."
+      },
+      {
+       "kind": "speech",
+       "id": "s9.9",
+       "slide_index": 8,
+       "start_ms": 399181,
+       "end_ms": 402090,
+       "text": "Fourth, for the cost."
+      }
+     ]
+    },
+    "improvements": [
+     {
+      "criterion": "explanation_depth",
+      "headline": "Show why savings happen",
+      "explanation": [
+       "You state the 80% cost saving, but not the slide’s workstation-to-cloud comparison.",
+       "You state the time saving without explaining the one-year versus three-month build."
+      ],
+      "example": "Replacing workstations with shared cloud servers cuts costs, while web development shortens the build from a year to three months.",
+      "steps": [
+       "Link each saving to its comparison.",
+       "State the before-and-after figures."
+      ],
+      "over_limit": [
+       "example"
+      ],
+      "problem": "You state the 80% cost saving, but not the slide’s workstation-to-cloud comparison. You state the time saving without explaining the one-year versus three-month build.",
+      "action": "Link each saving to its comparison. State the before-and-after figures.",
+      "evidence": [
+       {
+        "kind": "speech",
+        "id": "s9.10",
+        "slide_index": 8,
+        "start_ms": 402090,
+        "end_ms": 410000,
+        "text": "Compared with purchasing workstations, web editing can save more than 80% of cost with shared cloud servers."
+       }
+      ],
+      "gain_slide_points": 11.7,
+      "gain_overall_points": 0.8
+     }
+    ],
+    "score": 67,
+    "level": "competent"
+   },
+   "9": {
+    "status": "scored",
+    "criteria": [
+     {
+      "id": "essential_coverage",
+      "label": "Essential coverage",
+      "maximum_points": 40,
+      "level": "competent",
+      "anchor": "Essential meaning communicated appropriately",
+      "points": 26.67,
+      "reason": "You cover most expectations: media operations, sharing, high-resolution rendering, formats, and 4K/8K support.",
+      "next_level": "Prioritize the expectations and explicitly include compositing, which is listed on the slide but not said.",
+      "evidence": [
+       {
+        "kind": "speech",
+        "id": "s10.2",
+        "slide_index": 9,
+        "start_ms": 439000,
+        "end_ms": 462250,
+        "text": "We expect that WebCodecs can provide more functions and API, such as, support video.js object sharing data, support location, cutting media, and support high-resolution special effect rendering with low CPU cost, support RMVB \\ AVI \\ MKV and other common"
+       },
+       {
+        "kind": "speech",
+        "id": "s10.3",
+        "slide_index": 9,
+        "start_ms": 462250,
+        "end_ms": 474000,
+        "text": "network video formats, And support h265 \\ VP9 encoding and decoding for ultra-high definition of 4K \\ 8K video in the future"
+       }
+      ]
+     },
+     {
+      "id": "explanation_depth",
+      "label": "Explanation depth",
+      "maximum_points": 35,
+      "level": "emerging",
+      "anchor": "Important relationships remain unclear",
+      "points": 11.67,
+      "reason": "You name the expected capabilities, but do not explain how they relate to production needs or what their benefits would be.",
+      "next_level": "Connect a capability to its production benefit—for example, explain how high-resolution rendering with lower CPU cost helps web video workflows.",
+      "evidence": [
+       {
+        "kind": "speech",
+        "id": "s10.2",
+        "slide_index": 9,
+        "start_ms": 439000,
+        "end_ms": 462250,
+        "text": "We expect that WebCodecs can provide more functions and API, such as, support video.js object sharing data, support location, cutting media, and support high-resolution special effect rendering with low CPU cost, support RMVB \\ AVI \\ MKV and other common"
+       }
+      ]
+     },
+     {
+      "id": "clarity_relevance",
+      "label": "Clarity and relevance",
+      "maximum_points": 25,
+      "level": "competent",
+      "anchor": "Clear, relevant expression supports understanding",
+      "points": 16.67,
+      "reason": "The points stay focused on web-production expectations and are generally understandable, though the list is packed into one long sentence.",
+      "next_level": "Separate the expectations into clear groups, such as editing, rendering, and format support.",
+      "evidence": [
+       {
+        "kind": "speech",
+        "id": "s10.2",
+        "slide_index": 9,
+        "start_ms": 439000,
+        "end_ms": 462250,
+        "text": "We expect that WebCodecs can provide more functions and API, such as, support video.js object sharing data, support location, cutting media, and support high-resolution special effect rendering with low CPU cost, support RMVB \\ AVI \\ MKV and other common"
+       },
+       {
+        "kind": "speech",
+        "id": "s10.3",
+        "slide_index": 9,
+        "start_ms": 462250,
+        "end_ms": 474000,
+        "text": "network video formats, And support h265 \\ VP9 encoding and decoding for ultra-high definition of 4K \\ 8K video in the future"
+       }
+      ]
+     }
+    ],
+    "must_cover": [],
+    "strength": {
+     "text": "You make the expected format and resolution support concrete with named formats and 4K/8K video.",
+     "evidence": [
+      {
+       "kind": "speech",
+       "id": "s10.3",
+       "slide_index": 9,
+       "start_ms": 462250,
+       "end_ms": 474000,
+       "text": "network video formats, And support h265 \\ VP9 encoding and decoding for ultra-high definition of 4K \\ 8K video in the future"
+      }
+     ]
+    },
+    "improvements": [
+     {
+      "criterion": "essential_coverage",
+      "headline": "Add compositing",
+      "explanation": [
+       "The slide includes compositing, but you do not mention it.",
+       "Your list covers locating and cutting media, but leaves out this operation."
+      ],
+      "example": "We also expect WebCodecs to support compositing media.",
+      "steps": [
+       "Add compositing to the media-operation list."
+      ],
+      "over_limit": [],
+      "problem": "The slide includes compositing, but you do not mention it. Your list covers locating and cutting media, but leaves out this operation.",
+      "action": "Add compositing to the media-operation list.",
+      "evidence": [
+       {
+        "kind": "speech",
+        "id": "s10.2",
+        "slide_index": 9,
+        "start_ms": 439000,
+        "end_ms": 462250,
+        "text": "We expect that WebCodecs can provide more functions and API, such as, support video.js object sharing data, support location, cutting media, and support high-resolution special effect rendering with low CPU cost, support RMVB \\ AVI \\ MKV and other common"
+       }
+      ],
+      "gain_slide_points": 13.3,
+      "gain_overall_points": 0.9
+     },
+     {
+      "criterion": "explanation_depth",
+      "headline": "Explain the benefit",
+      "explanation": [
+       "You list high-resolution rendering and low CPU cost without linking them.",
+       "The slide frames rendering performance as an expectation for web production."
+      ],
+      "example": "Better WebGL performance could make high-resolution rendering practical in web workflows.",
+      "steps": [
+       "Connect one capability to its production benefit."
+      ],
+      "over_limit": [],
+      "problem": "You list high-resolution rendering and low CPU cost without linking them. The slide frames rendering performance as an expectation for web production.",
+      "action": "Connect one capability to its production benefit.",
+      "evidence": [
+       {
+        "kind": "speech",
+        "id": "s10.2",
+        "slide_index": 9,
+        "start_ms": 439000,
+        "end_ms": 462250,
+        "text": "We expect that WebCodecs can provide more functions and API, such as, support video.js object sharing data, support location, cutting media, and support high-resolution special effect rendering with low CPU cost, support RMVB \\ AVI \\ MKV and other common"
+       }
+      ],
+      "gain_slide_points": 11.7,
+      "gain_overall_points": 0.8
+     },
+     {
+      "criterion": "clarity_relevance",
+      "headline": "Break up the list",
+      "explanation": [
+       "You combine several expectations in one long sentence.",
+       "The slide separates media operations, rendering, and format support."
+      ],
+      "example": "We expect better media operations, faster rendering, and broader format support.",
+      "steps": [
+       "Group related expectations into short phrases."
+      ],
+      "over_limit": [],
+      "problem": "You combine several expectations in one long sentence. The slide separates media operations, rendering, and format support.",
+      "action": "Group related expectations into short phrases.",
+      "evidence": [
+       {
+        "kind": "speech",
+        "id": "s10.2",
+        "slide_index": 9,
+        "start_ms": 439000,
+        "end_ms": 462250,
+        "text": "We expect that WebCodecs can provide more functions and API, such as, support video.js object sharing data, support location, cutting media, and support high-resolution special effect rendering with low CPU cost, support RMVB \\ AVI \\ MKV and other common"
+       }
+      ],
+      "gain_slide_points": 8.3,
+      "gain_overall_points": 0.6
+     }
+    ],
+    "score": 55,
+    "level": "competent"
+   },
+   "10": {
+    "status": "not_applicable"
+   }
+  },
+  "whole": {
+   "status": "scored",
+   "criteria": [
+    {
+     "id": "structure",
+     "label": "Structure",
+     "maximum_points": 25,
+     "level": "emerging",
+     "anchor": "Opening or conclusion provides weak orientation",
+     "points": 8.33,
+     "reason": "The purpose is stated, but the opening does not preview the talk’s organization, and the ending thanks the audience without restating a takeaway.",
+     "next_level": "Preview the main sections near the start and close by summarizing what the examples show.",
+     "evidence": [
+      {
+       "kind": "speech",
+       "id": "s2.1",
+       "slide_index": 1,
+       "start_ms": 7000,
+       "end_ms": 17000,
+       "text": "Today, I would like to share the application of Migu web editing technology in live and post production for sports broadcasting."
+      },
+      {
+       "kind": "speech",
+       "id": "s11.1",
+       "slide_index": 10,
+       "start_ms": 475000,
+       "end_ms": 476000,
+       "text": "Thank you, thank you very much."
+      }
+     ]
+    },
+    {
+     "id": "coherence",
+     "label": "Coherence",
+     "maximum_points": 25,
+     "level": "competent",
+     "anchor": "Ideas and transitions form a logical sequence",
+     "points": 16.67,
+     "reason": "The talk moves from live production to post-production, supporting tools, AI, and requirements, with signposts that generally make the sequence easy to follow.",
+     "next_level": "Make the link between the technology examples and the final expectations more explicit.",
+     "evidence": [
+      {
+       "kind": "speech",
+       "id": "s4.1",
+       "slide_index": 3,
+       "start_ms": 56000,
+       "end_ms": 59333,
+       "text": "OK, let us look at the live broadcast editing tool."
+      },
+      {
+       "kind": "speech",
+       "id": "s5.1",
+       "slide_index": 4,
+       "start_ms": 151000,
+       "end_ms": 153000,
+       "text": "OK, let us turn to the post editing."
+      },
+      {
+       "kind": "speech",
+       "id": "s9.1",
+       "slide_index": 8,
+       "start_ms": 359000,
+       "end_ms": 367000,
+       "text": "Finally, let's look back and see why we choose web editing technology for online operation and production platform."
+      }
+     ]
+    },
+    {
+     "id": "audience_suitability",
+     "label": "Audience suitability",
+     "maximum_points": 25,
+     "level": "competent",
+     "anchor": "Context and terminology suit the supplied audience",
+     "points": 16.67,
+     "reason": "The web-media production focus and technical examples suit this professional audience, though some specialized terms and acronyms are not explained.",
+     "next_level": "Briefly define less familiar terms when they are important to the point.",
+     "evidence": [
+      {
+       "kind": "speech",
+       "id": "s3.3",
+       "slide_index": 2,
+       "start_ms": 43000,
+       "end_ms": 49000,
+       "text": "These tools are implemented based on HTML5 and ffmpeg technology."
+      },
+      {
+       "kind": "speech",
+       "id": "s4.4",
+       "slide_index": 3,
+       "start_ms": 71000,
+       "end_ms": 81000,
+       "text": "First, uniformly recode live stream as HLS with ffmpeg, and slice each ts file within 2 seconds."
+      },
+      {
+       "kind": "speech",
+       "id": "s5.12",
+       "slide_index": 4,
+       "start_ms": 236000,
+       "end_ms": 246000,
+       "text": "We have tried to implement with Webcodecs, which is very convenient, but it needs to be processed frame by frame."
+      }
+     ]
+    },
+    {
+     "id": "delivery",
+     "label": "Delivery",
+     "maximum_points": 25,
+     "level": "competent",
+     "anchor": "Continuity and time allocation support understanding",
+     "points": 16.67,
+     "reason": "The measured pace supports understanding, and the speech sustains a clear progression. The final slide is very brief, but no required duration is provided.",
+     "next_level": "Give the closing takeaway enough time to land rather than ending immediately after thanks.",
+     "evidence": [
+      {
+       "kind": "speech",
+       "id": "s4.1",
+       "slide_index": 3,
+       "start_ms": 56000,
+       "end_ms": 59333,
+       "text": "OK, let us look at the live broadcast editing tool."
+      },
+      {
+       "kind": "speech",
+       "id": "s11.1",
+       "slide_index": 10,
+       "start_ms": 475000,
+       "end_ms": 476000,
+       "text": "Thank you, thank you very much."
+      },
+      {
+       "kind": "measurement",
+       "id": "m:pace",
+       "text": "Speaking rate over speaking time"
+      },
+      {
+       "kind": "measurement",
+       "id": "m:slide_timing",
+       "text": "Seconds spent per slide vs suggested allocation"
+      }
+     ]
+    }
+   ],
+   "top_priorities": [
+    {
+     "headline": "End with takeaway",
+     "explanation": [
+      "Slide 11 only thanks the audience; it does not resolve the talk’s main message.",
+      "Slide 10 ends with a list of hoped-for capabilities, not a summary."
+     ],
+     "example": "These examples show how web tools can support faster, more flexible media production.",
+     "steps": [
+      "Add one sentence that summarizes the main value.",
+      "Connect the final expectation to the earlier examples."
+     ],
+     "over_limit": [],
+     "problem": "Slide 11 only thanks the audience; it does not resolve the talk’s main message. Slide 10 ends with a list of hoped-for capabilities, not a summary.",
+     "action": "Add one sentence that summarizes the main value. Connect the final expectation to the earlier examples.",
+     "title": "End with takeaway",
+     "why": "Slide 11 only thanks the audience; it does not resolve the talk’s main message. Slide 10 ends with a list of hoped-for capabilities, not a summary.",
+     "slide_index": 10
+    },
+    {
+     "headline": "Group the live steps",
+     "explanation": [
+      "Slide 4 lists six optimizations, which can obscure the main goal of faster publishing.",
+      "The shared benefit of the steps is not summarized."
+     ],
+     "example": "Together, these steps help us publish a clip within 30 seconds.",
+     "steps": [
+      "Group the optimizations by purpose.",
+      "State the overall benefit before the details."
+     ],
+     "over_limit": [
+      "explanation.0"
+     ],
+     "problem": "Slide 4 lists six optimizations, which can obscure the main goal of faster publishing. The shared benefit of the steps is not summarized.",
+     "action": "Group the optimizations by purpose. State the overall benefit before the details.",
+     "title": "Group the live steps",
+     "why": "Slide 4 lists six optimizations, which can obscure the main goal of faster publishing. The shared benefit of the steps is not summarized.",
+     "slide_index": 3
+    }
+   ],
+   "summary": "The rehearsal gives a substantial, technically relevant account of web-based live and post-production tools. Its sequence is generally clear, but a preview at the start and a takeaway at the end would give the talk a stronger frame.",
+   "score": 58,
+   "level": "competent"
+  },
+  "scores": {
+   "overall": 54,
+   "overall_level": "competent",
+   "slide_average": 52.0,
+   "whole": 58,
+   "withheld": []
+  }
+ }
+}

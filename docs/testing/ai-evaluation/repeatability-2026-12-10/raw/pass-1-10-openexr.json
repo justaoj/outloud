@@ -1,0 +1,1828 @@
+{
+ "case": "10-openexr",
+ "title": "Reviewing production OpenEXR files on the web for ML",
+ "pass": 1,
+ "seconds": 10.6,
+ "usage": {
+  "input_tokens": 23509,
+  "output_tokens": 7407,
+  "calls": 11
+ },
+ "scores": {
+  "overall": 68,
+  "overall_level": "competent",
+  "slide_average": 71.7,
+  "whole": 58,
+  "withheld": []
+ },
+ "result": {
+  "slides": {
+   "0": {
+    "status": "scored",
+    "criteria": [
+     {
+      "id": "essential_coverage",
+      "label": "Essential coverage",
+      "maximum_points": 40,
+      "level": "competent",
+      "anchor": "Essential meaning communicated appropriately",
+      "points": 26.67,
+      "reason": "You state the presentation topic, identify yourself and your organization, and preview the pipeline and production-asset challenge.",
+      "next_level": "Prioritize the central question or takeaway alongside the topic so attendees know what to listen for.",
+      "evidence": [
+       {
+        "kind": "speech",
+        "id": "s1.1",
+        "slide_index": 0,
+        "start_ms": 0,
+        "end_ms": 6040,
+        "text": "Welcome to my presentation on Reviewing production OpenEXR files on the web for Machine Learning."
+       },
+       {
+        "kind": "speech",
+        "id": "s1.2",
+        "slide_index": 0,
+        "start_ms": 6040,
+        "end_ms": 10280,
+        "text": "I'm Max Grosse, Principal Software Engineer at DisneyResearch|Studios."
+       },
+       {
+        "kind": "speech",
+        "id": "s1.3",
+        "slide_index": 0,
+        "start_ms": 10280,
+        "end_ms": 22600,
+        "text": "I will show you a little bit of our machine learning pipeline we employ here, and how dealing with feature film production assets provides a unique challenge in this, and how we address it using modern web technology."
+       }
+      ]
+     },
+     {
+      "id": "explanation_depth",
+      "label": "Explanation depth",
+      "maximum_points": 35,
+      "level": "competent",
+      "anchor": "Suitable explanations or examples establish meaning",
+      "points": 23.33,
+      "reason": "You outline the pipeline, the challenge of feature-film assets, and the use of web technology, but do not yet explain how they connect.",
+      "next_level": "Briefly connect the production-asset challenge to why your web-based approach is needed.",
+      "evidence": [
+       {
+        "kind": "speech",
+        "id": "s1.3",
+        "slide_index": 0,
+        "start_ms": 10280,
+        "end_ms": 22600,
+        "text": "I will show you a little bit of our machine learning pipeline we employ here, and how dealing with feature film production assets provides a unique challenge in this, and how we address it using modern web technology."
+       }
+      ]
+     },
+     {
+      "id": "clarity_relevance",
+      "label": "Clarity and relevance",
+      "maximum_points": 25,
+      "level": "competent",
+      "anchor": "Clear, relevant expression supports understanding",
+      "points": 16.67,
+      "reason": "The introduction is relevant and understandable, though the final sentence bundles several ideas into a long preview.",
+      "next_level": "Split the preview into shorter statements that distinguish the pipeline, its challenge, and your approach.",
+      "evidence": [
+       {
+        "kind": "speech",
+        "id": "s1.3",
+        "slide_index": 0,
+        "start_ms": 10280,
+        "end_ms": 22600,
+        "text": "I will show you a little bit of our machine learning pipeline we employ here, and how dealing with feature film production assets provides a unique challenge in this, and how we address it using modern web technology."
+       }
+      ]
+     }
+    ],
+    "must_cover": [],
+    "strength": {
+     "text": "You give attendees a useful preview of the talk's subject and challenge.",
+     "evidence": [
+      {
+       "kind": "speech",
+       "id": "s1.3",
+       "slide_index": 0,
+       "start_ms": 10280,
+       "end_ms": 22600,
+       "text": "I will show you a little bit of our machine learning pipeline we employ here, and how dealing with feature film production assets provides a unique challenge in this, and how we address it using modern web technology."
+      }
+     ]
+    },
+    "improvements": [
+     {
+      "criterion": "explanation_depth",
+      "headline": "Connect challenge and approach",
+      "explanation": [
+       "You name a unique challenge and a web approach, but not how they relate."
+      ],
+      "example": "Our feature-film assets create a unique challenge, so I’ll show how modern web technology helps us address it.",
+      "steps": [
+       "State why the challenge calls for a web approach.",
+       "Preview how the talk will connect them."
+      ],
+      "over_limit": [
+       "headline",
+       "example"
+      ],
+      "problem": "You name a unique challenge and a web approach, but not how they relate.",
+      "action": "State why the challenge calls for a web approach. Preview how the talk will connect them.",
+      "evidence": [
+       {
+        "kind": "speech",
+        "id": "s1.3",
+        "slide_index": 0,
+        "start_ms": 10280,
+        "end_ms": 22600,
+        "text": "I will show you a little bit of our machine learning pipeline we employ here, and how dealing with feature film production assets provides a unique challenge in this, and how we address it using modern web technology."
+       }
+      ],
+      "gain_slide_points": 11.7,
+      "gain_overall_points": 0.8
+     },
+     {
+      "criterion": "clarity_relevance",
+      "headline": "Simplify the preview",
+      "explanation": [
+       "The final sentence combines the pipeline, challenge, and approach in one long statement."
+      ],
+      "example": "I’ll introduce our machine-learning pipeline, explain the challenge of feature-film assets, and show our web approach.",
+      "steps": [
+       "Break the preview into shorter phrases.",
+       "Name the challenge before the approach."
+      ],
+      "over_limit": [
+       "explanation.0",
+       "example"
+      ],
+      "problem": "The final sentence combines the pipeline, challenge, and approach in one long statement.",
+      "action": "Break the preview into shorter phrases. Name the challenge before the approach.",
+      "evidence": [
+       {
+        "kind": "speech",
+        "id": "s1.3",
+        "slide_index": 0,
+        "start_ms": 10280,
+        "end_ms": 22600,
+        "text": "I will show you a little bit of our machine learning pipeline we employ here, and how dealing with feature film production assets provides a unique challenge in this, and how we address it using modern web technology."
+       }
+      ],
+      "gain_slide_points": 8.3,
+      "gain_overall_points": 0.6
+     }
+    ],
+    "score": 67,
+    "level": "competent"
+   },
+   "1": {
+    "status": "scored",
+    "criteria": [
+     {
+      "id": "essential_coverage",
+      "label": "Essential coverage",
+      "maximum_points": 40,
+      "level": "competent",
+      "anchor": "Essential meaning communicated appropriately",
+      "points": 26.67,
+      "reason": "You cover the key image characteristics: resolution, OpenEXR, HDR, bit depth, and data beyond the final color image.",
+      "next_level": "Prioritize which characteristics matter most for production review, then connect them to the need for richer image inspection.",
+      "evidence": [
+       {
+        "kind": "speech",
+        "id": "s2.2",
+        "slide_index": 1,
+        "start_ms": 27920,
+        "end_ms": 34600,
+        "text": "When it comes to images, this typically means we deal with higher resolution, 1080p at least, up to 4k and even more."
+       },
+       {
+        "kind": "speech",
+        "id": "s2.3",
+        "slide_index": 1,
+        "start_ms": 34600,
+        "end_ms": 43520,
+        "text": "Additionally, the imagery is typically of high dynamic range, stored in the OpenEXR file format as 16-bit or 32-bit floating points."
+       },
+       {
+        "kind": "speech",
+        "id": "s2.4",
+        "slide_index": 1,
+        "start_ms": 43520,
+        "end_ms": 50200,
+        "text": "For many applications, we also need to inspect other aspects of images apart from the final composed color data."
+       },
+       {
+        "kind": "speech",
+        "id": "s2.5",
+        "slide_index": 1,
+        "start_ms": 50200,
+        "end_ms": 61440,
+        "text": "These can be feature buffers from rendering, such as depth, normals, or alpha masks and provided as separate inputs so you can quickly determine for each final color pixel the depth or normal that goes along with it."
+       }
+      ]
+     },
+     {
+      "id": "explanation_depth",
+      "label": "Explanation depth",
+      "maximum_points": 35,
+      "level": "competent",
+      "anchor": "Suitable explanations or examples establish meaning",
+      "points": 23.33,
+      "reason": "You explain what feature buffers contain and why they help, and connect error maps to evaluating training and validation results.",
+      "next_level": "Make the implications explicit: explain how inspecting these additional image data helps people assess results or make production decisions.",
+      "evidence": [
+       {
+        "kind": "speech",
+        "id": "s2.5",
+        "slide_index": 1,
+        "start_ms": 50200,
+        "end_ms": 61440,
+        "text": "These can be feature buffers from rendering, such as depth, normals, or alpha masks and provided as separate inputs so you can quickly determine for each final color pixel the depth or normal that goes along with it."
+       },
+       {
+        "kind": "speech",
+        "id": "s2.6",
+        "slide_index": 1,
+        "start_ms": 61440,
+        "end_ms": 77314,
+        "text": "To inspect the training data that gets fed into our deep neural networks, to view error maps on the validation, and generally being able to judge the visual quality of our results, or enable artists to properly judge these, we"
+       },
+       {
+        "kind": "speech",
+        "id": "s2.7",
+        "slide_index": 1,
+        "start_ms": 77314,
+        "end_ms": 83200,
+        "text": "require a little bit more than a cut-out thumbnail of a jpeg image within, for example, Tensorboard."
+       }
+      ]
+     },
+     {
+      "id": "clarity_relevance",
+      "label": "Clarity and relevance",
+      "maximum_points": 25,
+      "level": "competent",
+      "anchor": "Clear, relevant expression supports understanding",
+      "points": 16.67,
+      "reason": "The explanation stays relevant and is understandable, though the sentence about training data and error maps is long and its conclusion is split across sentences.",
+      "next_level": "Break the training-data and error-map explanation into shorter sentences, each with one clear purpose.",
+      "evidence": [
+       {
+        "kind": "speech",
+        "id": "s2.6",
+        "slide_index": 1,
+        "start_ms": 61440,
+        "end_ms": 77314,
+        "text": "To inspect the training data that gets fed into our deep neural networks, to view error maps on the validation, and generally being able to judge the visual quality of our results, or enable artists to properly judge these, we"
+       },
+       {
+        "kind": "speech",
+        "id": "s2.7",
+        "slide_index": 1,
+        "start_ms": 77314,
+        "end_ms": 83200,
+        "text": "require a little bit more than a cut-out thumbnail of a jpeg image within, for example, Tensorboard."
+       }
+      ]
+     }
+    ],
+    "must_cover": [],
+    "strength": {
+     "text": "You make feature buffers concrete by naming depth, normals, and alpha masks and explaining their relationship to color pixels.",
+     "evidence": [
+      {
+       "kind": "speech",
+       "id": "s2.5",
+       "slide_index": 1,
+       "start_ms": 50200,
+       "end_ms": 61440,
+       "text": "These can be feature buffers from rendering, such as depth, normals, or alpha masks and provided as separate inputs so you can quickly determine for each final color pixel the depth or normal that goes along with it."
+      }
+     ]
+    },
+    "improvements": [
+     {
+      "criterion": "clarity_relevance",
+      "headline": "Shorten the long thought",
+      "explanation": [
+       "The training-data and validation explanation runs through several purposes before reaching its conclusion.",
+       "The thought continues into the next sentence, making the point harder to follow."
+      ],
+      "example": "We also inspect training data and validation error maps to judge the visual quality of our results.",
+      "steps": [
+       "Split the explanation into shorter sentences.",
+       "State one purpose in each sentence."
+      ],
+      "over_limit": [
+       "explanation.0",
+       "example"
+      ],
+      "problem": "The training-data and validation explanation runs through several purposes before reaching its conclusion. The thought continues into the next sentence, making the point harder to follow.",
+      "action": "Split the explanation into shorter sentences. State one purpose in each sentence.",
+      "evidence": [
+       {
+        "kind": "speech",
+        "id": "s2.6",
+        "slide_index": 1,
+        "start_ms": 61440,
+        "end_ms": 77314,
+        "text": "To inspect the training data that gets fed into our deep neural networks, to view error maps on the validation, and generally being able to judge the visual quality of our results, or enable artists to properly judge these, we"
+       }
+      ],
+      "gain_slide_points": 8.3,
+      "gain_overall_points": 0.6
+     },
+     {
+      "criterion": "explanation_depth",
+      "headline": "Clarify the payoff",
+      "explanation": [
+       "You name training data and error maps, but do not directly say how they support review.",
+       "The slide lists more than final composed color data as production images."
+      ],
+      "example": "These extra image channels let us inspect the data behind a result, not just its final color.",
+      "steps": [
+       "State what the extra data lets viewers assess.",
+       "Connect inspection to production review."
+      ],
+      "over_limit": [
+       "explanation.0",
+       "example"
+      ],
+      "problem": "You name training data and error maps, but do not directly say how they support review. The slide lists more than final composed color data as production images.",
+      "action": "State what the extra data lets viewers assess. Connect inspection to production review.",
+      "evidence": [
+       {
+        "kind": "speech",
+        "id": "s2.6",
+        "slide_index": 1,
+        "start_ms": 61440,
+        "end_ms": 77314,
+        "text": "To inspect the training data that gets fed into our deep neural networks, to view error maps on the validation, and generally being able to judge the visual quality of our results, or enable artists to properly judge these, we"
+       }
+      ],
+      "gain_slide_points": 11.7,
+      "gain_overall_points": 0.8
+     }
+    ],
+    "score": 67,
+    "level": "competent"
+   },
+   "2": {
+    "status": "scored",
+    "criteria": [
+     {
+      "id": "essential_coverage",
+      "label": "Essential coverage",
+      "maximum_points": 40,
+      "level": "advanced",
+      "anchor": "Essential meaning communicated with effective prioritization",
+      "points": 40.0,
+      "reason": "You efficiently connect the cited work, its deep-learning denoising approach, and its production suitability.",
+      "next_level": "",
+      "evidence": [
+       {
+        "kind": "speech",
+        "id": "s3.1",
+        "slide_index": 2,
+        "start_ms": 84000,
+        "end_ms": 95600,
+        "text": "An example of our work is the Kernel-Predicting Convolutional Networks for Denoising Monte Carlo Renderings that my colleagues published in 2017 at ACM SIGGRAPH."
+       },
+       {
+        "kind": "speech",
+        "id": "s3.2",
+        "slide_index": 2,
+        "start_ms": 96440,
+        "end_ms": 104000,
+        "text": "This introduces a deep learning approach for denoising Monte-Carlo rendered images that produces high-quality results suitable for production."
+       }
+      ]
+     },
+     {
+      "id": "explanation_depth",
+      "label": "Explanation depth",
+      "maximum_points": 35,
+      "level": "competent",
+      "anchor": "Suitable explanations or examples establish meaning",
+      "points": 23.33,
+      "reason": "You explain what the approach does and state that its results are suitable for production, but do not explain the basis for that suitability.",
+      "next_level": "Clarify what makes the results suitable for production, using a specific supporting detail from the work.",
+      "evidence": [
+       {
+        "kind": "speech",
+        "id": "s3.2",
+        "slide_index": 2,
+        "start_ms": 96440,
+        "end_ms": 104000,
+        "text": "This introduces a deep learning approach for denoising Monte-Carlo rendered images that produces high-quality results suitable for production."
+       }
+      ]
+     },
+     {
+      "id": "clarity_relevance",
+      "label": "Clarity and relevance",
+      "maximum_points": 25,
+      "level": "advanced",
+      "anchor": "Precise, economical expression consistently aids understanding",
+      "points": 25.0,
+      "reason": "The two sentences stay focused and clearly identify the work, its purpose, and its production relevance.",
+      "next_level": "",
+      "evidence": [
+       {
+        "kind": "speech",
+        "id": "s3.1",
+        "slide_index": 2,
+        "start_ms": 84000,
+        "end_ms": 95600,
+        "text": "An example of our work is the Kernel-Predicting Convolutional Networks for Denoising Monte Carlo Renderings that my colleagues published in 2017 at ACM SIGGRAPH."
+       },
+       {
+        "kind": "speech",
+        "id": "s3.2",
+        "slide_index": 2,
+        "start_ms": 96440,
+        "end_ms": 104000,
+        "text": "This introduces a deep learning approach for denoising Monte-Carlo rendered images that produces high-quality results suitable for production."
+       }
+      ]
+     }
+    ],
+    "must_cover": [],
+    "strength": {
+     "text": "You clearly link the paper to its practical purpose: denoising Monte Carlo renders for production use.",
+     "evidence": [
+      {
+       "kind": "speech",
+       "id": "s3.2",
+       "slide_index": 2,
+       "start_ms": 96440,
+       "end_ms": 104000,
+       "text": "This introduces a deep learning approach for denoising Monte-Carlo rendered images that produces high-quality results suitable for production."
+      }
+     ]
+    },
+    "improvements": [
+     {
+      "criterion": "explanation_depth",
+      "headline": "Support production claim",
+      "explanation": [
+       "You call the results production-suitable but give no supporting detail.",
+       "The slide states suitability without explaining its basis."
+      ],
+      "example": "Briefly explain what makes these denoised images suitable for production.",
+      "steps": [
+       "Add a supporting detail from the work.",
+       "Clarify what production suitability means here."
+      ],
+      "over_limit": [],
+      "problem": "You call the results production-suitable but give no supporting detail. The slide states suitability without explaining its basis.",
+      "action": "Add a supporting detail from the work. Clarify what production suitability means here.",
+      "evidence": [
+       {
+        "kind": "speech",
+        "id": "s3.2",
+        "slide_index": 2,
+        "start_ms": 96440,
+        "end_ms": 104000,
+        "text": "This introduces a deep learning approach for denoising Monte-Carlo rendered images that produces high-quality results suitable for production."
+       }
+      ],
+      "gain_slide_points": 11.7,
+      "gain_overall_points": 0.8
+     }
+    ],
+    "score": 88,
+    "level": "advanced"
+   },
+   "3": {
+    "status": "scored",
+    "criteria": [
+     {
+      "id": "essential_coverage",
+      "label": "Essential coverage",
+      "maximum_points": 40,
+      "level": "emerging",
+      "anchor": "Partial meaning with consequential gaps",
+      "points": 13.33,
+      "reason": "You explain JERI as a browser-based viewer served with OpenEXR images, but omit its pure client-side decoding and server configuration.",
+      "next_level": "Add that the browser decodes the EXR client-side and that the server serves the images with configuration.",
+      "evidence": [
+       {
+        "kind": "speech",
+        "id": "s4.1",
+        "slide_index": 3,
+        "start_ms": 105360,
+        "end_ms": 109720,
+        "text": "This is when work on JERI started, the JavaScript Extended-Range image viewer."
+       },
+       {
+        "kind": "speech",
+        "id": "s4.2",
+        "slide_index": 3,
+        "start_ms": 109720,
+        "end_ms": 126104,
+        "text": "The idea is that we can have a remote, or local, HTTP server that serves not only the OpenEXR images we are interested in directly, but also an HTML5-based viewer such that these OpenEXR images can be directly inspected within"
+       },
+       {
+        "kind": "speech",
+        "id": "s4.3",
+        "slide_index": 3,
+        "start_ms": 126104,
+        "end_ms": 128600,
+        "text": "a modern browser."
+       }
+      ]
+     },
+     {
+      "id": "explanation_depth",
+      "label": "Explanation depth",
+      "maximum_points": 35,
+      "level": "competent",
+      "anchor": "Suitable explanations or examples establish meaning",
+      "points": 23.33,
+      "reason": "You explain practical value: reviewing cluster images without copying or mounting them, while preserving exact pixel values.",
+      "next_level": "Connect the client-side decoding approach to why viewers receive the original, unmodified pixels.",
+      "evidence": [
+       {
+        "kind": "speech",
+        "id": "s4.4",
+        "slide_index": 3,
+        "start_ms": 128600,
+        "end_ms": 135760,
+        "text": "In particular, this allows conveniently reviewing result images stored on our compute cluster without the need to explicitly copy or mount it locally."
+       },
+       {
+        "kind": "speech",
+        "id": "s4.5",
+        "slide_index": 3,
+        "start_ms": 136280,
+        "end_ms": 145560,
+        "text": "This also guarantees that the client receives the original images, without any additional compression, providing full control over the very exact pixel values that will be displayed."
+       }
+      ]
+     },
+     {
+      "id": "clarity_relevance",
+      "label": "Clarity and relevance",
+      "maximum_points": 25,
+      "level": "competent",
+      "anchor": "Clear, relevant expression supports understanding",
+      "points": 16.67,
+      "reason": "The explanation stays relevant and makes the use case clear, though the sentence about the server and viewer runs across a break.",
+      "next_level": "Break the server description into a shorter sentence, then state the browser’s role directly.",
+      "evidence": [
+       {
+        "kind": "speech",
+        "id": "s4.2",
+        "slide_index": 3,
+        "start_ms": 109720,
+        "end_ms": 126104,
+        "text": "The idea is that we can have a remote, or local, HTTP server that serves not only the OpenEXR images we are interested in directly, but also an HTML5-based viewer such that these OpenEXR images can be directly inspected within"
+       },
+       {
+        "kind": "speech",
+        "id": "s4.3",
+        "slide_index": 3,
+        "start_ms": 126104,
+        "end_ms": 128600,
+        "text": "a modern browser."
+       },
+       {
+        "kind": "speech",
+        "id": "s4.4",
+        "slide_index": 3,
+        "start_ms": 128600,
+        "end_ms": 135760,
+        "text": "In particular, this allows conveniently reviewing result images stored on our compute cluster without the need to explicitly copy or mount it locally."
+       }
+      ]
+     }
+    ],
+    "must_cover": [],
+    "strength": {
+     "text": "You make the practical benefit concrete: cluster images can be reviewed without copying or mounting them locally.",
+     "evidence": [
+      {
+       "kind": "speech",
+       "id": "s4.4",
+       "slide_index": 3,
+       "start_ms": 128600,
+       "end_ms": 135760,
+       "text": "In particular, this allows conveniently reviewing result images stored on our compute cluster without the need to explicitly copy or mount it locally."
+      }
+     ]
+    },
+    "improvements": [
+     {
+      "criterion": "essential_coverage",
+      "headline": "Name browser decoding",
+      "explanation": [
+       "You say the viewer runs in a browser, but not that it decodes EXR client-side.",
+       "The slide also specifies server configuration; that was not said."
+      ],
+      "example": "The browser decodes the EXR client-side, while the HTTP server supplies the images and configuration.",
+      "steps": [
+       "State where EXR decoding happens.",
+       "Mention the server configuration."
+      ],
+      "over_limit": [
+       "explanation.0",
+       "example"
+      ],
+      "problem": "You say the viewer runs in a browser, but not that it decodes EXR client-side. The slide also specifies server configuration; that was not said.",
+      "action": "State where EXR decoding happens. Mention the server configuration.",
+      "evidence": [
+       {
+        "kind": "speech",
+        "id": "s4.2",
+        "slide_index": 3,
+        "start_ms": 109720,
+        "end_ms": 126104,
+        "text": "The idea is that we can have a remote, or local, HTTP server that serves not only the OpenEXR images we are interested in directly, but also an HTML5-based viewer such that these OpenEXR images can be directly inspected within"
+       }
+      ],
+      "gain_slide_points": 13.3,
+      "gain_overall_points": 0.9
+     },
+     {
+      "criterion": "clarity_relevance",
+      "headline": "Shorten the setup",
+      "explanation": [
+       "The server-and-viewer description in s4.2 continues into s4.3.",
+       "Separating the setup would make the browser role easier to follow."
+      ],
+      "example": "A remote or local HTTP server serves the EXR images and an HTML5 viewer.",
+      "steps": [
+       "Split the server description into two sentences.",
+       "State the browser’s role next."
+      ],
+      "over_limit": [],
+      "problem": "The server-and-viewer description in s4.2 continues into s4.3. Separating the setup would make the browser role easier to follow.",
+      "action": "Split the server description into two sentences. State the browser’s role next.",
+      "evidence": [
+       {
+        "kind": "speech",
+        "id": "s4.2",
+        "slide_index": 3,
+        "start_ms": 109720,
+        "end_ms": 126104,
+        "text": "The idea is that we can have a remote, or local, HTTP server that serves not only the OpenEXR images we are interested in directly, but also an HTML5-based viewer such that these OpenEXR images can be directly inspected within"
+       }
+      ],
+      "gain_slide_points": 8.3,
+      "gain_overall_points": 0.6
+     }
+    ],
+    "score": 53,
+    "level": "competent"
+   },
+   "4": {
+    "status": "scored",
+    "criteria": [
+     {
+      "id": "essential_coverage",
+      "label": "Essential coverage",
+      "maximum_points": 40,
+      "level": "advanced",
+      "anchor": "Essential meaning communicated with effective prioritization",
+      "points": 40.0,
+      "reason": "You explain the WebAssembly build and prioritize why decode speed is acceptable: downloads add delay, and caching makes image switches feel instant.",
+      "next_level": "",
+      "evidence": [
+       {
+        "kind": "speech",
+        "id": "s5.1",
+        "slide_index": 4,
+        "start_ms": 154720,
+        "end_ms": 159560,
+        "text": "For this, we have compiled the OpenEXR library to WebAssembly using EMScripten."
+       },
+       {
+        "kind": "speech",
+        "id": "s5.4",
+        "slide_index": 4,
+        "start_ms": 180520,
+        "end_ms": 190520,
+        "text": "Typically, even on local network, we will already have a small delay for downloading the EXR, so decoding speed did not show to be an issue to our users so far."
+       },
+       {
+        "kind": "speech",
+        "id": "s5.5",
+        "slide_index": 4,
+        "start_ms": 191400,
+        "end_ms": 197080,
+        "text": "In particular with some local caching, switching the loaded images usually is instantaneous anyway."
+       }
+      ]
+     },
+     {
+      "id": "explanation_depth",
+      "label": "Explanation depth",
+      "maximum_points": 35,
+      "level": "advanced",
+      "anchor": "Explanations connect relationships and implications effectively",
+      "points": 35.0,
+      "reason": "You connect the download delay and local caching to why decoding speed has not been a user issue.",
+      "next_level": "",
+      "evidence": [
+       {
+        "kind": "speech",
+        "id": "s5.4",
+        "slide_index": 4,
+        "start_ms": 180520,
+        "end_ms": 190520,
+        "text": "Typically, even on local network, we will already have a small delay for downloading the EXR, so decoding speed did not show to be an issue to our users so far."
+       },
+       {
+        "kind": "speech",
+        "id": "s5.5",
+        "slide_index": 4,
+        "start_ms": 191400,
+        "end_ms": 197080,
+        "text": "In particular with some local caching, switching the loaded images usually is instantaneous anyway."
+       }
+      ]
+     },
+     {
+      "id": "clarity_relevance",
+      "label": "Clarity and relevance",
+      "maximum_points": 25,
+      "level": "competent",
+      "anchor": "Clear, relevant expression supports understanding",
+      "points": 16.67,
+      "reason": "The implementation and performance rationale are clear and relevant, though the toolchain aside makes one sentence less direct.",
+      "next_level": "Make the toolchain aside shorter, then move directly from the build to why speed is acceptable.",
+      "evidence": [
+       {
+        "kind": "speech",
+        "id": "s5.1",
+        "slide_index": 4,
+        "start_ms": 154720,
+        "end_ms": 159560,
+        "text": "For this, we have compiled the OpenEXR library to WebAssembly using EMScripten."
+       },
+       {
+        "kind": "speech",
+        "id": "s5.2",
+        "slide_index": 4,
+        "start_ms": 159560,
+        "end_ms": 170320,
+        "text": "The EMScripten toolchain still lacks a bit in terms of quality of life, so this was a bit of a tedious process to get right, however once built, it can be potentially used in a variety of applications."
+       },
+       {
+        "kind": "speech",
+        "id": "s5.4",
+        "slide_index": 4,
+        "start_ms": 180520,
+        "end_ms": 190520,
+        "text": "Typically, even on local network, we will already have a small delay for downloading the EXR, so decoding speed did not show to be an issue to our users so far."
+       }
+      ]
+     }
+    ],
+    "must_cover": [],
+    "strength": {
+     "text": "You give a clear, practical reason that decoding speed has not been a concern for users.",
+     "evidence": [
+      {
+       "kind": "speech",
+       "id": "s5.4",
+       "slide_index": 4,
+       "start_ms": 180520,
+       "end_ms": 190520,
+       "text": "Typically, even on local network, we will already have a small delay for downloading the EXR, so decoding speed did not show to be an issue to our users so far."
+      },
+      {
+       "kind": "speech",
+       "id": "s5.5",
+       "slide_index": 4,
+       "start_ms": 191400,
+       "end_ms": 197080,
+       "text": "In particular with some local caching, switching the loaded images usually is instantaneous anyway."
+      }
+     ]
+    },
+    "improvements": [
+     {
+      "criterion": "clarity_relevance",
+      "headline": "Trim the aside",
+      "explanation": [
+       "The toolchain quality-of-life detail interrupts the path from build to performance.",
+       "The slide focuses on WebAssembly, speed, and caching."
+      ],
+      "example": "Emscripten took some effort to set up, but the resulting build works for our use cases.",
+      "steps": [
+       "Shorten the toolchain detail.",
+       "Return directly to the performance rationale."
+      ],
+      "over_limit": [],
+      "problem": "The toolchain quality-of-life detail interrupts the path from build to performance. The slide focuses on WebAssembly, speed, and caching.",
+      "action": "Shorten the toolchain detail. Return directly to the performance rationale.",
+      "evidence": [
+       {
+        "kind": "speech",
+        "id": "s5.2",
+        "slide_index": 4,
+        "start_ms": 159560,
+        "end_ms": 170320,
+        "text": "The EMScripten toolchain still lacks a bit in terms of quality of life, so this was a bit of a tedious process to get right, however once built, it can be potentially used in a variety of applications."
+       }
+      ],
+      "gain_slide_points": 8.3,
+      "gain_overall_points": 0.6
+     }
+    ],
+    "score": 92,
+    "level": "advanced"
+   },
+   "5": {
+    "status": "scored",
+    "criteria": [
+     {
+      "id": "essential_coverage",
+      "label": "Essential coverage",
+      "maximum_points": 40,
+      "level": "advanced",
+      "anchor": "Essential meaning communicated with effective prioritization",
+      "points": 40.0,
+      "reason": "You covered the slide’s main goals: adjusting gamma and exposure, visualizing error, and implementing the viewer with WebGL and TypeScript/React.",
+      "next_level": "",
+      "evidence": [
+       {
+        "kind": "speech",
+        "id": "s6.1",
+        "slide_index": 5,
+        "start_ms": 199200,
+        "end_ms": 209960,
+        "text": "Given the extended range nature of the input imagery, we need a way to control things like gamma and exposure, also in case we want to drill into details at particular dark or bright regions."
+       },
+       {
+        "kind": "speech",
+        "id": "s6.3",
+        "slide_index": 5,
+        "start_ms": 218580,
+        "end_ms": 223200,
+        "text": "Visualizing this error is of great importance in helping develop the desired model."
+       },
+       {
+        "kind": "speech",
+        "id": "s6.4",
+        "slide_index": 5,
+        "start_ms": 223200,
+        "end_ms": 228360,
+        "text": "For all these visualization aspects, we have opted to facilitate WebGL."
+       },
+       {
+        "kind": "speech",
+        "id": "s6.7",
+        "slide_index": 5,
+        "start_ms": 249440,
+        "end_ms": 261480,
+        "text": "The basic viewer application then was written in mostly TypeScript with React.js, optionally handling the UI aspects and helping integrating the viewer into other React.js projects."
+       }
+      ]
+     },
+     {
+      "id": "explanation_depth",
+      "label": "Explanation depth",
+      "maximum_points": 35,
+      "level": "advanced",
+      "anchor": "Explanations connect relationships and implications effectively",
+      "points": 35.0,
+      "reason": "You explain why the controls matter and connect WebGL to GPU processing, smooth interaction, and avoiding direct pixel-array manipulation.",
+      "next_level": "",
+      "evidence": [
+       {
+        "kind": "speech",
+        "id": "s6.1",
+        "slide_index": 5,
+        "start_ms": 199200,
+        "end_ms": 209960,
+        "text": "Given the extended range nature of the input imagery, we need a way to control things like gamma and exposure, also in case we want to drill into details at particular dark or bright regions."
+       },
+       {
+        "kind": "speech",
+        "id": "s6.5",
+        "slide_index": 5,
+        "start_ms": 228360,
+        "end_ms": 238920,
+        "text": "This was a very natural choice and provides a very efficient and convenient way to change the way things get displayed without too much code and without modifying the original pixel values directly."
+       },
+       {
+        "kind": "speech",
+        "id": "s6.6",
+        "slide_index": 5,
+        "start_ms": 238920,
+        "end_ms": 249440,
+        "text": "In particular, this offloads all the pixel operations to the GPU, keeping the user experience smooth and avoiding manipulating large arrays of pixels directly in a single JavaScript thread."
+       }
+      ]
+     },
+     {
+      "id": "clarity_relevance",
+      "label": "Clarity and relevance",
+      "maximum_points": 25,
+      "level": "competent",
+      "anchor": "Clear, relevant expression supports understanding",
+      "points": 16.67,
+      "reason": "The explanation stays relevant and is understandable, though some long sentences and repeated references to visualization make it less economical.",
+      "next_level": "Condense the WebGL benefits into one sentence, then state the TypeScript and React implementation.",
+      "evidence": [
+       {
+        "kind": "speech",
+        "id": "s6.5",
+        "slide_index": 5,
+        "start_ms": 228360,
+        "end_ms": 238920,
+        "text": "This was a very natural choice and provides a very efficient and convenient way to change the way things get displayed without too much code and without modifying the original pixel values directly."
+       },
+       {
+        "kind": "speech",
+        "id": "s6.6",
+        "slide_index": 5,
+        "start_ms": 238920,
+        "end_ms": 249440,
+        "text": "In particular, this offloads all the pixel operations to the GPU, keeping the user experience smooth and avoiding manipulating large arrays of pixels directly in a single JavaScript thread."
+       }
+      ]
+     }
+    ],
+    "must_cover": [],
+    "strength": {
+     "text": "You clearly connect WebGL to practical viewer performance, explaining how GPU processing keeps interaction smooth.",
+     "evidence": [
+      {
+       "kind": "speech",
+       "id": "s6.6",
+       "slide_index": 5,
+       "start_ms": 238920,
+       "end_ms": 249440,
+       "text": "In particular, this offloads all the pixel operations to the GPU, keeping the user experience smooth and avoiding manipulating large arrays of pixels directly in a single JavaScript thread."
+      }
+     ]
+    },
+    "improvements": [
+     {
+      "criterion": "clarity_relevance",
+      "headline": "Tighten WebGL section",
+      "explanation": [
+       "Two sentences explain WebGL efficiency and smoothness in overlapping terms.",
+       "A shorter explanation would leave the TypeScript and React implementation prominent."
+      ],
+      "example": "WebGL moves pixel operations to the GPU, keeping the viewer responsive without changing the source pixels.",
+      "steps": [
+       "Combine the WebGL benefits into one sentence.",
+       "Keep the implementation detail that follows."
+      ],
+      "over_limit": [
+       "example"
+      ],
+      "problem": "Two sentences explain WebGL efficiency and smoothness in overlapping terms. A shorter explanation would leave the TypeScript and React implementation prominent.",
+      "action": "Combine the WebGL benefits into one sentence. Keep the implementation detail that follows.",
+      "evidence": [
+       {
+        "kind": "speech",
+        "id": "s6.5",
+        "slide_index": 5,
+        "start_ms": 228360,
+        "end_ms": 238920,
+        "text": "This was a very natural choice and provides a very efficient and convenient way to change the way things get displayed without too much code and without modifying the original pixel values directly."
+       }
+      ],
+      "gain_slide_points": 8.3,
+      "gain_overall_points": 0.6
+     }
+    ],
+    "score": 92,
+    "level": "advanced"
+   },
+   "6": {
+    "status": "scored",
+    "criteria": [
+     {
+      "id": "essential_coverage",
+      "label": "Essential coverage",
+      "maximum_points": 40,
+      "level": "competent",
+      "anchor": "Essential meaning communicated appropriately",
+      "points": 26.67,
+      "reason": "You cover the core configuration: the JSON specifies which EXR images to load, their paths, image grouping, and which images form a difference map.",
+      "next_level": "Prioritize the configuration’s main job, then briefly connect the loaded images, grouping, and comparison map as parts of that setup.",
+      "evidence": [
+       {
+        "kind": "speech",
+        "id": "s7.1",
+        "slide_index": 6,
+        "start_ms": 261480,
+        "end_ms": 276400,
+        "text": "The viewer itself is configured by providing a JSON file that describes which EXR images to load, the remote paths to find them, which images to group, as well which images together should form an image difference error map (i.e."
+       }
+      ]
+     },
+     {
+      "id": "explanation_depth",
+      "label": "Explanation depth",
+      "maximum_points": 35,
+      "level": "competent",
+      "anchor": "Suitable explanations or examples establish meaning",
+      "points": 23.33,
+      "reason": "You explain what the JSON describes and name its key functions, including selecting images for a difference map, but do not explain the relationships or implications further.",
+      "next_level": "Explain how the image choices relate to the difference map, then state what defining these settings lets the viewer do.",
+      "evidence": [
+       {
+        "kind": "speech",
+        "id": "s7.1",
+        "slide_index": 6,
+        "start_ms": 261480,
+        "end_ms": 276400,
+        "text": "The viewer itself is configured by providing a JSON file that describes which EXR images to load, the remote paths to find them, which images to group, as well which images together should form an image difference error map (i.e."
+       }
+      ]
+     },
+     {
+      "id": "clarity_relevance",
+      "label": "Clarity and relevance",
+      "maximum_points": 25,
+      "level": "competent",
+      "anchor": "Clear, relevant expression supports understanding",
+      "points": 16.67,
+      "reason": "The explanation stays focused and the main points are understandable; the list of functions is slightly awkwardly joined in s7.1.",
+      "next_level": "Use a parallel list to separate image loading, grouping, and difference-map configuration.",
+      "evidence": [
+       {
+        "kind": "speech",
+        "id": "s7.1",
+        "slide_index": 6,
+        "start_ms": 261480,
+        "end_ms": 276400,
+        "text": "The viewer itself is configured by providing a JSON file that describes which EXR images to load, the remote paths to find them, which images to group, as well which images together should form an image difference error map (i.e."
+       }
+      ]
+     }
+    ],
+    "must_cover": [],
+    "strength": {
+     "text": "You efficiently summarize the JSON’s main configuration tasks, including choosing images for the difference map.",
+     "evidence": [
+      {
+       "kind": "speech",
+       "id": "s7.1",
+       "slide_index": 6,
+       "start_ms": 261480,
+       "end_ms": 276400,
+       "text": "The viewer itself is configured by providing a JSON file that describes which EXR images to load, the remote paths to find them, which images to group, as well which images together should form an image difference error map (i.e."
+      }
+     ]
+    },
+    "improvements": [
+     {
+      "criterion": "explanation_depth",
+      "headline": "Connect the settings",
+      "explanation": [
+       "You list the settings, but do not explain how image grouping relates to the difference map.",
+       "The slide shows those choices together in one configuration."
+      ],
+      "example": "The JSON groups the images and specifies which pair to compare in the difference map.",
+      "steps": [
+       "Connect the image grouping to the comparison map.",
+       "Explain what the settings enable in the viewer."
+      ],
+      "over_limit": [
+       "explanation.0"
+      ],
+      "problem": "You list the settings, but do not explain how image grouping relates to the difference map. The slide shows those choices together in one configuration.",
+      "action": "Connect the image grouping to the comparison map. Explain what the settings enable in the viewer.",
+      "evidence": [
+       {
+        "kind": "speech",
+        "id": "s7.1",
+        "slide_index": 6,
+        "start_ms": 261480,
+        "end_ms": 276400,
+        "text": "The viewer itself is configured by providing a JSON file that describes which EXR images to load, the remote paths to find them, which images to group, as well which images together should form an image difference error map (i.e."
+       }
+      ],
+      "gain_slide_points": 11.7,
+      "gain_overall_points": 0.8
+     }
+    ],
+    "score": 67,
+    "level": "competent"
+   },
+   "7": {
+    "status": "scored",
+    "criteria": [
+     {
+      "id": "essential_coverage",
+      "label": "Essential coverage",
+      "maximum_points": 40,
+      "level": "competent",
+      "anchor": "Essential meaning communicated appropriately",
+      "points": 26.67,
+      "reason": "The talk-through covers the demo’s main actions: inspecting a denoised result, comparing it with a reference, and viewing an error map.",
+      "next_level": "Prioritize what each comparison reveals, then connect it to why the viewer should use that feature.",
+      "evidence": [
+       {
+        "kind": "speech",
+        "id": "s8.4",
+        "slide_index": 7,
+        "start_ms": 305080,
+        "end_ms": 310560,
+        "text": "We can now toggle to \"Improved\" to inspect the results from a simple denoiser."
+       },
+       {
+        "kind": "speech",
+        "id": "s8.6",
+        "slide_index": 7,
+        "start_ms": 323760,
+        "end_ms": 341120,
+        "text": "Ultimately, we are interested in how we compare to a ground truth, or reference, which is also available here and we can simply toggle to that as well."
+       },
+       {
+        "kind": "speech",
+        "id": "s8.8",
+        "slide_index": 7,
+        "start_ms": 345600,
+        "end_ms": 352400,
+        "text": "Even better though is to have an error map between the output and the reference computed on the fly, as you can see here."
+       }
+      ]
+     },
+     {
+      "id": "explanation_depth",
+      "label": "Explanation depth",
+      "maximum_points": 35,
+      "level": "competent",
+      "anchor": "Suitable explanations or examples establish meaning",
+      "points": 23.33,
+      "reason": "You explain how to compare the output with a reference and note detail lost in the ice cubes, establishing a concrete use of the demo.",
+      "next_level": "Explain what the error map helps the audience assess and how that informs a comparison.",
+      "evidence": [
+       {
+        "kind": "speech",
+        "id": "s8.6",
+        "slide_index": 7,
+        "start_ms": 323760,
+        "end_ms": 341120,
+        "text": "Ultimately, we are interested in how we compare to a ground truth, or reference, which is also available here and we can simply toggle to that as well."
+       },
+       {
+        "kind": "speech",
+        "id": "s8.7",
+        "slide_index": 7,
+        "start_ms": 341120,
+        "end_ms": 345600,
+        "text": "As you see for example there's quite some detail lost in the ice cubes."
+       },
+       {
+        "kind": "speech",
+        "id": "s8.8",
+        "slide_index": 7,
+        "start_ms": 345600,
+        "end_ms": 352400,
+        "text": "Even better though is to have an error map between the output and the reference computed on the fly, as you can see here."
+       }
+      ]
+     },
+     {
+      "id": "clarity_relevance",
+      "label": "Clarity and relevance",
+      "maximum_points": 25,
+      "level": "emerging",
+      "anchor": "Recurring friction obscures the message",
+      "points": 8.33,
+      "reason": "The sequence is relevant, but the lengthy disclaimer in s8.2 repeats that the examples are illustrative and obscures the demo’s opening.",
+      "next_level": "Shorten the opening disclaimer to one concise sentence, then move directly into the first comparison.",
+      "evidence": [
+       {
+        "kind": "speech",
+        "id": "s8.2",
+        "slide_index": 7,
+        "start_ms": 284440,
+        "end_ms": 298720,
+        "text": "The examples are right from the jeri website and only intended to illustrate the idea, note that these are not production assets and the results are far worse than our production results and serve only as illustration."
+       }
+      ]
+     }
+    ],
+    "must_cover": [],
+    "strength": {
+     "text": "The ice-cube example makes the comparison concrete by pointing out detail lost in the improved result.",
+     "evidence": [
+      {
+       "kind": "speech",
+       "id": "s8.7",
+       "slide_index": 7,
+       "start_ms": 341120,
+       "end_ms": 345600,
+       "text": "As you see for example there's quite some detail lost in the ice cubes."
+      }
+     ]
+    },
+    "improvements": [
+     {
+      "criterion": "clarity_relevance",
+      "headline": "Trim the disclaimer",
+      "explanation": [
+       "The opening repeats that the examples are illustrative.",
+       "Its length delays the demonstration introduced in s8.1."
+      ],
+      "example": "These website examples are illustrative, not production assets.",
+      "steps": [
+       "Condense the disclaimer to one sentence.",
+       "Move straight to the noisy input."
+      ],
+      "over_limit": [],
+      "problem": "The opening repeats that the examples are illustrative. Its length delays the demonstration introduced in s8.1.",
+      "action": "Condense the disclaimer to one sentence. Move straight to the noisy input.",
+      "evidence": [
+       {
+        "kind": "speech",
+        "id": "s8.2",
+        "slide_index": 7,
+        "start_ms": 284440,
+        "end_ms": 298720,
+        "text": "The examples are right from the jeri website and only intended to illustrate the idea, note that these are not production assets and the results are far worse than our production results and serve only as illustration."
+       }
+      ],
+      "gain_slide_points": 8.3,
+      "gain_overall_points": 0.6
+     },
+     {
+      "criterion": "explanation_depth",
+      "headline": "Explain the error map",
+      "explanation": [
+       "You show an error map computed on the fly.",
+       "You do not explain what viewers can learn from it."
+      ],
+      "example": "The error map highlights where the output differs from the reference.",
+      "steps": [
+       "State what the map reveals.",
+       "Connect it to the comparison."
+      ],
+      "over_limit": [],
+      "problem": "You show an error map computed on the fly. You do not explain what viewers can learn from it.",
+      "action": "State what the map reveals. Connect it to the comparison.",
+      "evidence": [
+       {
+        "kind": "speech",
+        "id": "s8.8",
+        "slide_index": 7,
+        "start_ms": 345600,
+        "end_ms": 352400,
+        "text": "Even better though is to have an error map between the output and the reference computed on the fly, as you can see here."
+       }
+      ],
+      "gain_slide_points": 11.7,
+      "gain_overall_points": 0.8
+     }
+    ],
+    "score": 58,
+    "level": "competent"
+   },
+   "8": {
+    "status": "scored",
+    "criteria": [
+     {
+      "id": "essential_coverage",
+      "label": "Essential coverage",
+      "maximum_points": 40,
+      "level": "competent",
+      "anchor": "Essential meaning communicated appropriately",
+      "points": 26.67,
+      "reason": "You explain that JERI is integrated into the ML monitoring system and show what that integration enables.",
+      "next_level": "Prioritize the main benefit of the integration, then connect the examples to that benefit.",
+      "evidence": [
+       {
+        "kind": "speech",
+        "id": "s9.1",
+        "slide_index": 8,
+        "start_ms": 375480,
+        "end_ms": 383960,
+        "text": "We have integrated it into our ML monitoring system that is running on our cluster."
+       },
+       {
+        "kind": "speech",
+        "id": "s9.2",
+        "slide_index": 8,
+        "start_ms": 384000,
+        "end_ms": 395130,
+        "text": "Here you can see a more typical use case where you can see the recorded training runs on the left, and a lot of different sets of images and metrics displayed in the main plane, allowing to quickly drill down"
+       },
+       {
+        "kind": "speech",
+        "id": "s9.5",
+        "slide_index": 8,
+        "start_ms": 405200,
+        "end_ms": 416080,
+        "text": "At any time we could also fire up a Tensorboard to look at other recorded metrics or write a report on our results, so a web-based solution like JERI really fits in nicely."
+       }
+      ]
+     },
+     {
+      "id": "explanation_depth",
+      "label": "Explanation depth",
+      "maximum_points": 35,
+      "level": "competent",
+      "anchor": "Suitable explanations or examples establish meaning",
+      "points": 23.33,
+      "reason": "The recorded runs, images, metrics, and validation views make the use case concrete.",
+      "next_level": "Explain how drilling into these views helps the audience assess training progress or results.",
+      "evidence": [
+       {
+        "kind": "speech",
+        "id": "s9.2",
+        "slide_index": 8,
+        "start_ms": 384000,
+        "end_ms": 395130,
+        "text": "Here you can see a more typical use case where you can see the recorded training runs on the left, and a lot of different sets of images and metrics displayed in the main plane, allowing to quickly drill down"
+       },
+       {
+        "kind": "speech",
+        "id": "s9.4",
+        "slide_index": 8,
+        "start_ms": 397080,
+        "end_ms": 405200,
+        "text": "For example we can look at different validation images, different channel sets and at different points in time during the training."
+       }
+      ]
+     },
+     {
+      "id": "clarity_relevance",
+      "label": "Clarity and relevance",
+      "maximum_points": 25,
+      "level": "competent",
+      "anchor": "Clear, relevant expression supports understanding",
+      "points": 16.67,
+      "reason": "The details stay relevant, though the long sentence describing the interface makes the main point harder to follow.",
+      "next_level": "Break the interface description into shorter statements and state the key benefit directly.",
+      "evidence": [
+       {
+        "kind": "speech",
+        "id": "s9.2",
+        "slide_index": 8,
+        "start_ms": 384000,
+        "end_ms": 395130,
+        "text": "Here you can see a more typical use case where you can see the recorded training runs on the left, and a lot of different sets of images and metrics displayed in the main plane, allowing to quickly drill down"
+       }
+      ]
+     }
+    ],
+    "must_cover": [],
+    "strength": {
+     "text": "You make the integration tangible by naming the views users can inspect.",
+     "evidence": [
+      {
+       "kind": "speech",
+       "id": "s9.2",
+       "slide_index": 8,
+       "start_ms": 384000,
+       "end_ms": 395130,
+       "text": "Here you can see a more typical use case where you can see the recorded training runs on the left, and a lot of different sets of images and metrics displayed in the main plane, allowing to quickly drill down"
+      },
+      {
+       "kind": "speech",
+       "id": "s9.4",
+       "slide_index": 8,
+       "start_ms": 397080,
+       "end_ms": 405200,
+       "text": "For example we can look at different validation images, different channel sets and at different points in time during the training."
+      }
+     ]
+    },
+    "improvements": [
+     {
+      "criterion": "clarity_relevance",
+      "headline": "Split the long sentence",
+      "explanation": [
+       "The interface description in s9.2 packs several details into one sentence.",
+       "That makes the main benefit harder to catch."
+      ],
+      "example": "Recorded runs appear on the left; the main view shows images and metrics for quick inspection.",
+      "steps": [
+       "Split the interface description into two sentences.",
+       "State the benefit before adding examples."
+      ],
+      "over_limit": [],
+      "problem": "The interface description in s9.2 packs several details into one sentence. That makes the main benefit harder to catch.",
+      "action": "Split the interface description into two sentences. State the benefit before adding examples.",
+      "evidence": [
+       {
+        "kind": "speech",
+        "id": "s9.2",
+        "slide_index": 8,
+        "start_ms": 384000,
+        "end_ms": 395130,
+        "text": "Here you can see a more typical use case where you can see the recorded training runs on the left, and a lot of different sets of images and metrics displayed in the main plane, allowing to quickly drill down"
+       }
+      ],
+      "gain_slide_points": 8.3,
+      "gain_overall_points": 0.6
+     },
+     {
+      "criterion": "explanation_depth",
+      "headline": "Connect views to outcomes",
+      "explanation": [
+       "You list validation images and channel sets in s9.4.",
+       "You do not explain how those views help evaluate training."
+      ],
+      "example": "These views help us compare validation results across channels and training checkpoints.",
+      "steps": [
+       "Explain what the comparisons reveal.",
+       "Tie the views to monitoring progress."
+      ],
+      "over_limit": [
+       "headline"
+      ],
+      "problem": "You list validation images and channel sets in s9.4. You do not explain how those views help evaluate training.",
+      "action": "Explain what the comparisons reveal. Tie the views to monitoring progress.",
+      "evidence": [
+       {
+        "kind": "speech",
+        "id": "s9.4",
+        "slide_index": 8,
+        "start_ms": 397080,
+        "end_ms": 405200,
+        "text": "For example we can look at different validation images, different channel sets and at different points in time during the training."
+       }
+      ],
+      "gain_slide_points": 11.7,
+      "gain_overall_points": 0.8
+     }
+    ],
+    "score": 67,
+    "level": "competent"
+   },
+   "9": {
+    "status": "scored",
+    "criteria": [
+     {
+      "id": "essential_coverage",
+      "label": "Essential coverage",
+      "maximum_points": 40,
+      "level": "competent",
+      "anchor": "Essential meaning communicated appropriately",
+      "points": 26.67,
+      "reason": "You communicate the open-source release and give the audience a clear place to learn more.",
+      "next_level": "To reach advanced, prioritize the release and link it directly to the audience’s next step: trying or integrating JERI.",
+      "evidence": [
+       {
+        "kind": "speech",
+        "id": "s10.1",
+        "slide_index": 9,
+        "start_ms": 416120,
+        "end_ms": 429160,
+        "text": "We have released JERI as Open Source Software, you can try it out yourself and integrate it into your own solutions, see jeri.io for details."
+       }
+      ]
+     },
+     {
+      "id": "explanation_depth",
+      "label": "Explanation depth",
+      "maximum_points": 35,
+      "level": "competent",
+      "anchor": "Suitable explanations or examples establish meaning",
+      "points": 23.33,
+      "reason": "You explain practical implications by inviting attendees to try JERI and integrate it into their own solutions.",
+      "next_level": "To reach advanced, briefly explain how open-source availability helps attendees take that next step.",
+      "evidence": [
+       {
+        "kind": "speech",
+        "id": "s10.1",
+        "slide_index": 9,
+        "start_ms": 416120,
+        "end_ms": 429160,
+        "text": "We have released JERI as Open Source Software, you can try it out yourself and integrate it into your own solutions, see jeri.io for details."
+       }
+      ]
+     },
+     {
+      "id": "clarity_relevance",
+      "label": "Clarity and relevance",
+      "maximum_points": 25,
+      "level": "competent",
+      "anchor": "Clear, relevant expression supports understanding",
+      "points": 16.67,
+      "reason": "The concise closing is relevant and gives a clear URL, although the sentence joins several ideas with commas.",
+      "next_level": "To reach advanced, separate the release announcement from the invitation and URL for an even clearer close.",
+      "evidence": [
+       {
+        "kind": "speech",
+        "id": "s10.1",
+        "slide_index": 9,
+        "start_ms": 416120,
+        "end_ms": 429160,
+        "text": "We have released JERI as Open Source Software, you can try it out yourself and integrate it into your own solutions, see jeri.io for details."
+       }
+      ]
+     }
+    ],
+    "must_cover": [],
+    "strength": {
+     "text": "You connect the open-source release to useful actions for this audience.",
+     "evidence": [
+      {
+       "kind": "speech",
+       "id": "s10.1",
+       "slide_index": 9,
+       "start_ms": 416120,
+       "end_ms": 429160,
+       "text": "We have released JERI as Open Source Software, you can try it out yourself and integrate it into your own solutions, see jeri.io for details."
+      }
+     ]
+    },
+    "improvements": [
+     {
+      "criterion": "clarity_relevance",
+      "headline": "Separate the ideas",
+      "explanation": [
+       "The release, invitation, and URL run together in one sentence.",
+       "A pause before the URL would make the next step stand out."
+      ],
+      "example": "JERI is open source. Try it or integrate it into your solution; details are at jeri.io.",
+      "steps": [
+       "Split the announcement from the invitation.",
+       "Pause before giving the URL."
+      ],
+      "over_limit": [],
+      "problem": "The release, invitation, and URL run together in one sentence. A pause before the URL would make the next step stand out.",
+      "action": "Split the announcement from the invitation. Pause before giving the URL.",
+      "evidence": [
+       {
+        "kind": "speech",
+        "id": "s10.1",
+        "slide_index": 9,
+        "start_ms": 416120,
+        "end_ms": 429160,
+        "text": "We have released JERI as Open Source Software, you can try it out yourself and integrate it into your own solutions, see jeri.io for details."
+       }
+      ],
+      "gain_slide_points": 8.3,
+      "gain_overall_points": 0.6
+     }
+    ],
+    "score": 67,
+    "level": "competent"
+   },
+   "10": {
+    "status": "not_applicable"
+   }
+  },
+  "whole": {
+   "status": "scored",
+   "criteria": [
+    {
+     "id": "structure",
+     "label": "Structure",
+     "maximum_points": 25,
+     "level": "emerging",
+     "anchor": "Opening or conclusion provides weak orientation",
+     "points": 8.33,
+     "reason": "The opening states the topic and purpose, but the organization is not previewed and the closing offers no takeaway.",
+     "next_level": "Preview the presentation's stages and close by restating the main takeaway.",
+     "evidence": [
+      {
+       "kind": "speech",
+       "id": "s1.3",
+       "slide_index": 0,
+       "start_ms": 10280,
+       "end_ms": 22600,
+       "text": "I will show you a little bit of our machine learning pipeline we employ here, and how dealing with feature film production assets provides a unique challenge in this, and how we address it using modern web technology."
+      },
+      {
+       "kind": "speech",
+       "id": "s11.1",
+       "slide_index": 10,
+       "start_ms": 429160,
+       "end_ms": 433600,
+       "text": "That's all from my side."
+      },
+      {
+       "kind": "speech",
+       "id": "s11.2",
+       "slide_index": 10,
+       "start_ms": 433600,
+       "end_ms": 438200,
+       "text": "Thanks you for your attention."
+      }
+     ]
+    },
+    {
+     "id": "coherence",
+     "label": "Coherence",
+     "maximum_points": 25,
+     "level": "competent",
+     "anchor": "Ideas and transitions form a logical sequence",
+     "points": 16.67,
+     "reason": "The talk moves logically from production-image needs to JERI's implementation, demonstration, integration, and availability.",
+     "next_level": "Make the links between the technical choices and the demonstrated workflow explicit.",
+     "evidence": [
+      {
+       "kind": "speech",
+       "id": "s2.1",
+       "slide_index": 1,
+       "start_ms": 22640,
+       "end_ms": 27920,
+       "text": "As we are part of the Studio segment of the Walt Disney Company, we naturally deal with production assets."
+      },
+      {
+       "kind": "speech",
+       "id": "s4.1",
+       "slide_index": 3,
+       "start_ms": 105360,
+       "end_ms": 109720,
+       "text": "This is when work on JERI started, the JavaScript Extended-Range image viewer."
+      },
+      {
+       "kind": "speech",
+       "id": "s5.1",
+       "slide_index": 4,
+       "start_ms": 154720,
+       "end_ms": 159560,
+       "text": "For this, we have compiled the OpenEXR library to WebAssembly using EMScripten."
+      },
+      {
+       "kind": "speech",
+       "id": "s8.1",
+       "slide_index": 7,
+       "start_ms": 277600,
+       "end_ms": 284440,
+       "text": "Here's a quick demonstration of JERI in action."
+      },
+      {
+       "kind": "speech",
+       "id": "s9.1",
+       "slide_index": 8,
+       "start_ms": 375480,
+       "end_ms": 383960,
+       "text": "We have integrated it into our ML monitoring system that is running on our cluster."
+      },
+      {
+       "kind": "speech",
+       "id": "s10.1",
+       "slide_index": 9,
+       "start_ms": 416120,
+       "end_ms": 429160,
+       "text": "We have released JERI as Open Source Software, you can try it out yourself and integrate it into your own solutions, see jeri.io for details."
+      }
+     ]
+    },
+    {
+     "id": "audience_suitability",
+     "label": "Audience suitability",
+     "maximum_points": 25,
+     "level": "competent",
+     "anchor": "Context and terminology suit the supplied audience",
+     "points": 16.67,
+     "reason": "The production and web context suits this technical audience, and the talk explains why high-dynamic-range images need specialized inspection.",
+     "next_level": "Briefly define specialized terms where they connect to the audience's production workflow.",
+     "evidence": [
+      {
+       "kind": "speech",
+       "id": "s2.2",
+       "slide_index": 1,
+       "start_ms": 27920,
+       "end_ms": 34600,
+       "text": "When it comes to images, this typically means we deal with higher resolution, 1080p at least, up to 4k and even more."
+      },
+      {
+       "kind": "speech",
+       "id": "s2.3",
+       "slide_index": 1,
+       "start_ms": 34600,
+       "end_ms": 43520,
+       "text": "Additionally, the imagery is typically of high dynamic range, stored in the OpenEXR file format as 16-bit or 32-bit floating points."
+      },
+      {
+       "kind": "speech",
+       "id": "s2.4",
+       "slide_index": 1,
+       "start_ms": 43520,
+       "end_ms": 50200,
+       "text": "For many applications, we also need to inspect other aspects of images apart from the final composed color data."
+      },
+      {
+       "kind": "speech",
+       "id": "s4.4",
+       "slide_index": 3,
+       "start_ms": 128600,
+       "end_ms": 135760,
+       "text": "In particular, this allows conveniently reviewing result images stored on our compute cluster without the need to explicitly copy or mount it locally."
+      },
+      {
+       "kind": "speech",
+       "id": "s6.1",
+       "slide_index": 5,
+       "start_ms": 199200,
+       "end_ms": 209960,
+       "text": "Given the extended range nature of the input imagery, we need a way to control things like gamma and exposure, also in case we want to drill into details at particular dark or bright regions."
+      }
+     ]
+    },
+    {
+     "id": "delivery",
+     "label": "Delivery",
+     "maximum_points": 25,
+     "level": "competent",
+     "anchor": "Continuity and time allocation support understanding",
+     "points": 16.67,
+     "reason": "Speech is continuous at a comfortable measured pace; the long demo has no required-time benchmark, so its allocation cannot be judged as a problem.",
+     "next_level": "Use the demo's time to emphasize the most important comparison and its practical value.",
+     "evidence": [
+      {
+       "kind": "speech",
+       "id": "s8.1",
+       "slide_index": 7,
+       "start_ms": 277600,
+       "end_ms": 284440,
+       "text": "Here's a quick demonstration of JERI in action."
+      },
+      {
+       "kind": "speech",
+       "id": "s8.3",
+       "slide_index": 7,
+       "start_ms": 298720,
+       "end_ms": 305040,
+       "text": "In this example, we have a noisy input that we might have gotten from our renderer."
+      },
+      {
+       "kind": "speech",
+       "id": "s8.11",
+       "slide_index": 7,
+       "start_ms": 367080,
+       "end_ms": 375480,
+       "text": "We can repeat that for a different set of images, if we want to see how it performed on different input."
+      },
+      {
+       "kind": "measurement",
+       "id": "m:pace",
+       "text": "Speaking rate over speaking time"
+      },
+      {
+       "kind": "measurement",
+       "id": "m:time",
+       "text": "Total time vs required time (seconds)"
+      },
+      {
+       "kind": "measurement",
+       "id": "m:slide_timing",
+       "text": "Seconds spent per slide vs suggested allocation"
+      }
+     ]
+    }
+   ],
+   "top_priorities": [
+    {
+     "headline": "End with takeaway",
+     "explanation": [
+      "The ending only says the talk is over and thanks the audience.",
+      "It leaves the value of JERI unstated after the release details."
+     ],
+     "example": "JERI brings production OpenEXR review into the browser, making model results easier to inspect.",
+     "steps": [
+      "Restate JERI's main benefit before thanking the audience.",
+      "Connect the takeaway to production review."
+     ],
+     "over_limit": [],
+     "problem": "The ending only says the talk is over and thanks the audience. It leaves the value of JERI unstated after the release details.",
+     "action": "Restate JERI's main benefit before thanking the audience. Connect the takeaway to production review.",
+     "title": "End with takeaway",
+     "why": "The ending only says the talk is over and thanks the audience. It leaves the value of JERI unstated after the release details.",
+     "slide_index": 10
+    },
+    {
+     "headline": "Focus the demo",
+     "explanation": [
+      "Slide 8 spends 97.9 seconds on several toggles and image changes.",
+      "The repeated examples can dilute the key comparison and error-map benefit."
+     ],
+     "example": "The error map highlights differences from the reference, while exposure control reveals details in dark or bright regions.",
+     "steps": [
+      "Choose one comparison to demonstrate in depth.",
+      "Summarize the remaining controls together."
+     ],
+     "over_limit": [
+      "example"
+     ],
+     "problem": "Slide 8 spends 97.9 seconds on several toggles and image changes. The repeated examples can dilute the key comparison and error-map benefit.",
+     "action": "Choose one comparison to demonstrate in depth. Summarize the remaining controls together.",
+     "title": "Focus the demo",
+     "why": "Slide 8 spends 97.9 seconds on several toggles and image changes. The repeated examples can dilute the key comparison and error-map benefit.",
+     "slide_index": 7
+    }
+   ],
+   "summary": "The rehearsal gives a clear technical account of why JERI is useful and how it works, with a logical progression into the demo and integration. Strengthen the opening roadmap and close with a memorable takeaway; keep the demo centered on its most useful capabilities.",
+   "score": 58,
+   "level": "competent"
+  },
+  "scores": {
+   "overall": 68,
+   "overall_level": "competent",
+   "slide_average": 71.7,
+   "whole": 58,
+   "withheld": []
+  }
+ }
+}

@@ -1,0 +1,1973 @@
+{
+ "case": "08-media-synchronization",
+ "title": "Media element accuracy and synchronization with the DOM",
+ "pass": 2,
+ "seconds": 9.6,
+ "usage": {
+  "input_tokens": 21881,
+  "output_tokens": 7777,
+  "calls": 10
+ },
+ "scores": {
+  "overall": 56,
+  "overall_level": "competent",
+  "slide_average": 51.7,
+  "whole": 67,
+  "withheld": []
+ },
+ "result": {
+  "slides": {
+   "0": {
+    "status": "scored",
+    "criteria": [
+     {
+      "id": "essential_coverage",
+      "label": "Essential coverage",
+      "maximum_points": 40,
+      "level": "competent",
+      "anchor": "Essential meaning communicated appropriately",
+      "points": 26.67,
+      "reason": "You introduced yourself, your role, and the talk’s focus on media-element accuracy and synchronization.",
+      "next_level": "Prioritize the central message by briefly stating what attendees will learn about media-element accuracy and synchronization.",
+      "evidence": [
+       {
+        "kind": "speech",
+        "id": "s1.1",
+        "slide_index": 0,
+        "start_ms": 0,
+        "end_ms": 2120,
+        "text": "Hello there, my name is Sacha Guddoy."
+       },
+       {
+        "kind": "speech",
+        "id": "s1.2",
+        "slide_index": 0,
+        "start_ms": 2120,
+        "end_ms": 4930,
+        "text": "I'm the Lead Front-end Engineer at Grabyo."
+       },
+       {
+        "kind": "speech",
+        "id": "s1.3",
+        "slide_index": 0,
+        "start_ms": 4930,
+        "end_ms": 13520,
+        "text": "Today, I'm going to be talking about accuracy and synchronization in HTML media elements, our use cases, and some of the challenges that we've faced."
+       }
+      ]
+     },
+     {
+      "id": "explanation_depth",
+      "label": "Explanation depth",
+      "maximum_points": 35,
+      "level": "emerging",
+      "anchor": "Important relationships remain unclear",
+      "points": 11.67,
+      "reason": "You named use cases and challenges, but did not explain what they involve or how they relate to the topic.",
+      "next_level": "Add a brief phrase explaining what accuracy or synchronization means in the context of your talk.",
+      "evidence": [
+       {
+        "kind": "speech",
+        "id": "s1.3",
+        "slide_index": 0,
+        "start_ms": 4930,
+        "end_ms": 13520,
+        "text": "Today, I'm going to be talking about accuracy and synchronization in HTML media elements, our use cases, and some of the challenges that we've faced."
+       }
+      ]
+     },
+     {
+      "id": "clarity_relevance",
+      "label": "Clarity and relevance",
+      "maximum_points": 25,
+      "level": "competent",
+      "anchor": "Clear, relevant expression supports understanding",
+      "points": 16.67,
+      "reason": "Your introduction is clear and stays relevant to the slide’s speaker and topic.",
+      "next_level": "Keep the concise introduction, and make the talk’s central focus more specific.",
+      "evidence": [
+       {
+        "kind": "speech",
+        "id": "s1.1",
+        "slide_index": 0,
+        "start_ms": 0,
+        "end_ms": 2120,
+        "text": "Hello there, my name is Sacha Guddoy."
+       },
+       {
+        "kind": "speech",
+        "id": "s1.2",
+        "slide_index": 0,
+        "start_ms": 2120,
+        "end_ms": 4930,
+        "text": "I'm the Lead Front-end Engineer at Grabyo."
+       },
+       {
+        "kind": "speech",
+        "id": "s1.3",
+        "slide_index": 0,
+        "start_ms": 4930,
+        "end_ms": 13520,
+        "text": "Today, I'm going to be talking about accuracy and synchronization in HTML media elements, our use cases, and some of the challenges that we've faced."
+       }
+      ]
+     }
+    ],
+    "must_cover": [],
+    "strength": {
+     "text": "You clearly connected your role and identity to the talk’s topic.",
+     "evidence": [
+      {
+       "kind": "speech",
+       "id": "s1.1",
+       "slide_index": 0,
+       "start_ms": 0,
+       "end_ms": 2120,
+       "text": "Hello there, my name is Sacha Guddoy."
+      },
+      {
+       "kind": "speech",
+       "id": "s1.2",
+       "slide_index": 0,
+       "start_ms": 2120,
+       "end_ms": 4930,
+       "text": "I'm the Lead Front-end Engineer at Grabyo."
+      },
+      {
+       "kind": "speech",
+       "id": "s1.3",
+       "slide_index": 0,
+       "start_ms": 4930,
+       "end_ms": 13520,
+       "text": "Today, I'm going to be talking about accuracy and synchronization in HTML media elements, our use cases, and some of the challenges that we've faced."
+      }
+     ]
+    },
+    "improvements": [
+     {
+      "criterion": "explanation_depth",
+      "headline": "Clarify the focus",
+      "explanation": [
+       "You mention accuracy and synchronization but do not explain what those mean here.",
+       "The title names the topic without defining its practical focus."
+      ],
+      "example": "I’ll explain how media-element timing stays accurate and synchronized with the DOM.",
+      "steps": [
+       "Define the central terms briefly.",
+       "Connect them to the talk’s practical focus."
+      ],
+      "over_limit": [],
+      "problem": "You mention accuracy and synchronization but do not explain what those mean here. The title names the topic without defining its practical focus.",
+      "action": "Define the central terms briefly. Connect them to the talk’s practical focus.",
+      "evidence": [
+       {
+        "kind": "speech",
+        "id": "s1.3",
+        "slide_index": 0,
+        "start_ms": 4930,
+        "end_ms": 13520,
+        "text": "Today, I'm going to be talking about accuracy and synchronization in HTML media elements, our use cases, and some of the challenges that we've faced."
+       }
+      ],
+      "gain_slide_points": 11.7,
+      "gain_overall_points": 0.9
+     }
+    ],
+    "score": 55,
+    "level": "competent"
+   },
+   "1": {
+    "status": "scored",
+    "criteria": [
+     {
+      "id": "essential_coverage",
+      "label": "Essential coverage",
+      "maximum_points": 40,
+      "level": "competent",
+      "anchor": "Essential meaning communicated appropriately",
+      "points": 26.67,
+      "reason": "You explain Grabyo’s SaaS platform and commercial-broadcaster audience, then cover its main production, editing, clipping and publishing services.",
+      "next_level": "Prioritize the services by showing how they fit together in a broadcast workflow.",
+      "evidence": [
+       {
+        "kind": "speech",
+        "id": "s2.2",
+        "slide_index": 1,
+        "start_ms": 16110,
+        "end_ms": 20430,
+        "text": "Grabyo is a SaaS platform for broadcast media production."
+       },
+       {
+        "kind": "speech",
+        "id": "s2.3",
+        "slide_index": 1,
+        "start_ms": 20430,
+        "end_ms": 22880,
+        "text": "It's aimed at commercial broadcasters."
+       },
+       {
+        "kind": "speech",
+        "id": "s2.5",
+        "slide_index": 1,
+        "start_ms": 30800,
+        "end_ms": 42180,
+        "text": "Some of our offerings include live video production, clipping from live streams, non-linear editing and publishing creative media to various endpoints, for example, social media or livestream."
+       }
+      ]
+     },
+     {
+      "id": "explanation_depth",
+      "label": "Explanation depth",
+      "maximum_points": 35,
+      "level": "competent",
+      "anchor": "Suitable explanations or examples establish meaning",
+      "points": 23.33,
+      "reason": "You explain that web and cloud technologies enable remote workflows and give examples of publishing endpoints.",
+      "next_level": "Connect one or two services to the remote workflow, explaining how they help commercial broadcasters produce or publish media.",
+      "evidence": [
+       {
+        "kind": "speech",
+        "id": "s2.4",
+        "slide_index": 1,
+        "start_ms": 22880,
+        "end_ms": 29193,
+        "text": "We use web and cloud-based technologies to bring remote distributed capabilities to broadcast workflows."
+       },
+       {
+        "kind": "speech",
+        "id": "s2.5",
+        "slide_index": 1,
+        "start_ms": 30800,
+        "end_ms": 42180,
+        "text": "Some of our offerings include live video production, clipping from live streams, non-linear editing and publishing creative media to various endpoints, for example, social media or livestream."
+       }
+      ]
+     },
+     {
+      "id": "clarity_relevance",
+      "label": "Clarity and relevance",
+      "maximum_points": 25,
+      "level": "competent",
+      "anchor": "Clear, relevant expression supports understanding",
+      "points": 16.67,
+      "reason": "The description is clear and relevant. The final sentence is dense, grouping several services and endpoint examples together.",
+      "next_level": "Separate the services from the endpoint examples so listeners can follow the product overview more easily.",
+      "evidence": [
+       {
+        "kind": "speech",
+        "id": "s2.5",
+        "slide_index": 1,
+        "start_ms": 30800,
+        "end_ms": 42180,
+        "text": "Some of our offerings include live video production, clipping from live streams, non-linear editing and publishing creative media to various endpoints, for example, social media or livestream."
+       }
+      ]
+     }
+    ],
+    "must_cover": [],
+    "strength": {
+     "text": "You give a clear, concise definition of Grabyo and identify its intended customers.",
+     "evidence": [
+      {
+       "kind": "speech",
+       "id": "s2.2",
+       "slide_index": 1,
+       "start_ms": 16110,
+       "end_ms": 20430,
+       "text": "Grabyo is a SaaS platform for broadcast media production."
+      },
+      {
+       "kind": "speech",
+       "id": "s2.3",
+       "slide_index": 1,
+       "start_ms": 20430,
+       "end_ms": 22880,
+       "text": "It's aimed at commercial broadcasters."
+      }
+     ]
+    },
+    "improvements": [
+     {
+      "criterion": "explanation_depth",
+      "headline": "Connect the services",
+      "explanation": [
+       "You list the offerings but do not explain how they work together.",
+       "The slide presents them as parts of Grabyo’s broadcast production platform."
+      ],
+      "example": "These tools let broadcasters produce live video, create clips, edit, and publish from one workflow.",
+      "steps": [
+       "Link the services in workflow order.",
+       "Explain how that workflow helps broadcasters."
+      ],
+      "over_limit": [],
+      "problem": "You list the offerings but do not explain how they work together. The slide presents them as parts of Grabyo’s broadcast production platform.",
+      "action": "Link the services in workflow order. Explain how that workflow helps broadcasters.",
+      "evidence": [
+       {
+        "kind": "speech",
+        "id": "s2.5",
+        "slide_index": 1,
+        "start_ms": 30800,
+        "end_ms": 42180,
+        "text": "Some of our offerings include live video production, clipping from live streams, non-linear editing and publishing creative media to various endpoints, for example, social media or livestream."
+       }
+      ],
+      "gain_slide_points": 11.7,
+      "gain_overall_points": 0.9
+     },
+     {
+      "criterion": "clarity_relevance",
+      "headline": "Simplify the list",
+      "explanation": [
+       "Your final sentence packs services and publishing destinations together.",
+       "The slide lists the core services separately."
+      ],
+      "example": "Grabyo supports live production, clipping, editing, and publishing to social media or livestreams.",
+      "steps": [
+       "Pause between services and destinations.",
+       "Use a shorter endpoint example."
+      ],
+      "over_limit": [],
+      "problem": "Your final sentence packs services and publishing destinations together. The slide lists the core services separately.",
+      "action": "Pause between services and destinations. Use a shorter endpoint example.",
+      "evidence": [
+       {
+        "kind": "speech",
+        "id": "s2.5",
+        "slide_index": 1,
+        "start_ms": 30800,
+        "end_ms": 42180,
+        "text": "Some of our offerings include live video production, clipping from live streams, non-linear editing and publishing creative media to various endpoints, for example, social media or livestream."
+       }
+      ],
+      "gain_slide_points": 8.3,
+      "gain_overall_points": 0.6
+     }
+    ],
+    "score": 67,
+    "level": "competent"
+   },
+   "2": {
+    "status": "scored",
+    "criteria": [
+     {
+      "id": "essential_coverage",
+      "label": "Essential coverage",
+      "maximum_points": 40,
+      "level": "beginning",
+      "anchor": "Essential meaning missing or obscured",
+      "points": 0.0,
+      "reason": "You introduce accuracy in HTML media APIs, but do not explain frame accuracy or what makes it important.",
+      "next_level": "Explain what frame accuracy means and state one key point about it.",
+      "evidence": [
+       {
+        "kind": "speech",
+        "id": "s3.1",
+        "slide_index": 2,
+        "start_ms": 42180,
+        "end_ms": 46430,
+        "text": "Firstly, I'm going to talk about accuracy in HTML media APIs."
+       },
+       {
+        "kind": "speech",
+        "id": "s3.2",
+        "slide_index": 2,
+        "start_ms": 46430,
+        "end_ms": 54650,
+        "text": "A common technique in media production workflows is to create a lower resolution, low bit rate draft version of your media."
+       }
+      ]
+     },
+     {
+      "id": "explanation_depth",
+      "label": "Explanation depth",
+      "maximum_points": 35,
+      "level": "beginning",
+      "anchor": "Essential meaning remains unexplained",
+      "points": 0.0,
+      "reason": "The draft-media workflow is mentioned, but its connection to frame accuracy remains unexplained.",
+      "next_level": "Connect the draft workflow to frame accuracy by explaining what accuracy issue it illustrates.",
+      "evidence": [
+       {
+        "kind": "speech",
+        "id": "s3.2",
+        "slide_index": 2,
+        "start_ms": 46430,
+        "end_ms": 54650,
+        "text": "A common technique in media production workflows is to create a lower resolution, low bit rate draft version of your media."
+       }
+      ]
+     },
+     {
+      "id": "clarity_relevance",
+      "label": "Clarity and relevance",
+      "maximum_points": 25,
+      "level": "competent",
+      "anchor": "Clear, relevant expression supports understanding",
+      "points": 16.67,
+      "reason": "The brief introduction and workflow example are easy to follow and relevant to media APIs.",
+      "next_level": "State the connection between the workflow and frame accuracy so the relevance is immediately clear.",
+      "evidence": [
+       {
+        "kind": "speech",
+        "id": "s3.1",
+        "slide_index": 2,
+        "start_ms": 42180,
+        "end_ms": 46430,
+        "text": "Firstly, I'm going to talk about accuracy in HTML media APIs."
+       },
+       {
+        "kind": "speech",
+        "id": "s3.2",
+        "slide_index": 2,
+        "start_ms": 46430,
+        "end_ms": 54650,
+        "text": "A common technique in media production workflows is to create a lower resolution, low bit rate draft version of your media."
+       }
+      ]
+     }
+    ],
+    "must_cover": [],
+    "strength": {
+     "text": "You set the topic in a relevant media-production context.",
+     "evidence": [
+      {
+       "kind": "speech",
+       "id": "s3.1",
+       "slide_index": 2,
+       "start_ms": 42180,
+       "end_ms": 46430,
+       "text": "Firstly, I'm going to talk about accuracy in HTML media APIs."
+      },
+      {
+       "kind": "speech",
+       "id": "s3.2",
+       "slide_index": 2,
+       "start_ms": 46430,
+       "end_ms": 54650,
+       "text": "A common technique in media production workflows is to create a lower resolution, low bit rate draft version of your media."
+      }
+     ]
+    },
+    "improvements": [
+     {
+      "criterion": "essential_coverage",
+      "headline": "Define frame accuracy",
+      "explanation": [
+       "You introduce API accuracy, but do not explain frame accuracy.",
+       "The slide is titled “Frame accuracy”; that meaning is not stated."
+      ],
+      "example": "Frame accuracy means aligning media operations precisely with the intended frame.",
+      "steps": [
+       "Define frame accuracy in plain language.",
+       "State one essential point about it."
+      ],
+      "over_limit": [],
+      "problem": "You introduce API accuracy, but do not explain frame accuracy. The slide is titled “Frame accuracy”; that meaning is not stated.",
+      "action": "Define frame accuracy in plain language. State one essential point about it.",
+      "evidence": [
+       {
+        "kind": "speech",
+        "id": "s3.1",
+        "slide_index": 2,
+        "start_ms": 42180,
+        "end_ms": 46430,
+        "text": "Firstly, I'm going to talk about accuracy in HTML media APIs."
+       }
+      ],
+      "gain_slide_points": 13.3,
+      "gain_overall_points": 1.0
+     },
+     {
+      "criterion": "explanation_depth",
+      "headline": "Link the example",
+      "explanation": [
+       "You mention draft media, but do not connect it to frame accuracy.",
+       "Listeners may not see why this workflow example matters here."
+      ],
+      "example": "Even a low-resolution draft needs accurate frame timing for reliable review.",
+      "steps": [
+       "Explain how the workflow relates to frame timing.",
+       "State the implication for production."
+      ],
+      "over_limit": [],
+      "problem": "You mention draft media, but do not connect it to frame accuracy. Listeners may not see why this workflow example matters here.",
+      "action": "Explain how the workflow relates to frame timing. State the implication for production.",
+      "evidence": [
+       {
+        "kind": "speech",
+        "id": "s3.2",
+        "slide_index": 2,
+        "start_ms": 46430,
+        "end_ms": 54650,
+        "text": "A common technique in media production workflows is to create a lower resolution, low bit rate draft version of your media."
+       }
+      ],
+      "gain_slide_points": 11.7,
+      "gain_overall_points": 0.9
+     }
+    ],
+    "score": 17,
+    "level": "emerging"
+   },
+   "3": {
+    "status": "scored",
+    "criteria": [
+     {
+      "id": "essential_coverage",
+      "label": "Essential coverage",
+      "maximum_points": 40,
+      "level": "beginning",
+      "anchor": "Essential meaning missing or obscured",
+      "points": 0.0,
+      "reason": "You discuss editing, but not the slide’s frame-accuracy examples: trimming around cuts, frame-by-frame seeking, or smooth scrubbing.",
+      "next_level": "Name at least one frame-accurate task shown on this slide, such as trimming just before or after a camera cut.",
+      "evidence": [
+       {
+        "kind": "speech",
+        "id": "s4.1",
+        "slide_index": 3,
+        "start_ms": 54650,
+        "end_ms": 59200,
+        "text": "And when you're working on that media, when you're making edits and such, that's what you'll be looking at."
+       },
+       {
+        "kind": "speech",
+        "id": "s4.4",
+        "slide_index": 3,
+        "start_ms": 76060,
+        "end_ms": 87338,
+        "text": "A common pattern that we use is for users to select their in and out points in a video in the web browser, and then we'll send that off to another service which could be in the cloud, and then"
+       }
+      ]
+     },
+     {
+      "id": "explanation_depth",
+      "label": "Explanation depth",
+      "maximum_points": 35,
+      "level": "beginning",
+      "anchor": "Essential meaning remains unexplained",
+      "points": 0.0,
+      "reason": "The slide’s frame-accuracy tasks remain unexplained; the details instead describe exporting and processing media.",
+      "next_level": "Explain how precise frame-by-frame seeking or trimming helps someone make an edit.",
+      "evidence": [
+       {
+        "kind": "speech",
+        "id": "s4.2",
+        "slide_index": 3,
+        "start_ms": 59200,
+        "end_ms": 74972,
+        "text": "Then when you've finished making your edits, you will export it to some more powerful machine, or maybe your own machine, will use a lot of resources to go and render the final high quality version from the original source"
+       },
+       {
+        "kind": "speech",
+        "id": "s4.4",
+        "slide_index": 3,
+        "start_ms": 76060,
+        "end_ms": 87338,
+        "text": "A common pattern that we use is for users to select their in and out points in a video in the web browser, and then we'll send that off to another service which could be in the cloud, and then"
+       }
+      ]
+     },
+     {
+      "id": "clarity_relevance",
+      "label": "Clarity and relevance",
+      "maximum_points": 25,
+      "level": "emerging",
+      "anchor": "Recurring friction obscures the message",
+      "points": 8.33,
+      "reason": "The editing context is understandable, but the long explanation of exporting and rendering shifts away from this slide’s examples.",
+      "next_level": "Keep the explanation focused on frame-accurate editing tasks and use shorter sentences.",
+      "evidence": [
+       {
+        "kind": "speech",
+        "id": "s4.2",
+        "slide_index": 3,
+        "start_ms": 59200,
+        "end_ms": 74972,
+        "text": "Then when you've finished making your edits, you will export it to some more powerful machine, or maybe your own machine, will use a lot of resources to go and render the final high quality version from the original source"
+       },
+       {
+        "kind": "speech",
+        "id": "s4.4",
+        "slide_index": 3,
+        "start_ms": 76060,
+        "end_ms": 87338,
+        "text": "A common pattern that we use is for users to select their in and out points in a video in the web browser, and then we'll send that off to another service which could be in the cloud, and then"
+       }
+      ]
+     }
+    ],
+    "must_cover": [],
+    "strength": {
+     "text": "You give a concrete workflow example by describing selecting in and out points in a browser.",
+     "evidence": [
+      {
+       "kind": "speech",
+       "id": "s4.4",
+       "slide_index": 3,
+       "start_ms": 76060,
+       "end_ms": 87338,
+       "text": "A common pattern that we use is for users to select their in and out points in a video in the web browser, and then we'll send that off to another service which could be in the cloud, and then"
+      }
+     ]
+    },
+    "improvements": [
+     {
+      "criterion": "essential_coverage",
+      "headline": "Name the slide tasks",
+      "explanation": [
+       "You discuss editing, but not trimming around a camera cut or seeking one frame at a time.",
+       "Smooth scrubbing is on the slide but was not said."
+      ],
+      "example": "Frame accuracy matters when trimming around a camera cut or seeking one frame at a time.",
+      "steps": [
+       "Name a frame-accurate task from the slide.",
+       "Mention smooth scrubbing if relevant."
+      ],
+      "over_limit": [
+       "explanation.0"
+      ],
+      "problem": "You discuss editing, but not trimming around a camera cut or seeking one frame at a time. Smooth scrubbing is on the slide but was not said.",
+      "action": "Name a frame-accurate task from the slide. Mention smooth scrubbing if relevant.",
+      "evidence": [
+       {
+        "kind": "speech",
+        "id": "s4.1",
+        "slide_index": 3,
+        "start_ms": 54650,
+        "end_ms": 59200,
+        "text": "And when you're working on that media, when you're making edits and such, that's what you'll be looking at."
+       }
+      ],
+      "gain_slide_points": 13.3,
+      "gain_overall_points": 1.0
+     },
+     {
+      "criterion": "explanation_depth",
+      "headline": "Explain why precision matters",
+      "explanation": [
+       "You describe exporting and rendering, not how frame accuracy supports editing.",
+       "The slide’s frame-by-frame tasks were not explained."
+      ],
+      "example": "Seeking one frame at a time helps editors choose the exact point for a trim.",
+      "steps": [
+       "Explain the benefit of one task.",
+       "Connect precision to the editing result."
+      ],
+      "over_limit": [
+       "headline"
+      ],
+      "problem": "You describe exporting and rendering, not how frame accuracy supports editing. The slide’s frame-by-frame tasks were not explained.",
+      "action": "Explain the benefit of one task. Connect precision to the editing result.",
+      "evidence": [
+       {
+        "kind": "speech",
+        "id": "s4.2",
+        "slide_index": 3,
+        "start_ms": 59200,
+        "end_ms": 74972,
+        "text": "Then when you've finished making your edits, you will export it to some more powerful machine, or maybe your own machine, will use a lot of resources to go and render the final high quality version from the original source"
+       }
+      ],
+      "gain_slide_points": 11.7,
+      "gain_overall_points": 0.9
+     },
+     {
+      "criterion": "clarity_relevance",
+      "headline": "Stay on this slide",
+      "explanation": [
+       "The export and cloud-processing workflow takes focus from frame-accuracy examples.",
+       "The long sentence in s4.2 makes the point harder to follow."
+      ],
+      "example": "Here, frame-accurate controls help editors trim and navigate video precisely.",
+      "steps": [
+       "Keep examples tied to frame accuracy.",
+       "Split long explanations into shorter sentences."
+      ],
+      "over_limit": [],
+      "problem": "The export and cloud-processing workflow takes focus from frame-accuracy examples. The long sentence in s4.2 makes the point harder to follow.",
+      "action": "Keep examples tied to frame accuracy. Split long explanations into shorter sentences.",
+      "evidence": [
+       {
+        "kind": "speech",
+        "id": "s4.2",
+        "slide_index": 3,
+        "start_ms": 59200,
+        "end_ms": 74972,
+        "text": "Then when you've finished making your edits, you will export it to some more powerful machine, or maybe your own machine, will use a lot of resources to go and render the final high quality version from the original source"
+       }
+      ],
+      "gain_slide_points": 8.3,
+      "gain_overall_points": 0.6
+     }
+    ],
+    "score": 8,
+    "level": "beginning"
+   },
+   "4": {
+    "status": "scored",
+    "criteria": [
+     {
+      "id": "essential_coverage",
+      "label": "Essential coverage",
+      "maximum_points": 40,
+      "level": "emerging",
+      "anchor": "Partial meaning with consequential gaps",
+      "points": 13.33,
+      "reason": "You explain the accuracy problem and its cross-application effect, but omit the slide’s proposed getters/setters and the security history.",
+      "next_level": "Add the proposed frame-accurate API options and note that earlier implementations were removed for security reasons.",
+      "evidence": [
+       {
+        "kind": "speech",
+        "id": "s5.1",
+        "slide_index": 4,
+        "start_ms": 92350,
+        "end_ms": 101610,
+        "text": "One of the issues that we faced with this kind of workflow is that timestamps that you get from media elements in the web are just not accurate enough."
+       },
+       {
+        "kind": "speech",
+        "id": "s5.2",
+        "slide_index": 4,
+        "start_ms": 101610,
+        "end_ms": 109830,
+        "text": "They won't necessarily represent the same frame of the video when another application loads up that same timestamp."
+       },
+       {
+        "kind": "speech",
+        "id": "s5.6",
+        "slide_index": 4,
+        "start_ms": 126981,
+        "end_ms": 137623,
+        "text": "The most common way of getting the time that the user is at, in the video, is using the currentTime property of the HTMLVideoElement interface."
+       }
+      ]
+     },
+     {
+      "id": "explanation_depth",
+      "label": "Explanation depth",
+      "maximum_points": 35,
+      "level": "competent",
+      "anchor": "Suitable explanations or examples establish meaning",
+      "points": 23.33,
+      "reason": "You explain why timestamps fall short with a 60 FPS example and show the practical risk of a one-frame mismatch.",
+      "next_level": "Connect the precision gap to the proposed API, then explain how it would help preserve the same frame across applications.",
+      "evidence": [
+       {
+        "kind": "speech",
+        "id": "s5.3",
+        "slide_index": 4,
+        "start_ms": 110420,
+        "end_ms": 120570,
+        "text": "So what that means is that when you've exported your video, you play it back and the start and the end can be one frame off, which is not very good."
+       },
+       {
+        "kind": "speech",
+        "id": "s5.8",
+        "slide_index": 4,
+        "start_ms": 141820,
+        "end_ms": 144900,
+        "text": "It's measured in seconds and it only gives you two decimals of precision."
+       },
+       {
+        "kind": "speech",
+        "id": "s5.10",
+        "slide_index": 4,
+        "start_ms": 148470,
+        "end_ms": 153720,
+        "text": "In a 60 FPS video, a single frame only lasts for about 16 milliseconds."
+       },
+       {
+        "kind": "speech",
+        "id": "s5.11",
+        "slide_index": 4,
+        "start_ms": 153720,
+        "end_ms": 162330,
+        "text": "So your timestamp, which is only accurate to a hundredth of a second, isn't going to be accurate enough to convey that exact frame."
+       }
+      ]
+     },
+     {
+      "id": "clarity_relevance",
+      "label": "Clarity and relevance",
+      "maximum_points": 25,
+      "level": "competent",
+      "anchor": "Clear, relevant expression supports understanding",
+      "points": 16.67,
+      "reason": "The explanation stays focused and is easy to follow, though several sentences repeat the point that timestamps lack precision.",
+      "next_level": "Combine the repeated precision points into one concise explanation, then use the saved time for the slide’s proposed solution.",
+      "evidence": [
+       {
+        "kind": "speech",
+        "id": "s5.7",
+        "slide_index": 4,
+        "start_ms": 138700,
+        "end_ms": 141820,
+        "text": "The problem with this is that it's not very precise."
+       },
+       {
+        "kind": "speech",
+        "id": "s5.8",
+        "slide_index": 4,
+        "start_ms": 141820,
+        "end_ms": 144900,
+        "text": "It's measured in seconds and it only gives you two decimals of precision."
+       },
+       {
+        "kind": "speech",
+        "id": "s5.9",
+        "slide_index": 4,
+        "start_ms": 144900,
+        "end_ms": 148470,
+        "text": "So you can only be accurate to 100th of a second."
+       },
+       {
+        "kind": "speech",
+        "id": "s5.11",
+        "slide_index": 4,
+        "start_ms": 153720,
+        "end_ms": 162330,
+        "text": "So your timestamp, which is only accurate to a hundredth of a second, isn't going to be accurate enough to convey that exact frame."
+       }
+      ]
+     }
+    ],
+    "must_cover": [],
+    "strength": {
+     "text": "The 60 FPS example makes the timestamp limitation concrete.",
+     "evidence": [
+      {
+       "kind": "speech",
+       "id": "s5.10",
+       "slide_index": 4,
+       "start_ms": 148470,
+       "end_ms": 153720,
+       "text": "In a 60 FPS video, a single frame only lasts for about 16 milliseconds."
+      },
+      {
+       "kind": "speech",
+       "id": "s5.11",
+       "slide_index": 4,
+       "start_ms": 153720,
+       "end_ms": 162330,
+       "text": "So your timestamp, which is only accurate to a hundredth of a second, isn't going to be accurate enough to convey that exact frame."
+      }
+     ]
+    },
+    "improvements": [
+     {
+      "criterion": "essential_coverage",
+      "headline": "Add the proposed fix",
+      "explanation": [
+       "You explain the accuracy problem, but not the slide’s proposed getters and setters.",
+       "The previous implementations removed for security are also not mentioned."
+      ],
+      "example": "Frame number or PTS getters and setters could expose more precise timing, though earlier implementations were removed for security.",
+      "steps": [
+       "Name the proposed timing getters and setters.",
+       "Mention why earlier implementations were removed."
+      ],
+      "over_limit": [
+       "example"
+      ],
+      "problem": "You explain the accuracy problem, but not the slide’s proposed getters and setters. The previous implementations removed for security are also not mentioned.",
+      "action": "Name the proposed timing getters and setters. Mention why earlier implementations were removed.",
+      "evidence": [
+       {
+        "kind": "speech",
+        "id": "s5.12",
+        "slide_index": 4,
+        "start_ms": 162330,
+        "end_ms": 169520,
+        "text": "Different video rendering tools might have different interpretations of exactly what that time is."
+       }
+      ],
+      "gain_slide_points": 13.3,
+      "gain_overall_points": 1.0
+     },
+     {
+      "criterion": "clarity_relevance",
+      "headline": "Trim repeated points",
+      "explanation": [
+       "You repeat that the timestamp is imprecise across several sentences.",
+       "Combine the precision limit and frame-duration comparison."
+      ],
+      "example": "Current time is precise only to a hundredth of a second, while a 60 FPS frame lasts about 16 milliseconds.",
+      "steps": [
+       "Combine the precision explanation.",
+       "Use the saved time for the proposed fix."
+      ],
+      "over_limit": [
+       "example"
+      ],
+      "problem": "You repeat that the timestamp is imprecise across several sentences. Combine the precision limit and frame-duration comparison.",
+      "action": "Combine the precision explanation. Use the saved time for the proposed fix.",
+      "evidence": [
+       {
+        "kind": "speech",
+        "id": "s5.7",
+        "slide_index": 4,
+        "start_ms": 138700,
+        "end_ms": 141820,
+        "text": "The problem with this is that it's not very precise."
+       }
+      ],
+      "gain_slide_points": 8.3,
+      "gain_overall_points": 0.6
+     }
+    ],
+    "score": 53,
+    "level": "competent"
+   },
+   "5": {
+    "status": "scored",
+    "criteria": [
+     {
+      "id": "essential_coverage",
+      "label": "Essential coverage",
+      "maximum_points": 40,
+      "level": "competent",
+      "anchor": "Essential meaning communicated appropriately",
+      "points": 26.67,
+      "reason": "You explain DOM-based media control and monitoring, including playback position, audio, overlays, and synchronization. Sequencing is not mentioned.",
+      "next_level": "Include sequencing alongside the other use cases, then prioritize how these examples illustrate DOM synchronization.",
+      "evidence": [
+       {
+        "kind": "speech",
+        "id": "s6.1",
+        "slide_index": 5,
+        "start_ms": 169520,
+        "end_ms": 172170,
+        "text": "The next point is about synchronization with the DOM."
+       },
+       {
+        "kind": "speech",
+        "id": "s6.2",
+        "slide_index": 5,
+        "start_ms": 173170,
+        "end_ms": 193810,
+        "text": "Another common use case for us is to manipulate and monitor media in real time using DOM interfaces, for example, controlling state of the playback, controlling playback position, monitoring the audio levels, analyzing or manipulating video or audio, displaying overlays,"
+       },
+       {
+        "kind": "speech",
+        "id": "s6.3",
+        "slide_index": 5,
+        "start_ms": 193810,
+        "end_ms": 196460,
+        "text": "and synchronizing different pieces of media together."
+       }
+      ]
+     },
+     {
+      "id": "explanation_depth",
+      "label": "Explanation depth",
+      "maximum_points": 35,
+      "level": "competent",
+      "anchor": "Suitable explanations or examples establish meaning",
+      "points": 23.33,
+      "reason": "Specific examples such as controlling playback position and monitoring audio make the use cases understandable, though their relationships or implications are not developed.",
+      "next_level": "Explain how DOM synchronization enables one of these controls to stay coordinated with media playback.",
+      "evidence": [
+       {
+        "kind": "speech",
+        "id": "s6.2",
+        "slide_index": 5,
+        "start_ms": 173170,
+        "end_ms": 193810,
+        "text": "Another common use case for us is to manipulate and monitor media in real time using DOM interfaces, for example, controlling state of the playback, controlling playback position, monitoring the audio levels, analyzing or manipulating video or audio, displaying overlays,"
+       },
+       {
+        "kind": "speech",
+        "id": "s6.3",
+        "slide_index": 5,
+        "start_ms": 193810,
+        "end_ms": 196460,
+        "text": "and synchronizing different pieces of media together."
+       }
+      ]
+     },
+     {
+      "id": "clarity_relevance",
+      "label": "Clarity and relevance",
+      "maximum_points": 25,
+      "level": "competent",
+      "anchor": "Clear, relevant expression supports understanding",
+      "points": 16.67,
+      "reason": "The speech stays on the DOM synchronization topic and gives clear examples. The long list in s6.2 makes the explanation less economical.",
+      "next_level": "Group the examples into a shorter list and state the central use of DOM synchronization directly.",
+      "evidence": [
+       {
+        "kind": "speech",
+        "id": "s6.1",
+        "slide_index": 5,
+        "start_ms": 169520,
+        "end_ms": 172170,
+        "text": "The next point is about synchronization with the DOM."
+       },
+       {
+        "kind": "speech",
+        "id": "s6.2",
+        "slide_index": 5,
+        "start_ms": 173170,
+        "end_ms": 193810,
+        "text": "Another common use case for us is to manipulate and monitor media in real time using DOM interfaces, for example, controlling state of the playback, controlling playback position, monitoring the audio levels, analyzing or manipulating video or audio, displaying overlays,"
+       },
+       {
+        "kind": "speech",
+        "id": "s6.3",
+        "slide_index": 5,
+        "start_ms": 193810,
+        "end_ms": 196460,
+        "text": "and synchronizing different pieces of media together."
+       }
+      ]
+     }
+    ],
+    "must_cover": [],
+    "strength": {
+     "text": "You make the topic concrete with distinct examples of media control and monitoring.",
+     "evidence": [
+      {
+       "kind": "speech",
+       "id": "s6.2",
+       "slide_index": 5,
+       "start_ms": 173170,
+       "end_ms": 193810,
+       "text": "Another common use case for us is to manipulate and monitor media in real time using DOM interfaces, for example, controlling state of the playback, controlling playback position, monitoring the audio levels, analyzing or manipulating video or audio, displaying overlays,"
+      }
+     ]
+    },
+    "improvements": [
+     {
+      "criterion": "essential_coverage",
+      "headline": "Add sequencing",
+      "explanation": [
+       "The slide includes sequencing media, but you do not mention it.",
+       "You name synchronization, but not sequencing as a use case."
+      ],
+      "example": "DOM interfaces can also sequence media alongside controlling and monitoring playback.",
+      "steps": [
+       "Add sequencing to the use-case list.",
+       "Connect it explicitly to DOM synchronization."
+      ],
+      "over_limit": [],
+      "problem": "The slide includes sequencing media, but you do not mention it. You name synchronization, but not sequencing as a use case.",
+      "action": "Add sequencing to the use-case list. Connect it explicitly to DOM synchronization.",
+      "evidence": [
+       {
+        "kind": "speech",
+        "id": "s6.3",
+        "slide_index": 5,
+        "start_ms": 193810,
+        "end_ms": 196460,
+        "text": "and synchronizing different pieces of media together."
+       }
+      ],
+      "gain_slide_points": 13.3,
+      "gain_overall_points": 1.0
+     },
+     {
+      "criterion": "explanation_depth",
+      "headline": "Explain the link",
+      "explanation": [
+       "You list controls and monitoring tasks without explaining how they relate.",
+       "The slide frames these examples under DOM synchronization."
+      ],
+      "example": "DOM synchronization lets these controls stay coordinated with the media as it plays.",
+      "steps": [
+       "Explain how one control relates to synchronization.",
+       "State the practical result for media playback."
+      ],
+      "over_limit": [],
+      "problem": "You list controls and monitoring tasks without explaining how they relate. The slide frames these examples under DOM synchronization.",
+      "action": "Explain how one control relates to synchronization. State the practical result for media playback.",
+      "evidence": [
+       {
+        "kind": "speech",
+        "id": "s6.2",
+        "slide_index": 5,
+        "start_ms": 173170,
+        "end_ms": 193810,
+        "text": "Another common use case for us is to manipulate and monitor media in real time using DOM interfaces, for example, controlling state of the playback, controlling playback position, monitoring the audio levels, analyzing or manipulating video or audio, displaying overlays,"
+       }
+      ],
+      "gain_slide_points": 11.7,
+      "gain_overall_points": 0.9
+     },
+     {
+      "criterion": "clarity_relevance",
+      "headline": "Tighten the list",
+      "explanation": [
+       "The long list in s6.2 delays the main point.",
+       "The slide presents several use cases that can be grouped."
+      ],
+      "example": "DOM interfaces let us control playback, monitor media, display overlays, and synchronize content.",
+      "steps": [
+       "Group related examples into fewer phrases.",
+       "Lead with the main use of DOM synchronization."
+      ],
+      "over_limit": [],
+      "problem": "The long list in s6.2 delays the main point. The slide presents several use cases that can be grouped.",
+      "action": "Group related examples into fewer phrases. Lead with the main use of DOM synchronization.",
+      "evidence": [
+       {
+        "kind": "speech",
+        "id": "s6.2",
+        "slide_index": 5,
+        "start_ms": 173170,
+        "end_ms": 193810,
+        "text": "Another common use case for us is to manipulate and monitor media in real time using DOM interfaces, for example, controlling state of the playback, controlling playback position, monitoring the audio levels, analyzing or manipulating video or audio, displaying overlays,"
+       }
+      ],
+      "gain_slide_points": 8.3,
+      "gain_overall_points": 0.6
+     }
+    ],
+    "score": 67,
+    "level": "competent"
+   },
+   "6": {
+    "status": "scored",
+    "criteria": [
+     {
+      "id": "essential_coverage",
+      "label": "Essential coverage",
+      "maximum_points": 40,
+      "level": "competent",
+      "anchor": "Essential meaning communicated appropriately",
+      "points": 26.67,
+      "reason": "You explain the DOM/media synchronization gap, the update methods, and how the main-thread bottleneck causes lag and cost.",
+      "next_level": "Also state that timeupdate lacks precision and that requestAnimationFrame is only a best-effort approach.",
+      "evidence": [
+       {
+        "kind": "speech",
+        "id": "s7.2",
+        "slide_index": 6,
+        "start_ms": 203520,
+        "end_ms": 211000,
+        "text": "Typically, these elements in the DOM would be updated based on the media."
+       },
+       {
+        "kind": "speech",
+        "id": "s7.4",
+        "slide_index": 6,
+        "start_ms": 212117,
+        "end_ms": 215993,
+        "text": "You can either use event listeners or you can use requestAnimationFrame."
+       },
+       {
+        "kind": "speech",
+        "id": "s7.5",
+        "slide_index": 6,
+        "start_ms": 217620,
+        "end_ms": 224853,
+        "text": "Already there is an inherent level of de-synchronization because the DOM and the media element are not running in the same thread."
+       },
+       {
+        "kind": "speech",
+        "id": "s7.8",
+        "slide_index": 6,
+        "start_ms": 233700,
+        "end_ms": 244583,
+        "text": "which means that any user interaction or anything else running in that DOM thread can easily block your updates, which means that your DOM representation of what's happening in the media could potentially be lagging behind."
+       },
+       {
+        "kind": "speech",
+        "id": "s7.10",
+        "slide_index": 6,
+        "start_ms": 248520,
+        "end_ms": 261030,
+        "text": "If you are updating your DOM 60 times per second, because your audio level, for example, is changing 60 times a second, then that is taxing on the UI thread and degrades the user experience."
+       }
+      ]
+     },
+     {
+      "id": "explanation_depth",
+      "label": "Explanation depth",
+      "maximum_points": 35,
+      "level": "advanced",
+      "anchor": "Explanations connect relationships and implications effectively",
+      "points": 35.0,
+      "reason": "You connect separate threads to blocked, lagging updates, then explain the UI cost with a 60-updates-per-second example.",
+      "next_level": "",
+      "evidence": [
+       {
+        "kind": "speech",
+        "id": "s7.5",
+        "slide_index": 6,
+        "start_ms": 217620,
+        "end_ms": 224853,
+        "text": "Already there is an inherent level of de-synchronization because the DOM and the media element are not running in the same thread."
+       },
+       {
+        "kind": "speech",
+        "id": "s7.8",
+        "slide_index": 6,
+        "start_ms": 233700,
+        "end_ms": 244583,
+        "text": "which means that any user interaction or anything else running in that DOM thread can easily block your updates, which means that your DOM representation of what's happening in the media could potentially be lagging behind."
+       },
+       {
+        "kind": "speech",
+        "id": "s7.10",
+        "slide_index": 6,
+        "start_ms": 248520,
+        "end_ms": 261030,
+        "text": "If you are updating your DOM 60 times per second, because your audio level, for example, is changing 60 times a second, then that is taxing on the UI thread and degrades the user experience."
+       }
+      ]
+     },
+     {
+      "id": "clarity_relevance",
+      "label": "Clarity and relevance",
+      "maximum_points": 25,
+      "level": "competent",
+      "anchor": "Clear, relevant expression supports understanding",
+      "points": 16.67,
+      "reason": "The explanation stays on the synchronization issue and its consequences; the cause-and-effect sequence is clear.",
+      "next_level": "Keep the explanation concise while naming the two key timing limitations: imprecise timeupdate and best-effort requestAnimationFrame.",
+      "evidence": [
+       {
+        "kind": "speech",
+        "id": "s7.5",
+        "slide_index": 6,
+        "start_ms": 217620,
+        "end_ms": 224853,
+        "text": "Already there is an inherent level of de-synchronization because the DOM and the media element are not running in the same thread."
+       },
+       {
+        "kind": "speech",
+        "id": "s7.8",
+        "slide_index": 6,
+        "start_ms": 233700,
+        "end_ms": 244583,
+        "text": "which means that any user interaction or anything else running in that DOM thread can easily block your updates, which means that your DOM representation of what's happening in the media could potentially be lagging behind."
+       },
+       {
+        "kind": "speech",
+        "id": "s7.10",
+        "slide_index": 6,
+        "start_ms": 248520,
+        "end_ms": 261030,
+        "text": "If you are updating your DOM 60 times per second, because your audio level, for example, is changing 60 times a second, then that is taxing on the UI thread and degrades the user experience."
+       }
+      ]
+     }
+    ],
+    "must_cover": [],
+    "strength": {
+     "text": "You clearly connect main-thread activity to delayed DOM updates and user impact.",
+     "evidence": [
+      {
+       "kind": "speech",
+       "id": "s7.7",
+       "slide_index": 6,
+       "start_ms": 229040,
+       "end_ms": 232343,
+       "text": "but the updates to the DOM, they rely on the main UI thread,"
+      },
+      {
+       "kind": "speech",
+       "id": "s7.8",
+       "slide_index": 6,
+       "start_ms": 233700,
+       "end_ms": 244583,
+       "text": "which means that any user interaction or anything else running in that DOM thread can easily block your updates, which means that your DOM representation of what's happening in the media could potentially be lagging behind."
+      },
+      {
+       "kind": "speech",
+       "id": "s7.10",
+       "slide_index": 6,
+       "start_ms": 248520,
+       "end_ms": 261030,
+       "text": "If you are updating your DOM 60 times per second, because your audio level, for example, is changing 60 times a second, then that is taxing on the UI thread and degrades the user experience."
+      }
+     ]
+    },
+    "improvements": [
+     {
+      "criterion": "essential_coverage",
+      "headline": "Name timing limits",
+      "explanation": [
+       "The slide notes that timeupdate lacks precision; this was not said.",
+       "It frames requestAnimationFrame as best effort; that qualification was not said."
+      ],
+      "example": "Neither timeupdate nor requestAnimationFrame guarantees precise synchronization with media playback.",
+      "steps": [
+       "Name both timing limitations.",
+       "Distinguish best effort from precise timing."
+      ],
+      "over_limit": [],
+      "problem": "The slide notes that timeupdate lacks precision; this was not said. It frames requestAnimationFrame as best effort; that qualification was not said.",
+      "action": "Name both timing limitations. Distinguish best effort from precise timing.",
+      "evidence": [
+       {
+        "kind": "speech",
+        "id": "s7.4",
+        "slide_index": 6,
+        "start_ms": 212117,
+        "end_ms": 215993,
+        "text": "You can either use event listeners or you can use requestAnimationFrame."
+       }
+      ],
+      "gain_slide_points": 13.3,
+      "gain_overall_points": 1.0
+     }
+    ],
+    "score": 78,
+    "level": "competent"
+   },
+   "7": {
+    "status": "scored",
+    "criteria": [
+     {
+      "id": "essential_coverage",
+      "label": "Essential coverage",
+      "maximum_points": 40,
+      "level": "competent",
+      "anchor": "Essential meaning communicated appropriately",
+      "points": 26.67,
+      "reason": "You explain that broader codec support and lower-level decoding can enable new features, then give several relevant workflow examples.",
+      "next_level": "Prioritize the key use cases and show how they build on WebCodecs’ lower-level access.",
+      "evidence": [
+       {
+        "kind": "speech",
+        "id": "s8.3",
+        "slide_index": 7,
+        "start_ms": 269370,
+        "end_ms": 275410,
+        "text": "Expansion of codec support and lower level access to the decoding pipeline could enable new features."
+       },
+       {
+        "kind": "speech",
+        "id": "s8.4",
+        "slide_index": 7,
+        "start_ms": 275410,
+        "end_ms": 279920,
+        "text": "For example, you could use intra-frame coding to improve seeking performance."
+       },
+       {
+        "kind": "speech",
+        "id": "s8.5",
+        "slide_index": 7,
+        "start_ms": 279920,
+        "end_ms": 284060,
+        "text": "You could extract thumbnails faster than real time."
+       },
+       {
+        "kind": "speech",
+        "id": "s8.6",
+        "slide_index": 7,
+        "start_ms": 284060,
+        "end_ms": 291513,
+        "text": "You could decode and store specific time ranges for fast referencing, for example, in a nonlinear editing scenario."
+       }
+      ]
+     },
+     {
+      "id": "explanation_depth",
+      "label": "Explanation depth",
+      "maximum_points": 35,
+      "level": "competent",
+      "anchor": "Suitable explanations or examples establish meaning",
+      "points": 23.33,
+      "reason": "The examples of faster seeking, thumbnail extraction, and time-range storage make the potential workflows concrete.",
+      "next_level": "Explain more directly how lower-level decoding enables one of these workflows and what production task it improves.",
+      "evidence": [
+       {
+        "kind": "speech",
+        "id": "s8.4",
+        "slide_index": 7,
+        "start_ms": 275410,
+        "end_ms": 279920,
+        "text": "For example, you could use intra-frame coding to improve seeking performance."
+       },
+       {
+        "kind": "speech",
+        "id": "s8.5",
+        "slide_index": 7,
+        "start_ms": 279920,
+        "end_ms": 284060,
+        "text": "You could extract thumbnails faster than real time."
+       },
+       {
+        "kind": "speech",
+        "id": "s8.6",
+        "slide_index": 7,
+        "start_ms": 284060,
+        "end_ms": 291513,
+        "text": "You could decode and store specific time ranges for fast referencing, for example, in a nonlinear editing scenario."
+       }
+      ]
+     },
+     {
+      "id": "clarity_relevance",
+      "label": "Clarity and relevance",
+      "maximum_points": 25,
+      "level": "competent",
+      "anchor": "Clear, relevant expression supports understanding",
+      "points": 16.67,
+      "reason": "The examples stay relevant and are easy to follow, though the browser-support caveat ends with a distracting aside.",
+      "next_level": "State the browser-support caveat in a complete, direct sentence.",
+      "evidence": [
+       {
+        "kind": "speech",
+        "id": "s8.4",
+        "slide_index": 7,
+        "start_ms": 275410,
+        "end_ms": 279920,
+        "text": "For example, you could use intra-frame coding to improve seeking performance."
+       },
+       {
+        "kind": "speech",
+        "id": "s8.6",
+        "slide_index": 7,
+        "start_ms": 284060,
+        "end_ms": 291513,
+        "text": "You could decode and store specific time ranges for fast referencing, for example, in a nonlinear editing scenario."
+       },
+       {
+        "kind": "speech",
+        "id": "s8.8",
+        "slide_index": 7,
+        "start_ms": 303130,
+        "end_ms": 310090,
+        "text": "Obviously the browser support at the moment, what's this, October 2021, is not the greatest."
+       }
+      ]
+     }
+    ],
+    "must_cover": [],
+    "strength": {
+     "text": "You make the workflow benefits concrete with distinct examples, including faster seeking and non-linear editing.",
+     "evidence": [
+      {
+       "kind": "speech",
+       "id": "s8.4",
+       "slide_index": 7,
+       "start_ms": 275410,
+       "end_ms": 279920,
+       "text": "For example, you could use intra-frame coding to improve seeking performance."
+      },
+      {
+       "kind": "speech",
+       "id": "s8.6",
+       "slide_index": 7,
+       "start_ms": 284060,
+       "end_ms": 291513,
+       "text": "You could decode and store specific time ranges for fast referencing, for example, in a nonlinear editing scenario."
+      }
+     ]
+    },
+    "improvements": [
+     {
+      "criterion": "explanation_depth",
+      "headline": "Connect access to impact",
+      "explanation": [
+       "You call WebCodecs helpful but do not connect its access to a specific workflow.",
+       "The slide presents lower-level decoding as the enabler of novel workflows."
+      ],
+      "example": "WebCodecs gives us finer control over decoding, which can make time-range referencing practical for non-linear editing.",
+      "steps": [
+       "Link lower-level access to one named workflow.",
+       "Explain the production benefit."
+      ],
+      "over_limit": [
+       "example"
+      ],
+      "problem": "You call WebCodecs helpful but do not connect its access to a specific workflow. The slide presents lower-level decoding as the enabler of novel workflows.",
+      "action": "Link lower-level access to one named workflow. Explain the production benefit.",
+      "evidence": [
+       {
+        "kind": "speech",
+        "id": "s8.7",
+        "slide_index": 7,
+        "start_ms": 292520,
+        "end_ms": 303130,
+        "text": "WebCodecs is the elephant in the room here that can help solve a lot of the issues by giving us lower level access to that decoding pipeline, which is something I'm very excited about."
+       }
+      ],
+      "gain_slide_points": 11.7,
+      "gain_overall_points": 0.9
+     },
+     {
+      "criterion": "clarity_relevance",
+      "headline": "Finish the caveat",
+      "explanation": [
+       "The browser-support caveat trails into an aside about the date.",
+       "A direct caveat would keep the ending focused."
+      ],
+      "example": "As of October 2021, browser support is still limited.",
+      "steps": [
+       "State the date and support status directly.",
+       "End with the practical implication."
+      ],
+      "over_limit": [],
+      "problem": "The browser-support caveat trails into an aside about the date. A direct caveat would keep the ending focused.",
+      "action": "State the date and support status directly. End with the practical implication.",
+      "evidence": [
+       {
+        "kind": "speech",
+        "id": "s8.8",
+        "slide_index": 7,
+        "start_ms": 303130,
+        "end_ms": 310090,
+        "text": "Obviously the browser support at the moment, what's this, October 2021, is not the greatest."
+       }
+      ],
+      "gain_slide_points": 8.3,
+      "gain_overall_points": 0.6
+     }
+    ],
+    "score": 67,
+    "level": "competent"
+   },
+   "8": {
+    "status": "scored",
+    "criteria": [
+     {
+      "id": "essential_coverage",
+      "label": "Essential coverage",
+      "maximum_points": 40,
+      "level": "emerging",
+      "anchor": "Partial meaning with consequential gaps",
+      "points": 13.33,
+      "reason": "You explain why moving intensive work off the UI thread matters and describe OffscreenCanvas, but leave out the proposed video-worker capability.",
+      "next_level": "Explain what the proposed OffscreenVideo would enable: drawing video to a canvas in a worker and handling data without using the main thread.",
+      "evidence": [
+       {
+        "kind": "speech",
+        "id": "s9.4",
+        "slide_index": 8,
+        "start_ms": 324500,
+        "end_ms": 334400,
+        "text": "This is not particularly desirable, because these tasks can be really resource intensive and run very frequently, blocking the UI thread, degrading performance and the user experience."
+       },
+       {
+        "kind": "speech",
+        "id": "s9.7",
+        "slide_index": 8,
+        "start_ms": 352100,
+        "end_ms": 361060,
+        "text": "So there is an off-screen canvas interface, and that would allow WebGL to render to a canvas within the scope of a worker."
+       },
+       {
+        "kind": "speech",
+        "id": "s9.8",
+        "slide_index": 8,
+        "start_ms": 361060,
+        "end_ms": 364160,
+        "text": "But there isn't an equivalent API for video."
+       }
+      ]
+     },
+     {
+      "id": "explanation_depth",
+      "label": "Explanation depth",
+      "maximum_points": 35,
+      "level": "competent",
+      "anchor": "Suitable explanations or examples establish meaning",
+      "points": 23.33,
+      "reason": "You connect frequent video rendering to UI-thread blocking and poorer performance, using requestAnimationFrame as an example.",
+      "next_level": "Complete the explanation by connecting the proposed video-worker API to smoother UI performance and off-main-thread data handling.",
+      "evidence": [
+       {
+        "kind": "speech",
+        "id": "s9.4",
+        "slide_index": 8,
+        "start_ms": 324500,
+        "end_ms": 334400,
+        "text": "This is not particularly desirable, because these tasks can be really resource intensive and run very frequently, blocking the UI thread, degrading performance and the user experience."
+       },
+       {
+        "kind": "speech",
+        "id": "s9.5",
+        "slide_index": 8,
+        "start_ms": 334400,
+        "end_ms": 340300,
+        "text": "If you're painting a video to a canvas, that's probably going to be running on every requestAnimationFrame."
+       }
+      ]
+     },
+     {
+      "id": "clarity_relevance",
+      "label": "Clarity and relevance",
+      "maximum_points": 25,
+      "level": "competent",
+      "anchor": "Clear, relevant expression supports understanding",
+      "points": 16.67,
+      "reason": "The thread-blocking problem and the OffscreenCanvas example are clear and relevant, though the video API gap is repeated without stating the proposed solution.",
+      "next_level": "Condense the repeated statements that video cannot be accessed in a worker, then state the proposed capability directly.",
+      "evidence": [
+       {
+        "kind": "speech",
+        "id": "s9.4",
+        "slide_index": 8,
+        "start_ms": 324500,
+        "end_ms": 334400,
+        "text": "This is not particularly desirable, because these tasks can be really resource intensive and run very frequently, blocking the UI thread, degrading performance and the user experience."
+       },
+       {
+        "kind": "speech",
+        "id": "s9.7",
+        "slide_index": 8,
+        "start_ms": 352100,
+        "end_ms": 361060,
+        "text": "So there is an off-screen canvas interface, and that would allow WebGL to render to a canvas within the scope of a worker."
+       },
+       {
+        "kind": "speech",
+        "id": "s9.8",
+        "slide_index": 8,
+        "start_ms": 361060,
+        "end_ms": 364160,
+        "text": "But there isn't an equivalent API for video."
+       },
+       {
+        "kind": "speech",
+        "id": "s9.9",
+        "slide_index": 8,
+        "start_ms": 364160,
+        "end_ms": 365950,
+        "text": "Video cannot be used in the worker."
+       },
+       {
+        "kind": "speech",
+        "id": "s9.10",
+        "slide_index": 8,
+        "start_ms": 365950,
+        "end_ms": 367050,
+        "text": "It cannot be accessed."
+       }
+      ]
+     }
+    ],
+    "must_cover": [],
+    "strength": {
+     "text": "You make the performance problem concrete by explaining how frequent video rendering can block UI work.",
+     "evidence": [
+      {
+       "kind": "speech",
+       "id": "s9.4",
+       "slide_index": 8,
+       "start_ms": 324500,
+       "end_ms": 334400,
+       "text": "This is not particularly desirable, because these tasks can be really resource intensive and run very frequently, blocking the UI thread, degrading performance and the user experience."
+      },
+      {
+       "kind": "speech",
+       "id": "s9.5",
+       "slide_index": 8,
+       "start_ms": 334400,
+       "end_ms": 340300,
+       "text": "If you're painting a video to a canvas, that's probably going to be running on every requestAnimationFrame."
+      }
+     ]
+    },
+    "improvements": [
+     {
+      "criterion": "essential_coverage",
+      "headline": "State the proposal",
+      "explanation": [
+       "You say video cannot run in a worker.",
+       "The slide's proposed OffscreenVideo capabilities are not said."
+      ],
+      "example": "Proposed OffscreenVideo would let a worker draw video to canvas and manipulate its data without the main thread.",
+      "steps": [
+       "Name the proposed OffscreenVideo capability.",
+       "Include drawing and data handling."
+      ],
+      "over_limit": [
+       "example"
+      ],
+      "problem": "You say video cannot run in a worker. The slide's proposed OffscreenVideo capabilities are not said.",
+      "action": "Name the proposed OffscreenVideo capability. Include drawing and data handling.",
+      "evidence": [
+       {
+        "kind": "speech",
+        "id": "s9.8",
+        "slide_index": 8,
+        "start_ms": 361060,
+        "end_ms": 364160,
+        "text": "But there isn't an equivalent API for video."
+       }
+      ],
+      "gain_slide_points": 13.3,
+      "gain_overall_points": 1.0
+     },
+     {
+      "criterion": "clarity_relevance",
+      "headline": "Trim repeated gap",
+      "explanation": [
+       "You repeat that video is unavailable in a worker.",
+       "Use that time to explain the proposed alternative."
+      ],
+      "example": "Unlike OffscreenCanvas, video lacks a worker API; OffscreenVideo proposes drawing and data handling there.",
+      "steps": [
+       "Combine the repeated limitation statements.",
+       "Move directly to the proposed solution."
+      ],
+      "over_limit": [
+       "example"
+      ],
+      "problem": "You repeat that video is unavailable in a worker. Use that time to explain the proposed alternative.",
+      "action": "Combine the repeated limitation statements. Move directly to the proposed solution.",
+      "evidence": [
+       {
+        "kind": "speech",
+        "id": "s9.10",
+        "slide_index": 8,
+        "start_ms": 365950,
+        "end_ms": 367050,
+        "text": "It cannot be accessed."
+       }
+      ],
+      "gain_slide_points": 8.3,
+      "gain_overall_points": 0.6
+     }
+    ],
+    "score": 53,
+    "level": "competent"
+   },
+   "9": {
+    "status": "not_applicable"
+   }
+  },
+  "whole": {
+   "status": "scored",
+   "criteria": [
+    {
+     "id": "structure",
+     "label": "Structure",
+     "maximum_points": 25,
+     "level": "competent",
+     "anchor": "Purpose, organization and takeaway are clear",
+     "points": 16.67,
+     "reason": "You state the topic and scope, then close by returning to the use cases and issues. The ending is clear, though it does not distill a specific takeaway.",
+     "next_level": "End by summarizing one central lesson that connects the technical sections.",
+     "evidence": [
+      {
+       "kind": "speech",
+       "id": "s1.3",
+       "slide_index": 0,
+       "start_ms": 4930,
+       "end_ms": 13520,
+       "text": "Today, I'm going to be talking about accuracy and synchronization in HTML media elements, our use cases, and some of the challenges that we've faced."
+      },
+      {
+       "kind": "speech",
+       "id": "s10.2",
+       "slide_index": 9,
+       "start_ms": 379340,
+       "end_ms": 385500,
+       "text": "I hope that was enlightening in terms of some of the use cases and issues that we were facing."
+      },
+      {
+       "kind": "speech",
+       "id": "s10.4",
+       "slide_index": 9,
+       "start_ms": 389143,
+       "end_ms": 390545,
+       "text": "Thanks very much."
+      }
+     ]
+    },
+    {
+     "id": "coherence",
+     "label": "Coherence",
+     "maximum_points": 25,
+     "level": "competent",
+     "anchor": "Ideas and transitions form a logical sequence",
+     "points": 16.67,
+     "reason": "The talk moves logically from frame accuracy to DOM synchronization, codecs, and multi-threading, with signposts between major topics.",
+     "next_level": "Make the links between sections explicit, especially how each issue relates to the overall challenge of media accuracy and synchronization.",
+     "evidence": [
+      {
+       "kind": "speech",
+       "id": "s6.1",
+       "slide_index": 5,
+       "start_ms": 169520,
+       "end_ms": 172170,
+       "text": "The next point is about synchronization with the DOM."
+      },
+      {
+       "kind": "speech",
+       "id": "s8.1",
+       "slide_index": 7,
+       "start_ms": 261030,
+       "end_ms": 264870,
+       "text": "The next point is on codecs."
+      },
+      {
+       "kind": "speech",
+       "id": "s9.1",
+       "slide_index": 8,
+       "start_ms": 310090,
+       "end_ms": 313170,
+       "text": "The next part I want to talk about is multi-threading."
+      }
+     ]
+    },
+    {
+     "id": "audience_suitability",
+     "label": "Audience suitability",
+     "maximum_points": 25,
+     "level": "competent",
+     "anchor": "Context and terminology suit the supplied audience",
+     "points": 16.67,
+     "reason": "The production workflow gives workshop attendees useful context, and technical terms are generally grounded in practical effects and examples.",
+     "next_level": "Briefly define or contextualize specialized terms when introducing them, such as intra-frame coding and WebCodecs.",
+     "evidence": [
+      {
+       "kind": "speech",
+       "id": "s2.4",
+       "slide_index": 1,
+       "start_ms": 22880,
+       "end_ms": 29193,
+       "text": "We use web and cloud-based technologies to bring remote distributed capabilities to broadcast workflows."
+      },
+      {
+       "kind": "speech",
+       "id": "s4.4",
+       "slide_index": 3,
+       "start_ms": 76060,
+       "end_ms": 87338,
+       "text": "A common pattern that we use is for users to select their in and out points in a video in the web browser, and then we'll send that off to another service which could be in the cloud, and then"
+      },
+      {
+       "kind": "speech",
+       "id": "s5.3",
+       "slide_index": 4,
+       "start_ms": 110420,
+       "end_ms": 120570,
+       "text": "So what that means is that when you've exported your video, you play it back and the start and the end can be one frame off, which is not very good."
+      },
+      {
+       "kind": "speech",
+       "id": "s9.3",
+       "slide_index": 8,
+       "start_ms": 319391,
+       "end_ms": 324500,
+       "text": "so for example, rendering a video onto a canvas."
+      }
+     ]
+    },
+    {
+     "id": "delivery",
+     "label": "Delivery",
+     "maximum_points": 25,
+     "level": "competent",
+     "anchor": "Continuity and time allocation support understanding",
+     "points": 16.67,
+     "reason": "The measured speaking rate is comfortable and there is little evidence of disruptive pauses or repetition. The frame-accuracy section receives the most time, but no target timing is supplied to judge allocation against.",
+     "next_level": "Use a concise summary at the end of each technical section to reinforce the key point and keep the overall progression easy to follow.",
+     "evidence": [
+      {
+       "kind": "speech",
+       "id": "s5.1",
+       "slide_index": 4,
+       "start_ms": 92350,
+       "end_ms": 101610,
+       "text": "One of the issues that we faced with this kind of workflow is that timestamps that you get from media elements in the web are just not accurate enough."
+      },
+      {
+       "kind": "speech",
+       "id": "s5.10",
+       "slide_index": 4,
+       "start_ms": 148470,
+       "end_ms": 153720,
+       "text": "In a 60 FPS video, a single frame only lasts for about 16 milliseconds."
+      },
+      {
+       "kind": "measurement",
+       "id": "m:pace",
+       "text": "Speaking rate over speaking time"
+      },
+      {
+       "kind": "measurement",
+       "id": "m:pauses",
+       "text": "Silences of 2 s or more inside a slide"
+      },
+      {
+       "kind": "measurement",
+       "id": "m:slide_timing",
+       "text": "Seconds spent per slide vs suggested allocation"
+      }
+     ]
+    }
+   ],
+   "top_priorities": [
+    {
+     "headline": "Sharpen the takeaway",
+     "explanation": [
+      "The ending thanks listeners but does not state a central conclusion.",
+      "s10.2 refers broadly to use cases and issues rather than resolving them."
+     ],
+     "example": "The key takeaway is that precise, synchronized media APIs are essential for professional web workflows.",
+     "steps": [
+      "Choose one message to carry across the talk.",
+      "State it directly in the closing."
+     ],
+     "over_limit": [
+      "example"
+     ],
+     "problem": "The ending thanks listeners but does not state a central conclusion. s10.2 refers broadly to use cases and issues rather than resolving them.",
+     "action": "Choose one message to carry across the talk. State it directly in the closing.",
+     "title": "Sharpen the takeaway",
+     "why": "The ending thanks listeners but does not state a central conclusion. s10.2 refers broadly to use cases and issues rather than resolving them.",
+     "slide_index": 9
+    },
+    {
+     "headline": "Connect the sections",
+     "explanation": [
+      "Slides 8 and 9 introduce codecs and multi-threading as new topics.",
+      "You do not explain how these challenges connect to frame accuracy and DOM synchronization."
+     ],
+     "example": "These codec and threading limits add to the same challenge: making web media accurate and responsive.",
+     "steps": [
+      "Add a transition linking each topic to the main challenge.",
+      "Revisit that connection in the closing."
+     ],
+     "over_limit": [
+      "explanation.1",
+      "example"
+     ],
+     "problem": "Slides 8 and 9 introduce codecs and multi-threading as new topics. You do not explain how these challenges connect to frame accuracy and DOM synchronization.",
+     "action": "Add a transition linking each topic to the main challenge. Revisit that connection in the closing.",
+     "title": "Connect the sections",
+     "why": "Slides 8 and 9 introduce codecs and multi-threading as new topics. You do not explain how these challenges connect to frame accuracy and DOM synchronization.",
+     "slide_index": 7
+    },
+    {
+     "headline": "Clarify key terms",
+     "explanation": [
+      "On slide 8, you mention intra-frame coding and WebCodecs without defining them.",
+      "Brief context would help attendees connect these terms to the stated benefits."
+     ],
+     "example": "Intra-frame coding stores frames independently, which can make seeking faster.",
+     "steps": [
+      "Define each specialized term briefly.",
+      "Tie the definition to its practical benefit."
+     ],
+     "over_limit": [],
+     "problem": "On slide 8, you mention intra-frame coding and WebCodecs without defining them. Brief context would help attendees connect these terms to the stated benefits.",
+     "action": "Define each specialized term briefly. Tie the definition to its practical benefit.",
+     "title": "Clarify key terms",
+     "why": "On slide 8, you mention intra-frame coding and WebCodecs without defining them. Brief context would help attendees connect these terms to the stated benefits.",
+     "slide_index": 7
+    }
+   ],
+   "summary": "The rehearsal is well organized, technically grounded, and delivered at a comfortable measured pace. Strengthen the connections among the technical sections and finish with a more specific takeaway.",
+   "score": 67,
+   "level": "competent"
+  },
+  "scores": {
+   "overall": 56,
+   "overall_level": "competent",
+   "slide_average": 51.7,
+   "whole": 67,
+   "withheld": []
+  }
+ }
+}

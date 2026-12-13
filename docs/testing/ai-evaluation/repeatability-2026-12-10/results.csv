@@ -1,0 +1,28 @@
+talk_id,title,pass,overall,overall_level,slide_average,whole,withheld,whole_status,failed_slides,calls,input_tokens,output_tokens,seconds
+01-library-returns,A second library return point,1,76,competent,76.7,75,,scored,,4,7657,2922,7.8
+01-library-returns,A second library return point,2,71,competent,65.6,83,,scored,,4,7657,2700,4.9
+01-library-returns,A second library return point,3,76,competent,76.7,75,,scored,,4,7657,3315,6.2
+02-bottle-station,A refill station at the gym,1,55,competent,50.0,67,,scored,,4,7644,2875,5.4
+02-bottle-station,A refill station at the gym,2,55,competent,50.6,67,,scored,,4,7644,3420,6.1
+02-bottle-station,A refill station at the gym,3,52,competent,46.1,67,,scored,,4,7644,2967,5.0
+03-photo-sync,Why a photo appears twice,1,72,competent,78.3,58,,scored,,4,7662,2764,5.9
+03-photo-sync,Why a photo appears twice,2,69,competent,73.9,58,,scored,,4,7662,2767,5.4
+03-photo-sync,Why a photo appears twice,3,75,competent,82.8,58,,scored,,4,7662,2660,5.5
+04-shuttle,A later campus shuttle,1,71,competent,73.3,67,,scored,,4,7481,2218,4.0
+04-shuttle,A later campus shuttle,2,64,competent,62.2,67,,scored,,4,7481,2687,5.4
+04-shuttle,A later campus shuttle,3,74,competent,77.8,67,,scored,,4,7481,2045,4.6
+05-garden,Watering the courtyard garden,1,55,competent,57.8,50,,scored,,4,7624,3074,5.6
+05-garden,Watering the courtyard garden,2,51,competent,51.1,50,,scored,,4,7624,3152,5.0
+05-garden,Watering the courtyard garden,3,56,competent,58.3,50,,scored,,4,7624,2915,5.9
+06-dataset-exchange,Dataset Exchange Working Group update,1,55,competent,53.2,58,,scored,,13,26000,9464,9.3
+06-dataset-exchange,Dataset Exchange Working Group update,2,59,competent,56.4,67,,scored,,13,26000,9895,12.4
+06-dataset-exchange,Dataset Exchange Working Group update,3,58,competent,54.2,67,,scored,,13,26000,9711,10.5
+08-media-synchronization,Media element accuracy and synchronization with the DOM,1,56,competent,55.0,58,,scored,,10,21881,8158,10.9
+08-media-synchronization,Media element accuracy and synchronization with the DOM,2,56,competent,51.7,67,,scored,,10,21881,7777,9.6
+08-media-synchronization,Media element accuracy and synchronization with the DOM,3,56,competent,50.7,67,,scored,,10,21881,7545,8.9
+09-sports-broadcasting,Live and post production for sports broadcasting,1,53,competent,50.7,58,,scored,,11,24284,8604,11.2
+09-sports-broadcasting,Live and post production for sports broadcasting,2,50,emerging,49.5,50,,scored,,11,24284,8156,11.4
+09-sports-broadcasting,Live and post production for sports broadcasting,3,54,competent,52.0,58,,scored,,11,24284,8705,11.4
+10-openexr,Reviewing production OpenEXR files on the web for ML,1,68,competent,71.7,58,,scored,,11,23509,7407,10.6
+10-openexr,Reviewing production OpenEXR files on the web for ML,2,66,competent,65.5,67,,scored,,11,23509,8503,11.1
+10-openexr,Reviewing production OpenEXR files on the web for ML,3,68,competent,72.7,58,,scored,,11,23509,8512,10.7

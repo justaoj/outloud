@@ -1,0 +1,863 @@
+{
+ "case": "02-bottle-station",
+ "title": "A refill station at the gym",
+ "pass": 2,
+ "seconds": 6.1,
+ "usage": {
+  "input_tokens": 7644,
+  "output_tokens": 3420,
+  "calls": 4
+ },
+ "scores": {
+  "overall": 55,
+  "overall_level": "competent",
+  "slide_average": 50.6,
+  "whole": 67,
+  "withheld": []
+ },
+ "result": {
+  "slides": {
+   "0": {
+    "status": "scored",
+    "criteria": [
+     {
+      "id": "essential_coverage",
+      "label": "Essential coverage",
+      "maximum_points": 40,
+      "level": "emerging",
+      "anchor": "Partial meaning with consequential gaps",
+      "points": 13.33,
+      "reason": "You identify the station, its two-week trial, and the decision, but mention only keeping it longer—not removing it.",
+      "next_level": "State both options: remove the station or extend the trial.",
+      "evidence": [
+       {
+        "kind": "speech",
+        "id": "s1.1",
+        "slide_index": 0,
+        "start_ms": 800,
+        "end_ms": 5277,
+        "text": "Today I want to talk about the new refill station in the gym."
+       },
+       {
+        "kind": "speech",
+        "id": "s1.3",
+        "slide_index": 0,
+        "start_ms": 10800,
+        "end_ms": 14113,
+        "text": "It was there for two weeks as a trial."
+       },
+       {
+        "kind": "speech",
+        "id": "s1.4",
+        "slide_index": 0,
+        "start_ms": 14113,
+        "end_ms": 18900,
+        "text": "We have to decide whether to keep it there for a little longer."
+       }
+      ]
+     },
+     {
+      "id": "explanation_depth",
+      "label": "Explanation depth",
+      "maximum_points": 35,
+      "level": "emerging",
+      "anchor": "Important relationships remain unclear",
+      "points": 11.67,
+      "reason": "You give the trial length and decision, but do not clearly connect the two-week trial to the choice facilities staff need to make.",
+      "next_level": "Make the connection explicit: after the two-week trial, staff must choose whether to remove the station or extend it.",
+      "evidence": [
+       {
+        "kind": "speech",
+        "id": "s1.3",
+        "slide_index": 0,
+        "start_ms": 10800,
+        "end_ms": 14113,
+        "text": "It was there for two weeks as a trial."
+       },
+       {
+        "kind": "speech",
+        "id": "s1.4",
+        "slide_index": 0,
+        "start_ms": 14113,
+        "end_ms": 18900,
+        "text": "We have to decide whether to keep it there for a little longer."
+       }
+      ]
+     },
+     {
+      "id": "clarity_relevance",
+      "label": "Clarity and relevance",
+      "maximum_points": 25,
+      "level": "competent",
+      "anchor": "Clear, relevant expression supports understanding",
+      "points": 16.67,
+      "reason": "The station’s location, trial length, and decision are easy to follow, though the location is described twice.",
+      "next_level": "Give the location once, then move directly to the trial length and both decision options.",
+      "evidence": [
+       {
+        "kind": "speech",
+        "id": "s1.2",
+        "slide_index": 0,
+        "start_ms": 5277,
+        "end_ms": 10100,
+        "text": "It is the one next to the entrance, near the doors by the noticeboard."
+       },
+       {
+        "kind": "speech",
+        "id": "s1.3",
+        "slide_index": 0,
+        "start_ms": 10800,
+        "end_ms": 14113,
+        "text": "It was there for two weeks as a trial."
+       },
+       {
+        "kind": "speech",
+        "id": "s1.4",
+        "slide_index": 0,
+        "start_ms": 14113,
+        "end_ms": 18900,
+        "text": "We have to decide whether to keep it there for a little longer."
+       }
+      ]
+     }
+    ],
+    "must_cover": [],
+    "strength": {
+     "text": "You quickly establish the two-week trial, giving the audience useful context for the decision.",
+     "evidence": [
+      {
+       "kind": "speech",
+       "id": "s1.3",
+       "slide_index": 0,
+       "start_ms": 10800,
+       "end_ms": 14113,
+       "text": "It was there for two weeks as a trial."
+      }
+     ]
+    },
+    "improvements": [
+     {
+      "criterion": "essential_coverage",
+      "headline": "Name both options",
+      "explanation": [
+       "You mention keeping it longer, but not removing it.",
+       "The slide presents removal and extension as the decision."
+      ],
+      "example": "After the two-week trial, we need to decide whether to remove the station or extend it.",
+      "steps": [
+       "State both decision options.",
+       "Keep the two-week trial context."
+      ],
+      "over_limit": [],
+      "problem": "You mention keeping it longer, but not removing it. The slide presents removal and extension as the decision.",
+      "action": "State both decision options. Keep the two-week trial context.",
+      "evidence": [
+       {
+        "kind": "speech",
+        "id": "s1.4",
+        "slide_index": 0,
+        "start_ms": 14113,
+        "end_ms": 18900,
+        "text": "We have to decide whether to keep it there for a little longer."
+       }
+      ],
+      "gain_slide_points": 13.3,
+      "gain_overall_points": 3.1
+     },
+     {
+      "criterion": "explanation_depth",
+      "headline": "Link trial to choice",
+      "explanation": [
+       "You give the trial length and decision, but leave their connection implicit.",
+       "The slide frames the decision as the next step after the trial."
+      ],
+      "example": "Now that the two-week trial is over, we need to decide whether to remove or extend it.",
+      "steps": [
+       "Connect the trial ending to the decision.",
+       "Name both options."
+      ],
+      "over_limit": [
+       "example"
+      ],
+      "problem": "You give the trial length and decision, but leave their connection implicit. The slide frames the decision as the next step after the trial.",
+      "action": "Connect the trial ending to the decision. Name both options.",
+      "evidence": [
+       {
+        "kind": "speech",
+        "id": "s1.3",
+        "slide_index": 0,
+        "start_ms": 10800,
+        "end_ms": 14113,
+        "text": "It was there for two weeks as a trial."
+       }
+      ],
+      "gain_slide_points": 11.7,
+      "gain_overall_points": 2.7
+     },
+     {
+      "criterion": "clarity_relevance",
+      "headline": "Trim location detail",
+      "explanation": [
+       "You describe the entrance, doors, and noticeboard in one sentence.",
+       "The slide only needs the station's location by the entrance."
+      ],
+      "example": "The temporary station is by the gym entrance.",
+      "steps": [
+       "Give the location once.",
+       "Move on to the trial."
+      ],
+      "over_limit": [],
+      "problem": "You describe the entrance, doors, and noticeboard in one sentence. The slide only needs the station's location by the entrance.",
+      "action": "Give the location once. Move on to the trial.",
+      "evidence": [
+       {
+        "kind": "speech",
+        "id": "s1.2",
+        "slide_index": 0,
+        "start_ms": 5277,
+        "end_ms": 10100,
+        "text": "It is the one next to the entrance, near the doors by the noticeboard."
+       }
+      ],
+      "gain_slide_points": 8.3,
+      "gain_overall_points": 1.9
+     }
+    ],
+    "score": 42,
+    "level": "emerging"
+   },
+   "1": {
+    "status": "scored",
+    "criteria": [
+     {
+      "id": "essential_coverage",
+      "label": "Essential coverage",
+      "maximum_points": 40,
+      "level": "advanced",
+      "anchor": "Essential meaning communicated with effective prioritization",
+      "points": 40.0,
+      "reason": "You clearly prioritized all three key points: refill count, daily custodial checks, and unmeasured bottle sales.",
+      "next_level": "",
+      "evidence": [
+       {
+        "kind": "speech",
+        "id": "s2.1",
+        "slide_index": 1,
+        "start_ms": 20300,
+        "end_ms": 24800,
+        "text": "The counter recorded three hundred and sixty refills over the two weeks."
+       },
+       {
+        "kind": "speech",
+        "id": "s2.2",
+        "slide_index": 1,
+        "start_ms": 24800,
+        "end_ms": 29300,
+        "text": "The custodial team also checked the station for ten minutes a day."
+       },
+       {
+        "kind": "speech",
+        "id": "s2.3",
+        "slide_index": 1,
+        "start_ms": 29900,
+        "end_ms": 33242,
+        "text": "We did not measure bottle sales during this period."
+       }
+      ]
+     },
+     {
+      "id": "explanation_depth",
+      "label": "Explanation depth",
+      "maximum_points": 35,
+      "level": "emerging",
+      "anchor": "Important relationships remain unclear",
+      "points": 11.67,
+      "reason": "You report the measurements, but do not explain what they mean for deciding whether to keep the station.",
+      "next_level": "Explain how the refill count and daily check time inform the extension decision. Note that bottle sales were unmeasured, so their effect is unknown.",
+      "evidence": [
+       {
+        "kind": "speech",
+        "id": "s2.1",
+        "slide_index": 1,
+        "start_ms": 20300,
+        "end_ms": 24800,
+        "text": "The counter recorded three hundred and sixty refills over the two weeks."
+       },
+       {
+        "kind": "speech",
+        "id": "s2.2",
+        "slide_index": 1,
+        "start_ms": 24800,
+        "end_ms": 29300,
+        "text": "The custodial team also checked the station for ten minutes a day."
+       },
+       {
+        "kind": "speech",
+        "id": "s2.3",
+        "slide_index": 1,
+        "start_ms": 29900,
+        "end_ms": 33242,
+        "text": "We did not measure bottle sales during this period."
+       }
+      ]
+     },
+     {
+      "id": "clarity_relevance",
+      "label": "Clarity and relevance",
+      "maximum_points": 25,
+      "level": "competent",
+      "anchor": "Clear, relevant expression supports understanding",
+      "points": 16.67,
+      "reason": "The figures and measurement caveat are clear and relevant, though the counter detail repeats how the refill total was obtained.",
+      "next_level": "Keep the clear figures and caveat, and replace the repeated counter detail with a concise implication for the decision.",
+      "evidence": [
+       {
+        "kind": "speech",
+        "id": "s2.1",
+        "slide_index": 1,
+        "start_ms": 20300,
+        "end_ms": 24800,
+        "text": "The counter recorded three hundred and sixty refills over the two weeks."
+       },
+       {
+        "kind": "speech",
+        "id": "s2.4",
+        "slide_index": 1,
+        "start_ms": 33242,
+        "end_ms": 40300,
+        "text": "The station has a counter next to the nozzle, and the number on the slide came from that counter."
+       }
+      ]
+     }
+    ],
+    "must_cover": [],
+    "strength": {
+     "text": "You clearly stated both the refill total and the time period.",
+     "evidence": [
+      {
+       "kind": "speech",
+       "id": "s2.1",
+       "slide_index": 1,
+       "start_ms": 20300,
+       "end_ms": 24800,
+       "text": "The counter recorded three hundred and sixty refills over the two weeks."
+      }
+     ]
+    },
+    "improvements": [
+     {
+      "criterion": "explanation_depth",
+      "headline": "Add decision meaning",
+      "explanation": [
+       "You state the measurements but not what they imply for keeping the station.",
+       "The slide gives usage and upkeep data, not a decision conclusion."
+      ],
+      "example": "These figures show use and daily upkeep, but we still lack bottle-sales data.",
+      "steps": [
+       "Connect the usage and check time to the extension decision.",
+       "State what the missing sales measure leaves unknown."
+      ],
+      "over_limit": [],
+      "problem": "You state the measurements but not what they imply for keeping the station. The slide gives usage and upkeep data, not a decision conclusion.",
+      "action": "Connect the usage and check time to the extension decision. State what the missing sales measure leaves unknown.",
+      "evidence": [
+       {
+        "kind": "speech",
+        "id": "s2.2",
+        "slide_index": 1,
+        "start_ms": 24800,
+        "end_ms": 29300,
+        "text": "The custodial team also checked the station for ten minutes a day."
+       }
+      ],
+      "gain_slide_points": 11.7,
+      "gain_overall_points": 2.7
+     },
+     {
+      "criterion": "clarity_relevance",
+      "headline": "Trim repeated detail",
+      "explanation": [
+       "You explain that the refill total came from the counter after stating the total.",
+       "The slide already presents the recorded refill count."
+      ],
+      "example": "The counter recorded 360 refills in two weeks.",
+      "steps": [
+       "Remove the extra counter explanation.",
+       "Use that time for the decision implication."
+      ],
+      "over_limit": [],
+      "problem": "You explain that the refill total came from the counter after stating the total. The slide already presents the recorded refill count.",
+      "action": "Remove the extra counter explanation. Use that time for the decision implication.",
+      "evidence": [
+       {
+        "kind": "speech",
+        "id": "s2.4",
+        "slide_index": 1,
+        "start_ms": 33242,
+        "end_ms": 40300,
+        "text": "The station has a counter next to the nozzle, and the number on the slide came from that counter."
+       }
+      ],
+      "gain_slide_points": 8.3,
+      "gain_overall_points": 1.9
+     }
+    ],
+    "score": 68,
+    "level": "competent"
+   },
+   "2": {
+    "status": "scored",
+    "criteria": [
+     {
+      "id": "essential_coverage",
+      "label": "Essential coverage",
+      "maximum_points": 40,
+      "level": "emerging",
+      "anchor": "Partial meaning with consequential gaps",
+      "points": 13.33,
+      "reason": "You recommend extending the station and name follow-up checks, but the comparison of refill and bottle sales and a review of custodial workload are not clearly communicated.",
+      "next_level": "State explicitly that you will compare refill and bottle sales records and review the custodial workload.",
+      "evidence": [
+       {
+        "kind": "speech",
+        "id": "s3.1",
+        "slide_index": 2,
+        "start_ms": 41800,
+        "end_ms": 46042,
+        "text": "I recommend leaving the station where it is for another month."
+       },
+       {
+        "kind": "speech",
+        "id": "s3.2",
+        "slide_index": 2,
+        "start_ms": 46042,
+        "end_ms": 52600,
+        "text": "We could look at the refill counter again and check the sales records at the gym desk."
+       },
+       {
+        "kind": "speech",
+        "id": "s3.3",
+        "slide_index": 2,
+        "start_ms": 53500,
+        "end_ms": 57708,
+        "text": "It would also be good to talk to the custodial team."
+       }
+      ]
+     },
+     {
+      "id": "explanation_depth",
+      "label": "Explanation depth",
+      "maximum_points": 35,
+      "level": "emerging",
+      "anchor": "Important relationships remain unclear",
+      "points": 11.67,
+      "reason": "You identify actions to take, but do not explain how those checks will inform whether the station should stay.",
+      "next_level": "Explain how the sales comparison and workload review will guide the decision to keep or remove the station.",
+      "evidence": [
+       {
+        "kind": "speech",
+        "id": "s3.2",
+        "slide_index": 2,
+        "start_ms": 46042,
+        "end_ms": 52600,
+        "text": "We could look at the refill counter again and check the sales records at the gym desk."
+       },
+       {
+        "kind": "speech",
+        "id": "s3.3",
+        "slide_index": 2,
+        "start_ms": 53500,
+        "end_ms": 57708,
+        "text": "It would also be good to talk to the custodial team."
+       }
+      ]
+     },
+     {
+      "id": "clarity_relevance",
+      "label": "Clarity and relevance",
+      "maximum_points": 25,
+      "level": "competent",
+      "anchor": "Clear, relevant expression supports understanding",
+      "points": 16.67,
+      "reason": "The recommendation and proposed checks are easy to follow, though the final two sentences repeat that you have stated the proposal.",
+      "next_level": "Replace the repeated wrap-up with a concise statement of how the checks will support the decision.",
+      "evidence": [
+       {
+        "kind": "speech",
+        "id": "s3.1",
+        "slide_index": 2,
+        "start_ms": 41800,
+        "end_ms": 46042,
+        "text": "I recommend leaving the station where it is for another month."
+       },
+       {
+        "kind": "speech",
+        "id": "s3.4",
+        "slide_index": 2,
+        "start_ms": 57708,
+        "end_ms": 60769,
+        "text": "Those are the three things on the slide."
+       },
+       {
+        "kind": "speech",
+        "id": "s3.5",
+        "slide_index": 2,
+        "start_ms": 60769,
+        "end_ms": 62300,
+        "text": "That is the proposal."
+       }
+      ]
+     }
+    ],
+    "must_cover": [],
+    "strength": {
+     "text": "You make the recommendation direct and specific by naming the one-month extension.",
+     "evidence": [
+      {
+       "kind": "speech",
+       "id": "s3.1",
+       "slide_index": 2,
+       "start_ms": 41800,
+       "end_ms": 46042,
+       "text": "I recommend leaving the station where it is for another month."
+      }
+     ]
+    },
+    "improvements": [
+     {
+      "criterion": "essential_coverage",
+      "headline": "Name both checks",
+      "explanation": [
+       "The slide calls for comparing refill and bottle sales; that comparison was not said.",
+       "Reviewing custodial workload is on the slide but was not said."
+      ],
+      "example": "We’ll compare refill and bottle sales and review the custodial team’s workload.",
+      "steps": [
+       "Name both types of sales records.",
+       "State that you will review workload."
+      ],
+      "over_limit": [],
+      "problem": "The slide calls for comparing refill and bottle sales; that comparison was not said. Reviewing custodial workload is on the slide but was not said.",
+      "action": "Name both types of sales records. State that you will review workload.",
+      "evidence": [
+       {
+        "kind": "speech",
+        "id": "s3.2",
+        "slide_index": 2,
+        "start_ms": 46042,
+        "end_ms": 52600,
+        "text": "We could look at the refill counter again and check the sales records at the gym desk."
+       },
+       {
+        "kind": "speech",
+        "id": "s3.3",
+        "slide_index": 2,
+        "start_ms": 53500,
+        "end_ms": 57708,
+        "text": "It would also be good to talk to the custodial team."
+       }
+      ],
+      "gain_slide_points": 13.3,
+      "gain_overall_points": 3.1
+     },
+     {
+      "criterion": "explanation_depth",
+      "headline": "Link checks to choice",
+      "explanation": [
+       "You list checks but do not explain how they will guide the decision.",
+       "The slide proposes an extension; connect the evidence to whether it should continue."
+      ],
+      "example": "These checks will show whether the station is useful and manageable enough to keep.",
+      "steps": [
+       "Explain what each check will tell you.",
+       "Connect the findings to the keep-or-remove decision."
+      ],
+      "over_limit": [],
+      "problem": "You list checks but do not explain how they will guide the decision. The slide proposes an extension; connect the evidence to whether it should continue.",
+      "action": "Explain what each check will tell you. Connect the findings to the keep-or-remove decision.",
+      "evidence": [
+       {
+        "kind": "speech",
+        "id": "s3.2",
+        "slide_index": 2,
+        "start_ms": 46042,
+        "end_ms": 52600,
+        "text": "We could look at the refill counter again and check the sales records at the gym desk."
+       }
+      ],
+      "gain_slide_points": 11.7,
+      "gain_overall_points": 2.7
+     },
+     {
+      "criterion": "clarity_relevance",
+      "headline": "Cut repeated ending",
+      "explanation": [
+       "You say the three points are on the slide, then repeat that it is the proposal.",
+       "Those sentences add no new information after your recommendation and checks."
+      ],
+      "example": "We’ll use these results to decide whether to keep the station.",
+      "steps": [
+       "Remove the repeated wrap-up.",
+       "End with the decision the checks will support."
+      ],
+      "over_limit": [
+       "explanation.0"
+      ],
+      "problem": "You say the three points are on the slide, then repeat that it is the proposal. Those sentences add no new information after your recommendation and checks.",
+      "action": "Remove the repeated wrap-up. End with the decision the checks will support.",
+      "evidence": [
+       {
+        "kind": "speech",
+        "id": "s3.4",
+        "slide_index": 2,
+        "start_ms": 57708,
+        "end_ms": 60769,
+        "text": "Those are the three things on the slide."
+       }
+      ],
+      "gain_slide_points": 8.3,
+      "gain_overall_points": 1.9
+     }
+    ],
+    "score": 42,
+    "level": "emerging"
+   }
+  },
+  "whole": {
+   "status": "scored",
+   "criteria": [
+    {
+     "id": "structure",
+     "label": "Structure",
+     "maximum_points": 25,
+     "level": "competent",
+     "anchor": "Purpose, organization and takeaway are clear",
+     "points": 16.67,
+     "reason": "The opening identifies the decision, and the ending gives a clear recommendation and next steps.",
+     "next_level": "Make the opening and ending reinforce one another with a concise takeaway about what the extra month will help decide.",
+     "evidence": [
+      {
+       "kind": "speech",
+       "id": "s1.1",
+       "slide_index": 0,
+       "start_ms": 800,
+       "end_ms": 5277,
+       "text": "Today I want to talk about the new refill station in the gym."
+      },
+      {
+       "kind": "speech",
+       "id": "s1.4",
+       "slide_index": 0,
+       "start_ms": 14113,
+       "end_ms": 18900,
+       "text": "We have to decide whether to keep it there for a little longer."
+      },
+      {
+       "kind": "speech",
+       "id": "s3.1",
+       "slide_index": 2,
+       "start_ms": 41800,
+       "end_ms": 46042,
+       "text": "I recommend leaving the station where it is for another month."
+      },
+      {
+       "kind": "speech",
+       "id": "s3.5",
+       "slide_index": 2,
+       "start_ms": 60769,
+       "end_ms": 62300,
+       "text": "That is the proposal."
+      }
+     ]
+    },
+    {
+     "id": "coherence",
+     "label": "Coherence",
+     "maximum_points": 25,
+     "level": "competent",
+     "anchor": "Ideas and transitions form a logical sequence",
+     "points": 16.67,
+     "reason": "The talk moves logically from the trial and its use data to a recommendation and follow-up checks.",
+     "next_level": "Explicitly connect the trial results and missing information to why a one-month extension is the right next step.",
+     "evidence": [
+      {
+       "kind": "speech",
+       "id": "s1.3",
+       "slide_index": 0,
+       "start_ms": 10800,
+       "end_ms": 14113,
+       "text": "It was there for two weeks as a trial."
+      },
+      {
+       "kind": "speech",
+       "id": "s2.1",
+       "slide_index": 1,
+       "start_ms": 20300,
+       "end_ms": 24800,
+       "text": "The counter recorded three hundred and sixty refills over the two weeks."
+      },
+      {
+       "kind": "speech",
+       "id": "s3.1",
+       "slide_index": 2,
+       "start_ms": 41800,
+       "end_ms": 46042,
+       "text": "I recommend leaving the station where it is for another month."
+      },
+      {
+       "kind": "speech",
+       "id": "s3.2",
+       "slide_index": 2,
+       "start_ms": 46042,
+       "end_ms": 52600,
+       "text": "We could look at the refill counter again and check the sales records at the gym desk."
+      }
+     ]
+    },
+    {
+     "id": "audience_suitability",
+     "label": "Audience suitability",
+     "maximum_points": 25,
+     "level": "competent",
+     "anchor": "Context and terminology suit the supplied audience",
+     "points": 16.67,
+     "reason": "You give facilities staff relevant use and maintenance details and identify an important measurement gap.",
+     "next_level": "Explain how the proposed checks will help staff judge continued use and maintenance needs.",
+     "evidence": [
+      {
+       "kind": "speech",
+       "id": "s2.1",
+       "slide_index": 1,
+       "start_ms": 20300,
+       "end_ms": 24800,
+       "text": "The counter recorded three hundred and sixty refills over the two weeks."
+      },
+      {
+       "kind": "speech",
+       "id": "s2.2",
+       "slide_index": 1,
+       "start_ms": 24800,
+       "end_ms": 29300,
+       "text": "The custodial team also checked the station for ten minutes a day."
+      },
+      {
+       "kind": "speech",
+       "id": "s2.3",
+       "slide_index": 1,
+       "start_ms": 29900,
+       "end_ms": 33242,
+       "text": "We did not measure bottle sales during this period."
+      },
+      {
+       "kind": "speech",
+       "id": "s3.2",
+       "slide_index": 2,
+       "start_ms": 46042,
+       "end_ms": 52600,
+       "text": "We could look at the refill counter again and check the sales records at the gym desk."
+      },
+      {
+       "kind": "speech",
+       "id": "s3.3",
+       "slide_index": 2,
+       "start_ms": 53500,
+       "end_ms": 57708,
+       "text": "It would also be good to talk to the custodial team."
+      }
+     ]
+    },
+    {
+     "id": "delivery",
+     "label": "Delivery",
+     "maximum_points": 25,
+     "level": "competent",
+     "anchor": "Continuity and time allocation support understanding",
+     "points": 16.67,
+     "reason": "The measured pace and slide timing support a smooth, understandable presentation, with no internal pauses. The ending repeats the proposal rather than adding a distinct takeaway.",
+     "next_level": "Use the final moment for a concise takeaway that links the extension to the decision staff will make.",
+     "evidence": [
+      {
+       "kind": "speech",
+       "id": "s3.5",
+       "slide_index": 2,
+       "start_ms": 60769,
+       "end_ms": 62300,
+       "text": "That is the proposal."
+      },
+      {
+       "kind": "measurement",
+       "id": "m:time",
+       "text": "Total time vs required time (seconds)"
+      },
+      {
+       "kind": "measurement",
+       "id": "m:pace",
+       "text": "Speaking rate over speaking time"
+      },
+      {
+       "kind": "measurement",
+       "id": "m:pauses",
+       "text": "Silences of 2 s or more inside a slide"
+      },
+      {
+       "kind": "measurement",
+       "id": "m:slide_timing",
+       "text": "Seconds spent per slide vs suggested allocation"
+      }
+     ]
+    }
+   ],
+   "top_priorities": [
+    {
+     "headline": "Link data to choice",
+     "explanation": [
+      "Slide 2 reports use and checks, but does not explain how they support extending the trial.",
+      "Staff need a reason to keep the station before deciding what to monitor."
+     ],
+     "example": "The trial gives us a first use count, and another month can help us decide whether to keep the station.",
+     "steps": [
+      "Connect the trial results to the proposed extension.",
+      "State what decision the extra month will inform."
+     ],
+     "over_limit": [
+      "explanation.0",
+      "example"
+     ],
+     "problem": "Slide 2 reports use and checks, but does not explain how they support extending the trial. Staff need a reason to keep the station before deciding what to monitor.",
+     "action": "Connect the trial results to the proposed extension. State what decision the extra month will inform.",
+     "title": "Link data to choice",
+     "why": "Slide 2 reports use and checks, but does not explain how they support extending the trial. Staff need a reason to keep the station before deciding what to monitor.",
+     "slide_index": 1
+    },
+    {
+     "headline": "End with takeaway",
+     "explanation": [
+      "On slide 3, “Those are the three things” summarizes the slide, not the decision.",
+      "The final line repeats that it is a proposal without reinforcing its value."
+     ],
+     "example": "Let’s keep the station for a month, then review use, sales, and custodial feedback.",
+     "steps": [
+      "Replace the slide-list recap with the decision and review plan.",
+      "Tie the closing line to the audience’s choice."
+     ],
+     "over_limit": [],
+     "problem": "On slide 3, “Those are the three things” summarizes the slide, not the decision. The final line repeats that it is a proposal without reinforcing its value.",
+     "action": "Replace the slide-list recap with the decision and review plan. Tie the closing line to the audience’s choice.",
+     "title": "End with takeaway",
+     "why": "On slide 3, “Those are the three things” summarizes the slide, not the decision. The final line repeats that it is a proposal without reinforcing its value.",
+     "slide_index": 2
+    }
+   ],
+   "summary": "The rehearsal has a clear decision-focused opening, relevant trial details, and a practical recommendation. Its measured timing and pace support understanding; the biggest opportunity is to explain how the data supports the extension and end with a stronger takeaway.",
+   "score": 67,
+   "level": "competent"
+  },
+  "scores": {
+   "overall": 55,
+   "overall_level": "competent",
+   "slide_average": 50.6,
+   "whole": 67,
+   "withheld": []
+  }
+ }
+}

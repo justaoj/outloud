@@ -1,0 +1,731 @@
+{
+ "case": "03-photo-sync",
+ "title": "Why a photo appears twice",
+ "pass": 3,
+ "seconds": 5.5,
+ "usage": {
+  "input_tokens": 7662,
+  "output_tokens": 2660,
+  "calls": 4
+ },
+ "scores": {
+  "overall": 75,
+  "overall_level": "competent",
+  "slide_average": 82.8,
+  "whole": 58,
+  "withheld": []
+ },
+ "result": {
+  "slides": {
+   "0": {
+    "status": "scored",
+    "criteria": [
+     {
+      "id": "essential_coverage",
+      "label": "Essential coverage",
+      "maximum_points": 40,
+      "level": "advanced",
+      "anchor": "Essential meaning communicated with effective prioritization",
+      "points": 40.0,
+      "reason": "You prioritize the visible symptom, then identify its trigger and the retry scope.",
+      "next_level": "",
+      "evidence": [
+       {
+        "kind": "speech",
+        "id": "s1.1",
+        "slide_index": 0,
+        "start_ms": 700,
+        "end_ms": 6933,
+        "text": "If you have used the event photo app, you may have seen the same photo appear twice."
+       },
+       {
+        "kind": "speech",
+        "id": "s1.2",
+        "slide_index": 0,
+        "start_ms": 6933,
+        "end_ms": 10600,
+        "text": "This happens when the client times out during an upload."
+       },
+       {
+        "kind": "speech",
+        "id": "s1.4",
+        "slide_index": 0,
+        "start_ms": 17320,
+        "end_ms": 19800,
+        "text": "It affects uploads retried after a timeout."
+       }
+      ]
+     },
+     {
+      "id": "explanation_depth",
+      "label": "Explanation depth",
+      "maximum_points": 35,
+      "level": "emerging",
+      "anchor": "Important relationships remain unclear",
+      "points": 11.67,
+      "reason": "You name a timeout during upload, but do not explain how it leads to a duplicate photo.",
+      "next_level": "Briefly connect the timeout to the retry and explain how that retry can make one submission appear twice.",
+      "evidence": [
+       {
+        "kind": "speech",
+        "id": "s1.2",
+        "slide_index": 0,
+        "start_ms": 6933,
+        "end_ms": 10600,
+        "text": "This happens when the client times out during an upload."
+       }
+      ]
+     },
+     {
+      "id": "clarity_relevance",
+      "label": "Clarity and relevance",
+      "maximum_points": 25,
+      "level": "competent",
+      "anchor": "Clear, relevant expression supports understanding",
+      "points": 16.67,
+      "reason": "The symptom and scope are stated directly and stay relevant; “client” may be unfamiliar to these volunteers.",
+      "next_level": "Replace “client” with plain language and make the timeout-to-duplicate connection explicit.",
+      "evidence": [
+       {
+        "kind": "speech",
+        "id": "s1.1",
+        "slide_index": 0,
+        "start_ms": 700,
+        "end_ms": 6933,
+        "text": "If you have used the event photo app, you may have seen the same photo appear twice."
+       },
+       {
+        "kind": "speech",
+        "id": "s1.4",
+        "slide_index": 0,
+        "start_ms": 17320,
+        "end_ms": 19800,
+        "text": "It affects uploads retried after a timeout."
+       }
+      ]
+     }
+    ],
+    "must_cover": [],
+    "strength": {
+     "text": "You open with a recognizable symptom that helps volunteers connect the issue to their app experience.",
+     "evidence": [
+      {
+       "kind": "speech",
+       "id": "s1.1",
+       "slide_index": 0,
+       "start_ms": 700,
+       "end_ms": 6933,
+       "text": "If you have used the event photo app, you may have seen the same photo appear twice."
+      }
+     ]
+    },
+    "improvements": [
+     {
+      "criterion": "explanation_depth",
+      "headline": "Explain the retry link",
+      "explanation": [
+       "You say the upload times out, but not how a retry creates a duplicate.",
+       "The retry relationship is on the slide but was not said."
+      ],
+      "example": "When an upload times out, the app retries it, and that retry can make the same photo appear twice.",
+      "steps": [
+       "Connect the timeout to the retry.",
+       "Explain how the retry repeats the submission."
+      ],
+      "over_limit": [
+       "example"
+      ],
+      "problem": "You say the upload times out, but not how a retry creates a duplicate. The retry relationship is on the slide but was not said.",
+      "action": "Connect the timeout to the retry. Explain how the retry repeats the submission.",
+      "evidence": [
+       {
+        "kind": "speech",
+        "id": "s1.2",
+        "slide_index": 0,
+        "start_ms": 6933,
+        "end_ms": 10600,
+        "text": "This happens when the client times out during an upload."
+       }
+      ],
+      "gain_slide_points": 11.7,
+      "gain_overall_points": 2.7
+     },
+     {
+      "criterion": "clarity_relevance",
+      "headline": "Use plain language",
+      "explanation": [
+       "“Client” may be unfamiliar to volunteers without software engineering experience."
+      ],
+      "example": "The app times out while a photo is uploading.",
+      "steps": [
+       "Replace “client” with “app.”"
+      ],
+      "over_limit": [],
+      "problem": "“Client” may be unfamiliar to volunteers without software engineering experience.",
+      "action": "Replace “client” with “app.”",
+      "evidence": [
+       {
+        "kind": "speech",
+        "id": "s1.2",
+        "slide_index": 0,
+        "start_ms": 6933,
+        "end_ms": 10600,
+        "text": "This happens when the client times out during an upload."
+       }
+      ],
+      "gain_slide_points": 8.3,
+      "gain_overall_points": 1.9
+     }
+    ],
+    "score": 68,
+    "level": "competent"
+   },
+   "1": {
+    "status": "scored",
+    "criteria": [
+     {
+      "id": "essential_coverage",
+      "label": "Essential coverage",
+      "maximum_points": 40,
+      "level": "advanced",
+      "anchor": "Essential meaning communicated with effective prioritization",
+      "points": 40.0,
+      "reason": "You prioritize the full cause-and-effect chain: the server saves the photo, the acknowledgement is lost, and the retry creates a second record.",
+      "next_level": "",
+      "evidence": [
+       {
+        "kind": "speech",
+        "id": "s2.1",
+        "slide_index": 1,
+        "start_ms": 21200,
+        "end_ms": 27716,
+        "text": "The client submits the request, the server commits the photo record, and then the acknowledgement gets lost."
+       },
+       {
+        "kind": "speech",
+        "id": "s2.2",
+        "slide_index": 1,
+        "start_ms": 27716,
+        "end_ms": 32700,
+        "text": "From the client side this looks like a failed request, so it retries."
+       },
+       {
+        "kind": "speech",
+        "id": "s2.3",
+        "slide_index": 1,
+        "start_ms": 33400,
+        "end_ms": 38114,
+        "text": "The upload endpoint currently processes that retry as a new write."
+       },
+       {
+        "kind": "speech",
+        "id": "s2.4",
+        "slide_index": 1,
+        "start_ms": 38114,
+        "end_ms": 45400,
+        "text": "That is how a single user action produces two records even though the file contents are identical."
+       }
+      ]
+     },
+     {
+      "id": "explanation_depth",
+      "label": "Explanation depth",
+      "maximum_points": 35,
+      "level": "advanced",
+      "anchor": "Explanations connect relationships and implications effectively",
+      "points": 35.0,
+      "reason": "You explain why the client retries and connect that retry to two records, even when the file contents are identical.",
+      "next_level": "",
+      "evidence": [
+       {
+        "kind": "speech",
+        "id": "s2.2",
+        "slide_index": 1,
+        "start_ms": 27716,
+        "end_ms": 32700,
+        "text": "From the client side this looks like a failed request, so it retries."
+       },
+       {
+        "kind": "speech",
+        "id": "s2.3",
+        "slide_index": 1,
+        "start_ms": 33400,
+        "end_ms": 38114,
+        "text": "The upload endpoint currently processes that retry as a new write."
+       },
+       {
+        "kind": "speech",
+        "id": "s2.4",
+        "slide_index": 1,
+        "start_ms": 38114,
+        "end_ms": 45400,
+        "text": "That is how a single user action produces two records even though the file contents are identical."
+       }
+      ]
+     },
+     {
+      "id": "clarity_relevance",
+      "label": "Clarity and relevance",
+      "maximum_points": 25,
+      "level": "advanced",
+      "anchor": "Precise, economical expression consistently aids understanding",
+      "points": 25.0,
+      "reason": "The explanation is concise and follows the event sequence clearly, without unrelated detail.",
+      "next_level": "",
+      "evidence": [
+       {
+        "kind": "speech",
+        "id": "s2.1",
+        "slide_index": 1,
+        "start_ms": 21200,
+        "end_ms": 27716,
+        "text": "The client submits the request, the server commits the photo record, and then the acknowledgement gets lost."
+       },
+       {
+        "kind": "speech",
+        "id": "s2.2",
+        "slide_index": 1,
+        "start_ms": 27716,
+        "end_ms": 32700,
+        "text": "From the client side this looks like a failed request, so it retries."
+       },
+       {
+        "kind": "speech",
+        "id": "s2.3",
+        "slide_index": 1,
+        "start_ms": 33400,
+        "end_ms": 38114,
+        "text": "The upload endpoint currently processes that retry as a new write."
+       },
+       {
+        "kind": "speech",
+        "id": "s2.4",
+        "slide_index": 1,
+        "start_ms": 38114,
+        "end_ms": 45400,
+        "text": "That is how a single user action produces two records even though the file contents are identical."
+       }
+      ]
+     }
+    ],
+    "must_cover": [],
+    "strength": {
+     "text": "You make the cause of the duplicate easy to follow, from the lost acknowledgement to the second record.",
+     "evidence": [
+      {
+       "kind": "speech",
+       "id": "s2.1",
+       "slide_index": 1,
+       "start_ms": 21200,
+       "end_ms": 27716,
+       "text": "The client submits the request, the server commits the photo record, and then the acknowledgement gets lost."
+      },
+      {
+       "kind": "speech",
+       "id": "s2.2",
+       "slide_index": 1,
+       "start_ms": 27716,
+       "end_ms": 32700,
+       "text": "From the client side this looks like a failed request, so it retries."
+      },
+      {
+       "kind": "speech",
+       "id": "s2.3",
+       "slide_index": 1,
+       "start_ms": 33400,
+       "end_ms": 38114,
+       "text": "The upload endpoint currently processes that retry as a new write."
+      },
+      {
+       "kind": "speech",
+       "id": "s2.4",
+       "slide_index": 1,
+       "start_ms": 38114,
+       "end_ms": 45400,
+       "text": "That is how a single user action produces two records even though the file contents are identical."
+      }
+     ]
+    },
+    "improvements": [],
+    "score": 100,
+    "level": "advanced"
+   },
+   "2": {
+    "status": "scored",
+    "criteria": [
+     {
+      "id": "essential_coverage",
+      "label": "Essential coverage",
+      "maximum_points": 40,
+      "level": "advanced",
+      "anchor": "Essential meaning communicated with effective prioritization",
+      "points": 40.0,
+      "reason": "You cover the full process in a useful order: create a key, reuse it for retries, return the existing record, then test the behavior.",
+      "next_level": "",
+      "evidence": [
+       {
+        "kind": "speech",
+        "id": "s3.1",
+        "slide_index": 2,
+        "start_ms": 47100,
+        "end_ms": 54325,
+        "text": "We will add an idempotency key to the request and persist the first response against that key."
+       },
+       {
+        "kind": "speech",
+        "id": "s3.2",
+        "slide_index": 2,
+        "start_ms": 54325,
+        "end_ms": 59000,
+        "text": "The client must reuse the key until the upload is resolved."
+       },
+       {
+        "kind": "speech",
+        "id": "s3.3",
+        "slide_index": 2,
+        "start_ms": 59700,
+        "end_ms": 63527,
+        "text": "If a duplicate request arrives, we return the existing record."
+       },
+       {
+        "kind": "speech",
+        "id": "s3.4",
+        "slide_index": 2,
+        "start_ms": 63527,
+        "end_ms": 70800,
+        "text": "We will test that path by dropping the acknowledgement and verifying that both requests point to the same photo."
+       }
+      ]
+     },
+     {
+      "id": "explanation_depth",
+      "label": "Explanation depth",
+      "maximum_points": 35,
+      "level": "competent",
+      "anchor": "Suitable explanations or examples establish meaning",
+      "points": 23.33,
+      "reason": "You explain how repeated requests return the same record and describe a test, but do not state the practical benefit for volunteers.",
+      "next_level": "Add a brief plain-language link between reusing the key and preventing an upload retry from creating another photo record.",
+      "evidence": [
+       {
+        "kind": "speech",
+        "id": "s3.3",
+        "slide_index": 2,
+        "start_ms": 59700,
+        "end_ms": 63527,
+        "text": "If a duplicate request arrives, we return the existing record."
+       },
+       {
+        "kind": "speech",
+        "id": "s3.4",
+        "slide_index": 2,
+        "start_ms": 63527,
+        "end_ms": 70800,
+        "text": "We will test that path by dropping the acknowledgement and verifying that both requests point to the same photo."
+       }
+      ]
+     },
+     {
+      "id": "clarity_relevance",
+      "label": "Clarity and relevance",
+      "maximum_points": 25,
+      "level": "competent",
+      "anchor": "Clear, relevant expression supports understanding",
+      "points": 16.67,
+      "reason": "The steps are concise and relevant. The technical phrase “idempotency key” may be unclear to volunteers without a brief plain-language explanation.",
+      "next_level": "Explain “idempotency key” in everyday terms while keeping the retry and test steps concise.",
+      "evidence": [
+       {
+        "kind": "speech",
+        "id": "s3.1",
+        "slide_index": 2,
+        "start_ms": 47100,
+        "end_ms": 54325,
+        "text": "We will add an idempotency key to the request and persist the first response against that key."
+       }
+      ]
+     }
+    ],
+    "must_cover": [],
+    "strength": {
+     "text": "The test connects the failure scenario to a concrete check: both requests point to the same photo.",
+     "evidence": [
+      {
+       "kind": "speech",
+       "id": "s3.4",
+       "slide_index": 2,
+       "start_ms": 63527,
+       "end_ms": 70800,
+       "text": "We will test that path by dropping the acknowledgement and verifying that both requests point to the same photo."
+      }
+     ]
+    },
+    "improvements": [
+     {
+      "criterion": "explanation_depth",
+      "headline": "Explain the benefit",
+      "explanation": [
+       "The slide describes the retry behavior, but you do not state why it matters to volunteers."
+      ],
+      "example": "Reusing the key means a retry won’t create a second photo record.",
+      "steps": [
+       "Add the practical benefit after describing key reuse."
+      ],
+      "over_limit": [
+       "explanation.0"
+      ],
+      "problem": "The slide describes the retry behavior, but you do not state why it matters to volunteers.",
+      "action": "Add the practical benefit after describing key reuse.",
+      "evidence": [
+       {
+        "kind": "speech",
+        "id": "s3.2",
+        "slide_index": 2,
+        "start_ms": 54325,
+        "end_ms": 59000,
+        "text": "The client must reuse the key until the upload is resolved."
+       }
+      ],
+      "gain_slide_points": 11.7,
+      "gain_overall_points": 2.7
+     },
+     {
+      "criterion": "clarity_relevance",
+      "headline": "Define the key",
+      "explanation": [
+       "“Idempotency key” is technical language for this audience.",
+       "The slide says “request key”; explain it in everyday terms."
+      ],
+      "example": "We attach the same upload ID to each retry so it counts as one upload.",
+      "steps": [
+       "Replace or briefly define the technical term."
+      ],
+      "over_limit": [],
+      "problem": "“Idempotency key” is technical language for this audience. The slide says “request key”; explain it in everyday terms.",
+      "action": "Replace or briefly define the technical term.",
+      "evidence": [
+       {
+        "kind": "speech",
+        "id": "s3.1",
+        "slide_index": 2,
+        "start_ms": 47100,
+        "end_ms": 54325,
+        "text": "We will add an idempotency key to the request and persist the first response against that key."
+       }
+      ],
+      "gain_slide_points": 8.3,
+      "gain_overall_points": 1.9
+     }
+    ],
+    "score": 80,
+    "level": "competent"
+   }
+  },
+  "whole": {
+   "status": "scored",
+   "criteria": [
+    {
+     "id": "structure",
+     "label": "Structure",
+     "maximum_points": 25,
+     "level": "competent",
+     "anchor": "Purpose, organization and takeaway are clear",
+     "points": 16.67,
+     "reason": "The opening states the problem and purpose, and the conclusion gives the planned fix and how it will be tested.",
+     "next_level": "Make the final takeaway explicitly restate what volunteers can expect to change.",
+     "evidence": [
+      {
+       "kind": "speech",
+       "id": "s1.1",
+       "slide_index": 0,
+       "start_ms": 700,
+       "end_ms": 6933,
+       "text": "If you have used the event photo app, you may have seen the same photo appear twice."
+      },
+      {
+       "kind": "speech",
+       "id": "s1.3",
+       "slide_index": 0,
+       "start_ms": 11300,
+       "end_ms": 17320,
+       "text": "I will explain the failure sequence and the change we are making before the next volunteer event."
+      },
+      {
+       "kind": "speech",
+       "id": "s3.4",
+       "slide_index": 2,
+       "start_ms": 63527,
+       "end_ms": 70800,
+       "text": "We will test that path by dropping the acknowledgement and verifying that both requests point to the same photo."
+      }
+     ]
+    },
+    {
+     "id": "coherence",
+     "label": "Coherence",
+     "maximum_points": 25,
+     "level": "competent",
+     "anchor": "Ideas and transitions form a logical sequence",
+     "points": 16.67,
+     "reason": "The talk moves logically from the duplicate, through its cause, to the proposed fix and test.",
+     "next_level": "Use brief signposts to make the shift from the failure sequence to the solution explicit.",
+     "evidence": [
+      {
+       "kind": "speech",
+       "id": "s2.1",
+       "slide_index": 1,
+       "start_ms": 21200,
+       "end_ms": 27716,
+       "text": "The client submits the request, the server commits the photo record, and then the acknowledgement gets lost."
+      },
+      {
+       "kind": "speech",
+       "id": "s2.4",
+       "slide_index": 1,
+       "start_ms": 38114,
+       "end_ms": 45400,
+       "text": "That is how a single user action produces two records even though the file contents are identical."
+      },
+      {
+       "kind": "speech",
+       "id": "s3.1",
+       "slide_index": 2,
+       "start_ms": 47100,
+       "end_ms": 54325,
+       "text": "We will add an idempotency key to the request and persist the first response against that key."
+      },
+      {
+       "kind": "speech",
+       "id": "s3.4",
+       "slide_index": 2,
+       "start_ms": 63527,
+       "end_ms": 70800,
+       "text": "We will test that path by dropping the acknowledgement and verifying that both requests point to the same photo."
+      }
+     ]
+    },
+    {
+     "id": "audience_suitability",
+     "label": "Audience suitability",
+     "maximum_points": 25,
+     "level": "emerging",
+     "anchor": "Consequential assumptions remain unexplained",
+     "points": 8.33,
+     "reason": "The event-app example grounds the issue, but several software terms are left unexplained for first-year volunteers.",
+     "next_level": "Explain terms such as “endpoint” and “idempotency key” in everyday language.",
+     "evidence": [
+      {
+       "kind": "speech",
+       "id": "s1.1",
+       "slide_index": 0,
+       "start_ms": 700,
+       "end_ms": 6933,
+       "text": "If you have used the event photo app, you may have seen the same photo appear twice."
+      },
+      {
+       "kind": "speech",
+       "id": "s2.3",
+       "slide_index": 1,
+       "start_ms": 33400,
+       "end_ms": 38114,
+       "text": "The upload endpoint currently processes that retry as a new write."
+      },
+      {
+       "kind": "speech",
+       "id": "s3.1",
+       "slide_index": 2,
+       "start_ms": 47100,
+       "end_ms": 54325,
+       "text": "We will add an idempotency key to the request and persist the first response against that key."
+      }
+     ]
+    },
+    {
+     "id": "delivery",
+     "label": "Delivery",
+     "maximum_points": 25,
+     "level": "competent",
+     "anchor": "Continuity and time allocation support understanding",
+     "points": 16.67,
+     "reason": "The speech stays close to its 75-second target with comfortable pacing and balanced slide timing.",
+     "next_level": "Keep the steady timing while allowing a moment to explain the key technical terms.",
+     "evidence": [
+      {
+       "kind": "speech",
+       "id": "s2.2",
+       "slide_index": 1,
+       "start_ms": 27716,
+       "end_ms": 32700,
+       "text": "From the client side this looks like a failed request, so it retries."
+      },
+      {
+       "kind": "measurement",
+       "id": "m:time",
+       "text": "Total time vs required time (seconds)"
+      },
+      {
+       "kind": "measurement",
+       "id": "m:pace",
+       "text": "Speaking rate over speaking time"
+      },
+      {
+       "kind": "measurement",
+       "id": "m:slide_timing",
+       "text": "Seconds spent per slide vs suggested allocation"
+      }
+     ]
+    }
+   ],
+   "top_priorities": [
+    {
+     "headline": "Explain the key",
+     "explanation": [
+      "On slide 3, “idempotency key” is not explained for nontechnical volunteers.",
+      "They need to understand how reusing it prevents another photo record."
+     ],
+     "example": "The app reuses one request number, so a retry returns the same photo instead of creating another.",
+     "steps": [
+      "Define the key in everyday language.",
+      "Connect it directly to the duplicate-photo problem."
+     ],
+     "over_limit": [
+      "example"
+     ],
+     "problem": "On slide 3, “idempotency key” is not explained for nontechnical volunteers. They need to understand how reusing it prevents another photo record.",
+     "action": "Define the key in everyday language. Connect it directly to the duplicate-photo problem.",
+     "title": "Explain the key",
+     "why": "On slide 3, “idempotency key” is not explained for nontechnical volunteers. They need to understand how reusing it prevents another photo record.",
+     "slide_index": 2
+    },
+    {
+     "headline": "Unpack server terms",
+     "explanation": [
+      "On slide 2, “endpoint” and “new write” assume software knowledge.",
+      "The request sequence is clear, but those terms may obscure the cause."
+     ],
+     "example": "The app sends the upload again, and the system currently saves it as a second photo.",
+     "steps": [
+      "Replace jargon with familiar app actions.",
+      "Keep the lost acknowledgement and retry sequence."
+     ],
+     "over_limit": [],
+     "problem": "On slide 2, “endpoint” and “new write” assume software knowledge. The request sequence is clear, but those terms may obscure the cause.",
+     "action": "Replace jargon with familiar app actions. Keep the lost acknowledgement and retry sequence.",
+     "title": "Unpack server terms",
+     "why": "On slide 2, “endpoint” and “new write” assume software knowledge. The request sequence is clear, but those terms may obscure the cause.",
+     "slide_index": 1
+    }
+   ],
+   "summary": "The rehearsal has a clear problem-to-solution sequence and fits the target time. The main opportunity is to translate the software terminology so first-year volunteers can follow why the retry creates a duplicate and how the fix prevents it.",
+   "score": 58,
+   "level": "competent"
+  },
+  "scores": {
+   "overall": 75,
+   "overall_level": "competent",
+   "slide_average": 82.8,
+   "whole": 58,
+   "withheld": []
+  }
+ }
+}

@@ -1,0 +1,723 @@
+{
+ "case": "05-garden",
+ "title": "Watering the courtyard garden",
+ "pass": 1,
+ "seconds": 5.6,
+ "usage": {
+  "input_tokens": 7624,
+  "output_tokens": 3074,
+  "calls": 4
+ },
+ "scores": {
+  "overall": 55,
+  "overall_level": "competent",
+  "slide_average": 57.8,
+  "whole": 50,
+  "withheld": []
+ },
+ "result": {
+  "slides": {
+   "0": {
+    "status": "scored",
+    "criteria": [
+     {
+      "id": "essential_coverage",
+      "label": "Essential coverage",
+      "maximum_points": 40,
+      "level": "competent",
+      "anchor": "Essential meaning communicated appropriately",
+      "points": 26.67,
+      "reason": "You establish the Sunday coverage problem and the decision needed, but omit that two volunteers currently cover Saturday.",
+      "next_level": "State that two volunteers currently cover Saturday, then connect that existing coverage to the Sunday decision.",
+      "evidence": [
+       {
+        "kind": "speech",
+        "id": "s1.1",
+        "slide_index": 0,
+        "start_ms": 700,
+        "end_ms": 5016,
+        "text": "The courtyard beds have a Saturday team, but our Sunday schedule keeps changing."
+       },
+       {
+        "kind": "speech",
+        "id": "s1.2",
+        "slide_index": 0,
+        "start_ms": 5016,
+        "end_ms": 9000,
+        "text": "Today we need to agree who will check the beds on Sundays."
+       }
+      ]
+     },
+     {
+      "id": "explanation_depth",
+      "label": "Explanation depth",
+      "maximum_points": 35,
+      "level": "competent",
+      "anchor": "Suitable explanations or examples establish meaning",
+      "points": 23.33,
+      "reason": "You explain that the four-weekend log is intended to show which day needs more coverage, giving a clear reason for the review.",
+      "next_level": "Briefly connect the log’s findings to the Sunday rota decision on this slide.",
+      "evidence": [
+       {
+        "kind": "speech",
+        "id": "s1.3",
+        "slide_index": 0,
+        "start_ms": 9900,
+        "end_ms": 16600,
+        "text": "We logged the last four weekends so we could see which day actually needs more coverage."
+       }
+      ]
+     },
+     {
+      "id": "clarity_relevance",
+      "label": "Clarity and relevance",
+      "maximum_points": 25,
+      "level": "advanced",
+      "anchor": "Precise, economical expression consistently aids understanding",
+      "points": 25.0,
+      "reason": "Each sentence is concise and relevant, moving clearly from the changing Sunday schedule to the decision and its context.",
+      "next_level": "",
+      "evidence": [
+       {
+        "kind": "speech",
+        "id": "s1.1",
+        "slide_index": 0,
+        "start_ms": 700,
+        "end_ms": 5016,
+        "text": "The courtyard beds have a Saturday team, but our Sunday schedule keeps changing."
+       },
+       {
+        "kind": "speech",
+        "id": "s1.2",
+        "slide_index": 0,
+        "start_ms": 5016,
+        "end_ms": 9000,
+        "text": "Today we need to agree who will check the beds on Sundays."
+       },
+       {
+        "kind": "speech",
+        "id": "s1.3",
+        "slide_index": 0,
+        "start_ms": 9900,
+        "end_ms": 16600,
+        "text": "We logged the last four weekends so we could see which day actually needs more coverage."
+       }
+      ]
+     }
+    ],
+    "must_cover": [],
+    "strength": {
+     "text": "You make the decision needed today explicit.",
+     "evidence": [
+      {
+       "kind": "speech",
+       "id": "s1.2",
+       "slide_index": 0,
+       "start_ms": 5016,
+       "end_ms": 9000,
+       "text": "Today we need to agree who will check the beds on Sundays."
+      }
+     ]
+    },
+    "improvements": [
+     {
+      "criterion": "essential_coverage",
+      "headline": "Name Saturday count",
+      "explanation": [
+       "The slide says two volunteers cover Saturday; “a Saturday team” leaves the number unstated."
+      ],
+      "example": "Two volunteers cover Saturdays, but Sunday coverage keeps changing; today we need to agree on a Sunday rota.",
+      "steps": [
+       "State the Saturday volunteer count.",
+       "Link it to the Sunday decision."
+      ],
+      "over_limit": [
+       "explanation.0",
+       "example"
+      ],
+      "problem": "The slide says two volunteers cover Saturday; “a Saturday team” leaves the number unstated.",
+      "action": "State the Saturday volunteer count. Link it to the Sunday decision.",
+      "evidence": [
+       {
+        "kind": "speech",
+        "id": "s1.1",
+        "slide_index": 0,
+        "start_ms": 700,
+        "end_ms": 5016,
+        "text": "The courtyard beds have a Saturday team, but our Sunday schedule keeps changing."
+       }
+      ],
+      "gain_slide_points": 13.3,
+      "gain_overall_points": 3.1
+     }
+    ],
+    "score": 75,
+    "level": "competent"
+   },
+   "1": {
+    "status": "scored",
+    "criteria": [
+     {
+      "id": "essential_coverage",
+      "label": "Essential coverage",
+      "maximum_points": 40,
+      "level": "emerging",
+      "anchor": "Partial meaning with consequential gaps",
+      "points": 13.33,
+      "reason": "You give the Saturday count and eventually correct the Sunday count, but first say two missed Sundays and omit that the log covers four weekends.",
+      "next_level": "State that the log covers four weekends, then give the correct counts: three missed Sunday checks and one missed Saturday check.",
+      "evidence": [
+       {
+        "kind": "speech",
+        "id": "s2.1",
+        "slide_index": 1,
+        "start_ms": 17900,
+        "end_ms": 22007,
+        "text": "The log shows one missed Saturday check and two missed Sunday checks."
+       },
+       {
+        "kind": "speech",
+        "id": "s2.3",
+        "slide_index": 1,
+        "start_ms": 45500,
+        "end_ms": 49625,
+        "text": "Looking at the log again, I see three missed Sunday checks."
+       },
+       {
+        "kind": "speech",
+        "id": "s2.4",
+        "slide_index": 1,
+        "start_ms": 49625,
+        "end_ms": 53000,
+        "text": "The Saturday count is one, as I said before."
+       }
+      ]
+     },
+     {
+      "id": "explanation_depth",
+      "label": "Explanation depth",
+      "maximum_points": 35,
+      "level": "competent",
+      "anchor": "Suitable explanations or examples establish meaning",
+      "points": 23.33,
+      "reason": "You connect the missed checks to a rota decision by recommending that Sunday change first.",
+      "next_level": "Explain why the Sunday misses make changing Sunday the priority, using the corrected count.",
+      "evidence": [
+       {
+        "kind": "speech",
+        "id": "s2.2",
+        "slide_index": 1,
+        "start_ms": 22007,
+        "end_ms": 26800,
+        "text": "That is why I would leave Saturday as it is and change Sunday first."
+       }
+      ]
+     },
+     {
+      "id": "clarity_relevance",
+      "label": "Clarity and relevance",
+      "maximum_points": 25,
+      "level": "emerging",
+      "anchor": "Recurring friction obscures the message",
+      "points": 8.33,
+      "reason": "The initial Sunday count conflicts with your later correction, and the Saturday count is repeated without adding information.",
+      "next_level": "Give the corrected counts once, then state the Sunday recommendation without repeating the Saturday count.",
+      "evidence": [
+       {
+        "kind": "speech",
+        "id": "s2.1",
+        "slide_index": 1,
+        "start_ms": 17900,
+        "end_ms": 22007,
+        "text": "The log shows one missed Saturday check and two missed Sunday checks."
+       },
+       {
+        "kind": "speech",
+        "id": "s2.3",
+        "slide_index": 1,
+        "start_ms": 45500,
+        "end_ms": 49625,
+        "text": "Looking at the log again, I see three missed Sunday checks."
+       },
+       {
+        "kind": "speech",
+        "id": "s2.4",
+        "slide_index": 1,
+        "start_ms": 49625,
+        "end_ms": 53000,
+        "text": "The Saturday count is one, as I said before."
+       }
+      ]
+     }
+    ],
+    "must_cover": [],
+    "strength": {
+     "text": "You link the log to a practical rota choice by identifying Sunday as the first change to make.",
+     "evidence": [
+      {
+       "kind": "speech",
+       "id": "s2.2",
+       "slide_index": 1,
+       "start_ms": 22007,
+       "end_ms": 26800,
+       "text": "That is why I would leave Saturday as it is and change Sunday first."
+      }
+     ]
+    },
+    "improvements": [
+     {
+      "criterion": "essential_coverage",
+      "headline": "Include the full log",
+      "explanation": [
+       "The slide says four weekends were observed; you do not mention that.",
+       "Your first Sunday count is two, then you correct it to three."
+      ],
+      "example": "Across four weekends, there were three missed Sunday checks and one missed Saturday check.",
+      "steps": [
+       "State the four-week observation period.",
+       "Give the corrected counts once."
+      ],
+      "over_limit": [],
+      "problem": "The slide says four weekends were observed; you do not mention that. Your first Sunday count is two, then you correct it to three.",
+      "action": "State the four-week observation period. Give the corrected counts once.",
+      "evidence": [
+       {
+        "kind": "speech",
+        "id": "s2.1",
+        "slide_index": 1,
+        "start_ms": 17900,
+        "end_ms": 22007,
+        "text": "The log shows one missed Saturday check and two missed Sunday checks."
+       }
+      ],
+      "gain_slide_points": 13.3,
+      "gain_overall_points": 3.1
+     },
+     {
+      "criterion": "clarity_relevance",
+      "headline": "Avoid repetition",
+      "explanation": [
+       "You repeat the Saturday count after already stating it.",
+       "That repetition adds no new information to the log summary."
+      ],
+      "example": "The log shows one missed Saturday check and three missed Sunday checks.",
+      "steps": [
+       "Combine the counts in one sentence.",
+       "Move directly to the rota implication."
+      ],
+      "over_limit": [],
+      "problem": "You repeat the Saturday count after already stating it. That repetition adds no new information to the log summary.",
+      "action": "Combine the counts in one sentence. Move directly to the rota implication.",
+      "evidence": [
+       {
+        "kind": "speech",
+        "id": "s2.4",
+        "slide_index": 1,
+        "start_ms": 49625,
+        "end_ms": 53000,
+        "text": "The Saturday count is one, as I said before."
+       }
+      ],
+      "gain_slide_points": 8.3,
+      "gain_overall_points": 1.9
+     }
+    ],
+    "score": 45,
+    "level": "emerging"
+   },
+   "2": {
+    "status": "scored",
+    "criteria": [
+     {
+      "id": "essential_coverage",
+      "label": "Essential coverage",
+      "maximum_points": 40,
+      "level": "emerging",
+      "anchor": "Partial meaning with consequential gaps",
+      "points": 13.33,
+      "reason": "The rota and meeting review are clear, but recording coverage in the shared log is not stated.",
+      "next_level": "Say explicitly that volunteers should record whether each Sunday was covered in the shared log.",
+      "evidence": [
+       {
+        "kind": "speech",
+        "id": "s3.2",
+        "slide_index": 2,
+        "start_ms": 32582,
+        "end_ms": 39100,
+        "text": "Both people can see the shared log, and one can swap in if the other cannot make it."
+       },
+       {
+        "kind": "speech",
+        "id": "s3.6",
+        "slide_index": 2,
+        "start_ms": 61119,
+        "end_ms": 65300,
+        "text": "At the next meeting we can check whether each Sunday was covered."
+       }
+      ]
+     },
+     {
+      "id": "explanation_depth",
+      "label": "Explanation depth",
+      "maximum_points": 35,
+      "level": "competent",
+      "anchor": "Suitable explanations or examples establish meaning",
+      "points": 23.33,
+      "reason": "You explain the two-person arrangement with a backup option and describe what the group will review.",
+      "next_level": "Connect the shared log to the meeting review by explaining that it will show which Sundays were covered.",
+      "evidence": [
+       {
+        "kind": "speech",
+        "id": "s3.2",
+        "slide_index": 2,
+        "start_ms": 32582,
+        "end_ms": 39100,
+        "text": "Both people can see the shared log, and one can swap in if the other cannot make it."
+       },
+       {
+        "kind": "speech",
+        "id": "s3.6",
+        "slide_index": 2,
+        "start_ms": 61119,
+        "end_ms": 65300,
+        "text": "At the next meeting we can check whether each Sunday was covered."
+       }
+      ]
+     },
+     {
+      "id": "clarity_relevance",
+      "label": "Clarity and relevance",
+      "maximum_points": 25,
+      "level": "competent",
+      "anchor": "Clear, relevant expression supports understanding",
+      "points": 16.67,
+      "reason": "The proposal and request to choose a slot are clear, though the return to weekend numbers briefly interrupts the flow.",
+      "next_level": "Keep the explanation focused on the rota and move directly from the proposal to choosing a slot.",
+      "evidence": [
+       {
+        "kind": "speech",
+        "id": "s3.3",
+        "slide_index": 2,
+        "start_ms": 39900,
+        "end_ms": 44200,
+        "text": "Actually, let me go back to the weekend numbers before we decide."
+       },
+       {
+        "kind": "speech",
+        "id": "s3.5",
+        "slide_index": 2,
+        "start_ms": 58680,
+        "end_ms": 61119,
+        "text": "Please pick a slot before you leave."
+       }
+      ]
+     }
+    ],
+    "must_cover": [],
+    "strength": {
+     "text": "You give a practical reason for having two volunteers: one can cover if the other cannot attend.",
+     "evidence": [
+      {
+       "kind": "speech",
+       "id": "s3.2",
+       "slide_index": 2,
+       "start_ms": 32582,
+       "end_ms": 39100,
+       "text": "Both people can see the shared log, and one can swap in if the other cannot make it."
+      }
+     ]
+    },
+    "improvements": [
+     {
+      "criterion": "essential_coverage",
+      "headline": "State the log task",
+      "explanation": [
+       "You mention the shared log, but not recording coverage there.",
+       "The slide asks volunteers to record coverage in the log."
+      ],
+      "example": "After each Sunday, please record in the shared log whether we had coverage.",
+      "steps": [
+       "Name what volunteers should record.",
+       "Link the log to the meeting review."
+      ],
+      "over_limit": [],
+      "problem": "You mention the shared log, but not recording coverage there. The slide asks volunteers to record coverage in the log.",
+      "action": "Name what volunteers should record. Link the log to the meeting review.",
+      "evidence": [
+       {
+        "kind": "speech",
+        "id": "s3.2",
+        "slide_index": 2,
+        "start_ms": 32582,
+        "end_ms": 39100,
+        "text": "Both people can see the shared log, and one can swap in if the other cannot make it."
+       }
+      ],
+      "gain_slide_points": 13.3,
+      "gain_overall_points": 3.1
+     },
+     {
+      "criterion": "clarity_relevance",
+      "headline": "Skip the detour",
+      "explanation": [
+       "You return to the weekend numbers before finishing this rota proposal.",
+       "That aside briefly interrupts the move from proposal to decision."
+      ],
+      "example": "For the next four Sundays, let’s try two volunteers and review coverage at our next meeting.",
+      "steps": [
+       "Finish the rota proposal before referring back.",
+       "Move directly to choosing a slot."
+      ],
+      "over_limit": [],
+      "problem": "You return to the weekend numbers before finishing this rota proposal. That aside briefly interrupts the move from proposal to decision.",
+      "action": "Finish the rota proposal before referring back. Move directly to choosing a slot.",
+      "evidence": [
+       {
+        "kind": "speech",
+        "id": "s3.3",
+        "slide_index": 2,
+        "start_ms": 39900,
+        "end_ms": 44200,
+        "text": "Actually, let me go back to the weekend numbers before we decide."
+       }
+      ],
+      "gain_slide_points": 8.3,
+      "gain_overall_points": 1.9
+     }
+    ],
+    "score": 53,
+    "level": "competent"
+   }
+  },
+  "whole": {
+   "status": "scored",
+   "criteria": [
+    {
+     "id": "structure",
+     "label": "Structure",
+     "maximum_points": 25,
+     "level": "competent",
+     "anchor": "Purpose, organization and takeaway are clear",
+     "points": 16.67,
+     "reason": "You state the purpose, explain the plan, and end with a clear action and follow-up.",
+     "next_level": "Open and close with a stronger link that reinforces why the rota matters.",
+     "evidence": [
+      {
+       "kind": "speech",
+       "id": "s1.2",
+       "slide_index": 0,
+       "start_ms": 5016,
+       "end_ms": 9000,
+       "text": "Today we need to agree who will check the beds on Sundays."
+      },
+      {
+       "kind": "speech",
+       "id": "s3.5",
+       "slide_index": 2,
+       "start_ms": 58680,
+       "end_ms": 61119,
+       "text": "Please pick a slot before you leave."
+      },
+      {
+       "kind": "speech",
+       "id": "s3.6",
+       "slide_index": 2,
+       "start_ms": 61119,
+       "end_ms": 65300,
+       "text": "At the next meeting we can check whether each Sunday was covered."
+      }
+     ]
+    },
+    {
+     "id": "coherence",
+     "label": "Coherence",
+     "maximum_points": 25,
+     "level": "emerging",
+     "anchor": "Unexplained jumps interrupt connections",
+     "points": 8.33,
+     "reason": "The recommendation follows from the log, but you interrupt it to revisit the numbers and revise the Sunday count.",
+     "next_level": "Resolve the log figures before presenting the recommendation, then move directly to the rota and decision.",
+     "evidence": [
+      {
+       "kind": "speech",
+       "id": "s2.1",
+       "slide_index": 1,
+       "start_ms": 17900,
+       "end_ms": 22007,
+       "text": "The log shows one missed Saturday check and two missed Sunday checks."
+      },
+      {
+       "kind": "speech",
+       "id": "s3.3",
+       "slide_index": 2,
+       "start_ms": 39900,
+       "end_ms": 44200,
+       "text": "Actually, let me go back to the weekend numbers before we decide."
+      },
+      {
+       "kind": "speech",
+       "id": "s2.3",
+       "slide_index": 1,
+       "start_ms": 45500,
+       "end_ms": 49625,
+       "text": "Looking at the log again, I see three missed Sunday checks."
+      },
+      {
+       "kind": "speech",
+       "id": "s3.4",
+       "slide_index": 2,
+       "start_ms": 54500,
+       "end_ms": 58680,
+       "text": "So the proposed change is Sunday coverage for the next four weekends."
+      }
+     ]
+    },
+    {
+     "id": "audience_suitability",
+     "label": "Audience suitability",
+     "maximum_points": 25,
+     "level": "competent",
+     "anchor": "Context and terminology suit the supplied audience",
+     "points": 16.67,
+     "reason": "You use familiar garden-team terms and explain how the shared log and swapping support volunteers.",
+     "next_level": "Clarify who will record coverage and how volunteers should choose or swap a slot.",
+     "evidence": [
+      {
+       "kind": "speech",
+       "id": "s1.1",
+       "slide_index": 0,
+       "start_ms": 700,
+       "end_ms": 5016,
+       "text": "The courtyard beds have a Saturday team, but our Sunday schedule keeps changing."
+      },
+      {
+       "kind": "speech",
+       "id": "s3.2",
+       "slide_index": 2,
+       "start_ms": 32582,
+       "end_ms": 39100,
+       "text": "Both people can see the shared log, and one can swap in if the other cannot make it."
+      },
+      {
+       "kind": "speech",
+       "id": "s3.5",
+       "slide_index": 2,
+       "start_ms": 58680,
+       "end_ms": 61119,
+       "text": "Please pick a slot before you leave."
+      }
+     ]
+    },
+    {
+     "id": "delivery",
+     "label": "Delivery",
+     "maximum_points": 25,
+     "level": "emerging",
+     "anchor": "Supported disruptions sometimes impede understanding",
+     "points": 8.33,
+     "reason": "The pace and total time fit the target, but the return to slide 2 disrupts the flow; slide 3 also takes longer than its suggested share.",
+     "next_level": "Verify the figures beforehand and keep the final slide focused so the recommendation and signup have room.",
+     "evidence": [
+      {
+       "kind": "speech",
+       "id": "s3.3",
+       "slide_index": 2,
+       "start_ms": 39900,
+       "end_ms": 44200,
+       "text": "Actually, let me go back to the weekend numbers before we decide."
+      },
+      {
+       "kind": "speech",
+       "id": "s2.3",
+       "slide_index": 1,
+       "start_ms": 45500,
+       "end_ms": 49625,
+       "text": "Looking at the log again, I see three missed Sunday checks."
+      },
+      {
+       "kind": "measurement",
+       "id": "m:time",
+       "text": "Total time vs required time (seconds)"
+      },
+      {
+       "kind": "measurement",
+       "id": "m:pace",
+       "text": "Speaking rate over speaking time"
+      },
+      {
+       "kind": "measurement",
+       "id": "m:slide_timing",
+       "text": "Seconds spent per slide vs suggested allocation"
+      }
+     ]
+    }
+   ],
+   "top_priorities": [
+    {
+     "headline": "Settle the counts",
+     "explanation": [
+      "Slide 2 first says two missed Sundays, then revises the count to three.",
+      "Returning from slide 3 makes the recommendation harder to follow."
+     ],
+     "example": "The log shows three missed Sunday checks and one missed Saturday check.",
+     "steps": [
+      "Verify the log before rehearsing.",
+      "Present the final counts once."
+     ],
+     "over_limit": [],
+     "problem": "Slide 2 first says two missed Sundays, then revises the count to three. Returning from slide 3 makes the recommendation harder to follow.",
+     "action": "Verify the log before rehearsing. Present the final counts once.",
+     "title": "Settle the counts",
+     "why": "Slide 2 first says two missed Sundays, then revises the count to three. Returning from slide 3 makes the recommendation harder to follow.",
+     "slide_index": 1
+    },
+    {
+     "headline": "Keep the sequence",
+     "explanation": [
+      "On slide 3, you pause the rota proposal to revisit slide 2.",
+      "This backward jump interrupts the decision volunteers need to make."
+     ],
+     "example": "With Sunday checks missed most often, let's try two people each Sunday for a month.",
+     "steps": [
+      "Finish the evidence before proposing the rota.",
+      "Move from proposal directly to signup."
+     ],
+     "over_limit": [],
+     "problem": "On slide 3, you pause the rota proposal to revisit slide 2. This backward jump interrupts the decision volunteers need to make.",
+     "action": "Finish the evidence before proposing the rota. Move from proposal directly to signup.",
+     "title": "Keep the sequence",
+     "why": "On slide 3, you pause the rota proposal to revisit slide 2. This backward jump interrupts the decision volunteers need to make.",
+     "slide_index": 2
+    },
+    {
+     "headline": "Tighten the close",
+     "explanation": [
+      "Slide 3 takes 30.1 seconds against a 23-second suggestion.",
+      "The close includes the proposal, signup, and follow-up, so keep each concise."
+     ],
+     "example": "Choose a Sunday slot today; at our next meeting, we'll check coverage.",
+     "steps": [
+      "Rehearse the final slide to its time share.",
+      "Keep the signup and follow-up brief."
+     ],
+     "over_limit": [],
+     "problem": "Slide 3 takes 30.1 seconds against a 23-second suggestion. The close includes the proposal, signup, and follow-up, so keep each concise.",
+     "action": "Rehearse the final slide to its time share. Keep the signup and follow-up brief.",
+     "title": "Tighten the close",
+     "why": "Slide 3 takes 30.1 seconds against a 23-second suggestion. The close includes the proposal, signup, and follow-up, so keep each concise.",
+     "slide_index": 2
+    }
+   ],
+   "summary": "You give volunteers a clear purpose, a practical Sunday proposal, and a concrete next step. The changing Sunday count and return to the log interrupt the flow; confirm the figures first, then deliver the recommendation and signup in sequence.",
+   "score": 50,
+   "level": "competent"
+  },
+  "scores": {
+   "overall": 55,
+   "overall_level": "competent",
+   "slide_average": 57.8,
+   "whole": 50,
+   "withheld": []
+  }
+ }
+}

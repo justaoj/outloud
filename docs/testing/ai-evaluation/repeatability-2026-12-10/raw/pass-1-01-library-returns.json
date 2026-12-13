@@ -1,0 +1,749 @@
+{
+ "case": "01-library-returns",
+ "title": "A second library return point",
+ "pass": 1,
+ "seconds": 7.8,
+ "usage": {
+  "input_tokens": 7657,
+  "output_tokens": 2922,
+  "calls": 4
+ },
+ "scores": {
+  "overall": 76,
+  "overall_level": "competent",
+  "slide_average": 76.7,
+  "whole": 75,
+  "withheld": []
+ },
+ "result": {
+  "slides": {
+   "0": {
+    "status": "scored",
+    "criteria": [
+     {
+      "id": "essential_coverage",
+      "label": "Essential coverage",
+      "maximum_points": 40,
+      "level": "advanced",
+      "anchor": "Essential meaning communicated with effective prioritization",
+      "points": 40.0,
+      "reason": "You frame the night-return problem, the two-week residence hall trial, and the request for one more month, prioritizing the slide’s central decision.",
+      "next_level": "",
+      "evidence": [
+       {
+        "kind": "speech",
+        "id": "s1.1",
+        "slide_index": 0,
+        "start_ms": 900,
+        "end_ms": 3946,
+        "text": "Should we keep a book return bin at the residence hall?"
+       },
+       {
+        "kind": "speech",
+        "id": "s1.2",
+        "slide_index": 0,
+        "start_ms": 3946,
+        "end_ms": 8100,
+        "text": "Right now, anyone returning a book at night has to walk to the main library."
+       },
+       {
+        "kind": "speech",
+        "id": "s1.3",
+        "slide_index": 0,
+        "start_ms": 8800,
+        "end_ms": 12591,
+        "text": "We tried a second drop off point for two weeks."
+       },
+       {
+        "kind": "speech",
+        "id": "s1.4",
+        "slide_index": 0,
+        "start_ms": 12591,
+        "end_ms": 17900,
+        "text": "I will show what changed and why I am asking for one more month."
+       }
+      ]
+     },
+     {
+      "id": "explanation_depth",
+      "label": "Explanation depth",
+      "maximum_points": 35,
+      "level": "competent",
+      "anchor": "Suitable explanations or examples establish meaning",
+      "points": 23.33,
+      "reason": "You explain the inconvenience behind the proposal and establish that a trial has taken place, but do not yet connect those facts to why an extension is warranted.",
+      "next_level": "Connect the long walk and the two-week trial to the reason you want the council to extend the pilot.",
+      "evidence": [
+       {
+        "kind": "speech",
+        "id": "s1.2",
+        "slide_index": 0,
+        "start_ms": 3946,
+        "end_ms": 8100,
+        "text": "Right now, anyone returning a book at night has to walk to the main library."
+       },
+       {
+        "kind": "speech",
+        "id": "s1.3",
+        "slide_index": 0,
+        "start_ms": 8800,
+        "end_ms": 12591,
+        "text": "We tried a second drop off point for two weeks."
+       },
+       {
+        "kind": "speech",
+        "id": "s1.4",
+        "slide_index": 0,
+        "start_ms": 12591,
+        "end_ms": 17900,
+        "text": "I will show what changed and why I am asking for one more month."
+       }
+      ]
+     },
+     {
+      "id": "clarity_relevance",
+      "label": "Clarity and relevance",
+      "maximum_points": 25,
+      "level": "advanced",
+      "anchor": "Precise, economical expression consistently aids understanding",
+      "points": 25.0,
+      "reason": "The opening question, concise problem statement, and preview keep the message focused on the pilot and the decision.",
+      "next_level": "",
+      "evidence": [
+       {
+        "kind": "speech",
+        "id": "s1.1",
+        "slide_index": 0,
+        "start_ms": 900,
+        "end_ms": 3946,
+        "text": "Should we keep a book return bin at the residence hall?"
+       },
+       {
+        "kind": "speech",
+        "id": "s1.2",
+        "slide_index": 0,
+        "start_ms": 3946,
+        "end_ms": 8100,
+        "text": "Right now, anyone returning a book at night has to walk to the main library."
+       },
+       {
+        "kind": "speech",
+        "id": "s1.3",
+        "slide_index": 0,
+        "start_ms": 8800,
+        "end_ms": 12591,
+        "text": "We tried a second drop off point for two weeks."
+       },
+       {
+        "kind": "speech",
+        "id": "s1.4",
+        "slide_index": 0,
+        "start_ms": 12591,
+        "end_ms": 17900,
+        "text": "I will show what changed and why I am asking for one more month."
+       }
+      ]
+     }
+    ],
+    "must_cover": [],
+    "strength": {
+     "text": "You state the nighttime access problem clearly, giving the proposed return point a relevant context.",
+     "evidence": [
+      {
+       "kind": "speech",
+       "id": "s1.2",
+       "slide_index": 0,
+       "start_ms": 3946,
+       "end_ms": 8100,
+       "text": "Right now, anyone returning a book at night has to walk to the main library."
+      }
+     ]
+    },
+    "improvements": [
+     {
+      "criterion": "explanation_depth",
+      "headline": "Link problem to request",
+      "explanation": [
+       "You explain the night walk, but not why it supports extending the pilot.",
+       "The decision asks for one more month."
+      ],
+      "example": "Since nighttime returns require a walk to the main library, one more month could help us assess the residence hall bin.",
+      "steps": [
+       "Connect the access problem to the extension request.",
+       "Preview what the extra month will help assess."
+      ],
+      "over_limit": [
+       "example"
+      ],
+      "problem": "You explain the night walk, but not why it supports extending the pilot. The decision asks for one more month.",
+      "action": "Connect the access problem to the extension request. Preview what the extra month will help assess.",
+      "evidence": [
+       {
+        "kind": "speech",
+        "id": "s1.2",
+        "slide_index": 0,
+        "start_ms": 3946,
+        "end_ms": 8100,
+        "text": "Right now, anyone returning a book at night has to walk to the main library."
+       }
+      ],
+      "gain_slide_points": 11.7,
+      "gain_overall_points": 2.7
+     }
+    ],
+    "score": 88,
+    "level": "advanced"
+   },
+   "1": {
+    "status": "scored",
+    "criteria": [
+     {
+      "id": "essential_coverage",
+      "label": "Essential coverage",
+      "maximum_points": 40,
+      "level": "competent",
+      "anchor": "Essential meaning communicated appropriately",
+      "points": 26.67,
+      "reason": "You gave the before and during averages and noted the comparison was short, covering the slide’s main meaning.",
+      "next_level": "State explicitly that the comparison used two weeks before and two weeks during the pilot.",
+      "evidence": [
+       {
+        "kind": "speech",
+        "id": "s2.1",
+        "slide_index": 1,
+        "start_ms": 19300,
+        "end_ms": 24760,
+        "text": "Before the bin went in, the library recorded about forty after hours returns per week."
+       },
+       {
+        "kind": "speech",
+        "id": "s2.2",
+        "slide_index": 1,
+        "start_ms": 24760,
+        "end_ms": 28400,
+        "text": "During the pilot, the two locations together averaged sixty two."
+       },
+       {
+        "kind": "speech",
+        "id": "s2.4",
+        "slide_index": 1,
+        "start_ms": 33314,
+        "end_ms": 40900,
+        "text": "Two weeks is a short comparison, though, and we did not check whether assignment deadlines also increased demand."
+       }
+      ]
+     },
+     {
+      "id": "explanation_depth",
+      "label": "Explanation depth",
+      "maximum_points": 35,
+      "level": "competent",
+      "anchor": "Suitable explanations or examples establish meaning",
+      "points": 23.33,
+      "reason": "You interpreted the increase as possibly making evening returns easier and noted short duration and deadline demand as limitations.",
+      "next_level": "Connect the short comparison and possible deadline demand to why the increase cannot yet be attributed to the extra location.",
+      "evidence": [
+       {
+        "kind": "speech",
+        "id": "s2.3",
+        "slide_index": 1,
+        "start_ms": 29100,
+        "end_ms": 33314,
+        "text": "That suggests the extra location may make evening returns easier."
+       },
+       {
+        "kind": "speech",
+        "id": "s2.4",
+        "slide_index": 1,
+        "start_ms": 33314,
+        "end_ms": 40900,
+        "text": "Two weeks is a short comparison, though, and we did not check whether assignment deadlines also increased demand."
+       }
+      ]
+     },
+     {
+      "id": "clarity_relevance",
+      "label": "Clarity and relevance",
+      "maximum_points": 25,
+      "level": "advanced",
+      "anchor": "Precise, economical expression consistently aids understanding",
+      "points": 25.0,
+      "reason": "The figures, cautious interpretation, and limitation are expressed concisely and stay focused on the pilot result.",
+      "next_level": "",
+      "evidence": [
+       {
+        "kind": "speech",
+        "id": "s2.1",
+        "slide_index": 1,
+        "start_ms": 19300,
+        "end_ms": 24760,
+        "text": "Before the bin went in, the library recorded about forty after hours returns per week."
+       },
+       {
+        "kind": "speech",
+        "id": "s2.2",
+        "slide_index": 1,
+        "start_ms": 24760,
+        "end_ms": 28400,
+        "text": "During the pilot, the two locations together averaged sixty two."
+       },
+       {
+        "kind": "speech",
+        "id": "s2.3",
+        "slide_index": 1,
+        "start_ms": 29100,
+        "end_ms": 33314,
+        "text": "That suggests the extra location may make evening returns easier."
+       },
+       {
+        "kind": "speech",
+        "id": "s2.4",
+        "slide_index": 1,
+        "start_ms": 33314,
+        "end_ms": 40900,
+        "text": "Two weeks is a short comparison, though, and we did not check whether assignment deadlines also increased demand."
+       }
+      ]
+     }
+    ],
+    "must_cover": [],
+    "strength": {
+     "text": "You interpreted the increase cautiously and named a plausible alternative explanation.",
+     "evidence": [
+      {
+       "kind": "speech",
+       "id": "s2.3",
+       "slide_index": 1,
+       "start_ms": 29100,
+       "end_ms": 33314,
+       "text": "That suggests the extra location may make evening returns easier."
+      },
+      {
+       "kind": "speech",
+       "id": "s2.4",
+       "slide_index": 1,
+       "start_ms": 33314,
+       "end_ms": 40900,
+       "text": "Two weeks is a short comparison, though, and we did not check whether assignment deadlines also increased demand."
+      }
+     ]
+    },
+    "improvements": [
+     {
+      "criterion": "essential_coverage",
+      "headline": "Clarify the windows",
+      "explanation": [
+       "You said the comparison was short, but not that it covered two weeks on each side.",
+       "That timing is stated on the slide."
+      ],
+      "example": "We compared two weeks before the pilot with two weeks during it.",
+      "steps": [
+       "State both comparison windows explicitly."
+      ],
+      "over_limit": [
+       "explanation.0"
+      ],
+      "problem": "You said the comparison was short, but not that it covered two weeks on each side. That timing is stated on the slide.",
+      "action": "State both comparison windows explicitly.",
+      "evidence": [
+       {
+        "kind": "speech",
+        "id": "s2.4",
+        "slide_index": 1,
+        "start_ms": 33314,
+        "end_ms": 40900,
+        "text": "Two weeks is a short comparison, though, and we did not check whether assignment deadlines also increased demand."
+       }
+      ],
+      "gain_slide_points": 13.3,
+      "gain_overall_points": 3.1
+     }
+    ],
+    "score": 75,
+    "level": "competent"
+   },
+   "2": {
+    "status": "scored",
+    "criteria": [
+     {
+      "id": "essential_coverage",
+      "label": "Essential coverage",
+      "maximum_points": 40,
+      "level": "competent",
+      "anchor": "Essential meaning communicated appropriately",
+      "points": 26.67,
+      "reason": "You gave the one-month recommendation and covered both-location counts and staff logs; the review-before-adding-a-bin step was not explicit.",
+      "next_level": "State that you will review the results before deciding whether to add another bin.",
+      "evidence": [
+       {
+        "kind": "speech",
+        "id": "s3.1",
+        "slide_index": 2,
+        "start_ms": 42500,
+        "end_ms": 46093,
+        "text": "My recommendation is to keep this one bin for another month."
+       },
+       {
+        "kind": "speech",
+        "id": "s3.2",
+        "slide_index": 2,
+        "start_ms": 46093,
+        "end_ms": 52300,
+        "text": "We can count returns at both locations and ask staff to log extra collection time and any damaged items."
+       },
+       {
+        "kind": "speech",
+        "id": "s3.4",
+        "slide_index": 2,
+        "start_ms": 58777,
+        "end_ms": 63400,
+        "text": "Today I am asking you to extend the trial at this location."
+       }
+      ]
+     },
+     {
+      "id": "explanation_depth",
+      "label": "Explanation depth",
+      "maximum_points": 35,
+      "level": "competent",
+      "anchor": "Suitable explanations or examples establish meaning",
+      "points": 23.33,
+      "reason": "You explained how the tracking will inform the trade-off between convenience and staff work.",
+      "next_level": "Connect the review to the specific decision about adding another bin.",
+      "evidence": [
+       {
+        "kind": "speech",
+        "id": "s3.2",
+        "slide_index": 2,
+        "start_ms": 46093,
+        "end_ms": 52300,
+        "text": "We can count returns at both locations and ask staff to log extra collection time and any damaged items."
+       },
+       {
+        "kind": "speech",
+        "id": "s3.3",
+        "slide_index": 2,
+        "start_ms": 53000,
+        "end_ms": 58777,
+        "text": "That gives us a better basis for deciding whether the convenience is worth the work."
+       }
+      ]
+     },
+     {
+      "id": "clarity_relevance",
+      "label": "Clarity and relevance",
+      "maximum_points": 25,
+      "level": "competent",
+      "anchor": "Clear, relevant expression supports understanding",
+      "points": 16.67,
+      "reason": "The recommendation, tracking plan, and request are expressed clearly and stay focused on the decision.",
+      "next_level": "Keep this concise structure and make the final decision step explicit.",
+      "evidence": [
+       {
+        "kind": "speech",
+        "id": "s3.1",
+        "slide_index": 2,
+        "start_ms": 42500,
+        "end_ms": 46093,
+        "text": "My recommendation is to keep this one bin for another month."
+       },
+       {
+        "kind": "speech",
+        "id": "s3.2",
+        "slide_index": 2,
+        "start_ms": 46093,
+        "end_ms": 52300,
+        "text": "We can count returns at both locations and ask staff to log extra collection time and any damaged items."
+       },
+       {
+        "kind": "speech",
+        "id": "s3.4",
+        "slide_index": 2,
+        "start_ms": 58777,
+        "end_ms": 63400,
+        "text": "Today I am asking you to extend the trial at this location."
+       }
+      ]
+     }
+    ],
+    "must_cover": [],
+    "strength": {
+     "text": "You clearly link the tracking plan to weighing convenience against the work involved.",
+     "evidence": [
+      {
+       "kind": "speech",
+       "id": "s3.2",
+       "slide_index": 2,
+       "start_ms": 46093,
+       "end_ms": 52300,
+       "text": "We can count returns at both locations and ask staff to log extra collection time and any damaged items."
+      },
+      {
+       "kind": "speech",
+       "id": "s3.3",
+       "slide_index": 2,
+       "start_ms": 53000,
+       "end_ms": 58777,
+       "text": "That gives us a better basis for deciding whether the convenience is worth the work."
+      }
+     ]
+    },
+    "improvements": [
+     {
+      "criterion": "essential_coverage",
+      "headline": "Name review decision",
+      "explanation": [
+       "The slide says to review before adding another bin.",
+       "You describe weighing convenience and work, but not that decision step."
+      ],
+      "example": "After a month, we’ll review the results before deciding whether to add another bin.",
+      "steps": [
+       "Add the review step to your recommendation.",
+       "Name the decision it will guide."
+      ],
+      "over_limit": [],
+      "problem": "The slide says to review before adding another bin. You describe weighing convenience and work, but not that decision step.",
+      "action": "Add the review step to your recommendation. Name the decision it will guide.",
+      "evidence": [
+       {
+        "kind": "speech",
+        "id": "s3.3",
+        "slide_index": 2,
+        "start_ms": 53000,
+        "end_ms": 58777,
+        "text": "That gives us a better basis for deciding whether the convenience is worth the work."
+       }
+      ],
+      "gain_slide_points": 13.3,
+      "gain_overall_points": 3.1
+     }
+    ],
+    "score": 67,
+    "level": "competent"
+   }
+  },
+  "whole": {
+   "status": "scored",
+   "criteria": [
+    {
+     "id": "structure",
+     "label": "Structure",
+     "maximum_points": 25,
+     "level": "advanced",
+     "anchor": "Opening and conclusion form an effective framework",
+     "points": 25.0,
+     "reason": "You frame the decision, preview the talk, and close by restating a clear request.",
+     "next_level": "",
+     "evidence": [
+      {
+       "kind": "speech",
+       "id": "s1.1",
+       "slide_index": 0,
+       "start_ms": 900,
+       "end_ms": 3946,
+       "text": "Should we keep a book return bin at the residence hall?"
+      },
+      {
+       "kind": "speech",
+       "id": "s1.4",
+       "slide_index": 0,
+       "start_ms": 12591,
+       "end_ms": 17900,
+       "text": "I will show what changed and why I am asking for one more month."
+      },
+      {
+       "kind": "speech",
+       "id": "s3.4",
+       "slide_index": 2,
+       "start_ms": 58777,
+       "end_ms": 63400,
+       "text": "Today I am asking you to extend the trial at this location."
+      }
+     ]
+    },
+    {
+     "id": "coherence",
+     "label": "Coherence",
+     "maximum_points": 25,
+     "level": "competent",
+     "anchor": "Ideas and transitions form a logical sequence",
+     "points": 16.67,
+     "reason": "The talk moves logically from the pilot’s purpose to results, limitations, and a recommendation.",
+     "next_level": "Make the shift from results to the next-month plan more explicit.",
+     "evidence": [
+      {
+       "kind": "speech",
+       "id": "s1.4",
+       "slide_index": 0,
+       "start_ms": 12591,
+       "end_ms": 17900,
+       "text": "I will show what changed and why I am asking for one more month."
+      },
+      {
+       "kind": "speech",
+       "id": "s2.1",
+       "slide_index": 1,
+       "start_ms": 19300,
+       "end_ms": 24760,
+       "text": "Before the bin went in, the library recorded about forty after hours returns per week."
+      },
+      {
+       "kind": "speech",
+       "id": "s2.4",
+       "slide_index": 1,
+       "start_ms": 33314,
+       "end_ms": 40900,
+       "text": "Two weeks is a short comparison, though, and we did not check whether assignment deadlines also increased demand."
+      },
+      {
+       "kind": "speech",
+       "id": "s3.1",
+       "slide_index": 2,
+       "start_ms": 42500,
+       "end_ms": 46093,
+       "text": "My recommendation is to keep this one bin for another month."
+      }
+     ]
+    },
+    {
+     "id": "audience_suitability",
+     "label": "Audience suitability",
+     "maximum_points": 25,
+     "level": "competent",
+     "anchor": "Context and terminology suit the supplied audience",
+     "points": 16.67,
+     "reason": "You explain the decision and proposed measures in terms relevant to council members, while acknowledging uncertainty in the short comparison.",
+     "next_level": "Clarify how the proposed counts and staff log will help members judge the pilot.",
+     "evidence": [
+      {
+       "kind": "speech",
+       "id": "s2.3",
+       "slide_index": 1,
+       "start_ms": 29100,
+       "end_ms": 33314,
+       "text": "That suggests the extra location may make evening returns easier."
+      },
+      {
+       "kind": "speech",
+       "id": "s2.4",
+       "slide_index": 1,
+       "start_ms": 33314,
+       "end_ms": 40900,
+       "text": "Two weeks is a short comparison, though, and we did not check whether assignment deadlines also increased demand."
+      },
+      {
+       "kind": "speech",
+       "id": "s3.2",
+       "slide_index": 2,
+       "start_ms": 46093,
+       "end_ms": 52300,
+       "text": "We can count returns at both locations and ask staff to log extra collection time and any damaged items."
+      }
+     ]
+    },
+    {
+     "id": "delivery",
+     "label": "Delivery",
+     "maximum_points": 25,
+     "level": "competent",
+     "anchor": "Continuity and time allocation support understanding",
+     "points": 16.67,
+     "reason": "The rehearsal stays close to target time, at a comfortable pace, with no measured long pauses or fillers; slide timing is also balanced.",
+     "next_level": "Use the results-to-recommendation transition to signal the decision point more clearly.",
+     "evidence": [
+      {
+       "kind": "speech",
+       "id": "s1.4",
+       "slide_index": 0,
+       "start_ms": 12591,
+       "end_ms": 17900,
+       "text": "I will show what changed and why I am asking for one more month."
+      },
+      {
+       "kind": "speech",
+       "id": "s3.4",
+       "slide_index": 2,
+       "start_ms": 58777,
+       "end_ms": 63400,
+       "text": "Today I am asking you to extend the trial at this location."
+      },
+      {
+       "kind": "measurement",
+       "id": "m:time",
+       "text": "Total time vs required time (seconds)"
+      },
+      {
+       "kind": "measurement",
+       "id": "m:pace",
+       "text": "Speaking rate over speaking time"
+      },
+      {
+       "kind": "measurement",
+       "id": "m:pauses",
+       "text": "Silences of 2 s or more inside a slide"
+      },
+      {
+       "kind": "measurement",
+       "id": "m:fillers",
+       "text": "Filler words such as um/uh/음/어"
+      }
+     ]
+    }
+   ],
+   "top_priorities": [
+    {
+     "headline": "Tie measures to decision",
+     "explanation": [
+      "Slide 3 lists counts and staff logs but does not say what result would justify keeping the bin.",
+      "Council members need a clear basis for the next decision."
+     ],
+     "example": "Next month, we can compare returns with the added staff time before deciding whether to keep the bin.",
+     "steps": [
+      "Name what the council should compare.",
+      "Connect that comparison to the keep-or-remove decision."
+     ],
+     "over_limit": [
+      "explanation.0",
+      "example"
+     ],
+     "problem": "Slide 3 lists counts and staff logs but does not say what result would justify keeping the bin. Council members need a clear basis for the next decision.",
+     "action": "Name what the council should compare. Connect that comparison to the keep-or-remove decision.",
+     "title": "Tie measures to decision",
+     "why": "Slide 3 lists counts and staff logs but does not say what result would justify keeping the bin. Council members need a clear basis for the next decision.",
+     "slide_index": 2
+    },
+    {
+     "headline": "Clarify pilot comparison",
+     "explanation": [
+      "Slide 2 compares about forty returns with sixty-two across two locations.",
+      "The short period and possible deadline effect are noted, but the figures' limits could be clearer."
+     ],
+     "example": "These figures suggest more returns during the pilot, but they do not show that the bin alone caused the increase.",
+     "steps": [
+      "Distinguish the observed change from its possible cause.",
+      "Keep the short comparison caveat beside the figures."
+     ],
+     "over_limit": [
+      "explanation.1",
+      "example"
+     ],
+     "problem": "Slide 2 compares about forty returns with sixty-two across two locations. The short period and possible deadline effect are noted, but the figures' limits could be clearer.",
+     "action": "Distinguish the observed change from its possible cause. Keep the short comparison caveat beside the figures.",
+     "title": "Clarify pilot comparison",
+     "why": "Slide 2 compares about forty returns with sixty-two across two locations. The short period and possible deadline effect are noted, but the figures' limits could be clearer.",
+     "slide_index": 1
+    }
+   ],
+   "summary": "This is a well-framed, concise request: you explain the pilot, acknowledge a limitation, and offer a concrete next step. The clearest improvement is to connect the proposed tracking to the decision council members will make after the extension.",
+   "score": 75,
+   "level": "competent"
+  },
+  "scores": {
+   "overall": 76,
+   "overall_level": "competent",
+   "slide_average": 76.7,
+   "whole": 75,
+   "withheld": []
+  }
+ }
+}
