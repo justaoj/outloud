@@ -21,8 +21,16 @@ export function useHorizontalSwipeMotion({slideOnly=false,initialX=0,active=true
   }));
   const duration=slideOnly?SWIPE_ENTER_MS:460;
   useEffect(()=>{if(initialX&&!reduced)x.set(withTiming(0,{duration,easing:EASE_SCREEN}));},[duration,initialX,reduced,x]);
-  const move = (dx: number) => { if (!reduced&&!exiting.current&&pendingEntry.current===null) {settling.current=false;x.set(Math.max(-150, Math.min(150, dx)));} };
-  const settle = () => {if(exiting.current||settling.current||x.get()===0)return;settling.current=true;x.set(withTiming(0, { duration: reduced ? 0 : duration, easing: EASE_SCREEN }));};
+  // Build 150 (John: page swipes twitched): a drag is picked up only after the finger has moved ~18 pt, so the content
+  // follows the finger from where it is instead of jumping that distance in one frame.
+  const grab = useRef<number | null>(null);
+  const move = (dx: number) => {
+    if (reduced||exiting.current||pendingEntry.current!==null) return;
+    settling.current=false;
+    if (grab.current === null) grab.current = dx - x.get();
+    x.set(Math.max(-150, Math.min(150, dx - grab.current)));
+  };
+  const settle = () => {grab.current=null;if(exiting.current||settling.current||x.get()===0)return;settling.current=true;x.set(withTiming(0, { duration: reduced ? 0 : duration, easing: EASE_SCREEN }));};
   const enterFrom = (offset: number) => {
     if (reduced) return;
     settling.current = true;
@@ -49,6 +57,7 @@ export function useHorizontalSwipeMotion({slideOnly=false,initialX=0,active=true
     };
   }, [duration, entryRequest, x]);
   const exitTo = (offset:number,onExited:()=>void) => {
+    grab.current=null;
     if(exiting.current || pendingEntry.current !== null)return;
     if(reduced){onExited();return;}
     exiting.current=true;
@@ -57,8 +66,8 @@ export function useHorizontalSwipeMotion({slideOnly=false,initialX=0,active=true
     const finish=()=>{if(current!==generation.current)return;exiting.current=false;onExited();};
     x.set(withTiming(offset,{duration:SWIPE_EXIT_MS,easing:EASE_SCREEN},finished=>{if(finished)runOnJS(finish)();}));
   };
-  const cancel=()=>{generation.current++;pendingEntry.current=null;exiting.current=false;settling.current=false;cancelAnimation(x);x.set(0);};
-  useEffect(()=>{if(!active){generation.current++;pendingEntry.current=null;exiting.current=false;settling.current=false;cancelAnimation(x);x.set(0);}},[active,x]);
+  const cancel=()=>{grab.current=null;generation.current++;pendingEntry.current=null;exiting.current=false;settling.current=false;cancelAnimation(x);x.set(0);};
+  useEffect(()=>{if(!active){grab.current=null;generation.current++;pendingEntry.current=null;exiting.current=false;settling.current=false;cancelAnimation(x);x.set(0);}},[active,x]);
   useEffect(()=>()=>{generation.current++;pendingEntry.current=null;cancelAnimation(x);},[x]);
   return { x, style, move, settle, enterFrom, exitTo, cancel };
 }

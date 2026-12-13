@@ -372,7 +372,7 @@ test('Review keeps its vertical fade while horizontal issue swipes move the cont
   await act(async()=>{r.root.findByType('pan').props.onMove({}, {dx:0,dy:90});r.update(React.createElement(ReviewScreen));});
   assert.ok(r.root.findAllByType('animated').some(n=>n.props.style?.[1]?.opacity===0.5));
   // A new drag starts here; the direction is chosen once per drag.
-  await act(async()=>{r.root.findByType('pan').props.onGrant({}, {dx:0,dy:0});r.root.findByType('pan').props.onMove({}, {dx:-95,dy:2});r.update(React.createElement(ReviewScreen));});
+  await act(async()=>{r.root.findByType('pan').props.onGrant({}, {dx:0,dy:0});r.root.findByType('pan').props.onMove({}, {dx:-16,dy:0});r.root.findByType('pan').props.onMove({}, {dx:-95,dy:2});r.update(React.createElement(ReviewScreen));});
   const moving=r.root.findAllByType('animated').find(n=>n.props.style?.some?.(s=>s?.transform?.[0]?.translateX<0&&s.opacity===1));
   assert.ok(moving,'the issue follows the finger without fading the page to its underlay');
   assert.equal(moving.findAllByType('mini-slide').length,0,'the slide thumbnail stays fixed above the moving review');
@@ -640,7 +640,8 @@ test('Feedback cards slide past a stationary page indicator while downward swipe
   const pager=()=>r.root.findAllByType('view').find(n=>n.props.style?.bottom===86&&n.props.style?.flexDirection==='row');
   const indicator=pager();
   assert.ok(indicator);
-  await act(async()=>{r.root.findByType('pan').props.onMove({}, {dx:-110,dy:2});r.update(React.createElement(FeedbackScreen));});
+  // The drag is picked up past the slop; the card follows from there (Build 150).
+  await act(async()=>{r.root.findByType('pan').props.onMove({}, {dx:-18,dy:0});r.root.findByType('pan').props.onMove({}, {dx:-110,dy:2});r.update(React.createElement(FeedbackScreen));});
   const moving=r.root.findAllByType('animated').find(n=>n.props.style?.[1]?.transform?.[0]?.translateX<0);
   assert.ok(moving);assert.equal(moving.props.style[1].opacity,1);
   assert.ok(!moving.findAllByType('view').includes(indicator),'the page indicator stays outside the horizontal transform');

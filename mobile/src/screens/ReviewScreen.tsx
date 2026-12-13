@@ -145,7 +145,8 @@ function ReviewContent({model,s,active,initialX,runScores,item}:{model:DeckModel
    if(axis==='x'){
     if(!reducedMotion){
      // Pages follow the finger; past the first or last page the drag meets resistance before it changes slide.
-     const start=dragStart.current??=trackX.get(),next=start+g.dx/frame.s,last=-(pageCount-1)*PAGE_STRIDE;
+     // Build 150 (John: twitchy swipes): the drag is picked up ~16 pt in, so the track starts from there, not the full slop.
+     const start=dragStart.current??=trackX.get()-g.dx/frame.s,next=start+g.dx/frame.s,last=-(pageCount-1)*PAGE_STRIDE;
      trackX.set(next>0?next*EDGE_RESISTANCE:next<last?last+(next-last)*EDGE_RESISTANCE:next);
     }
     dy.set(0);return;

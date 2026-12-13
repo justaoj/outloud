@@ -80,7 +80,7 @@ test('Q&A keeps the title, audience and controls fixed while swipes change the q
   const text=(label)=>r.root.findAllByType('text').find(node=>node.children.join('').includes(label));
   const event={nativeEvent:{pageY:250}};
   await act(async()=>{pan.props.onMoveShould(event,{dx:0,dy:50});pan.props.onMove(event,{dx:0,dy:50});});
-  await act(async()=>{assert.equal(pan.props.onMoveShouldCapture(event,{dx:-110,dy:0}),true);pan.props.onMove(event,{dx:-110,dy:0});});
+  await act(async()=>{assert.equal(pan.props.onMoveShouldCapture(event,{dx:-110,dy:0}),true);pan.props.onMove(event,{dx:0,dy:0});pan.props.onMove(event,{dx:-110,dy:0});});
   const first=selectedPanelist(r);
   assert.equal(first.props.accessibilityLabel,names[0]);
   for(const fixed of [text('Audience Q&A'),text('Question 1 of 3'),first,button(r,'Answer the question'),(button(r,'Slide feedback')??button(r,'Overall Review'))]){
@@ -97,7 +97,7 @@ test('Q&A keeps the title, audience and controls fixed while swipes change the q
   nextFrame();nextFrame();
   await act(async()=>{
    assert.equal(pan.props.onMoveShouldCapture(event,{dx:110,dy:0}),true);
-   pan.props.onMove(event,{dx:110,dy:0});
+   pan.props.onMove(event,{dx:0,dy:0});pan.props.onMove(event,{dx:110,dy:0});
    assert.equal(horizontalOffset(text(cached.questions[1].question)),110);
    pan.props.onRelease(event,{dx:110,dy:0});
   });
@@ -123,7 +123,7 @@ test('a swipe over answer review keeps the panel visible and selects the next qu
   await act(async()=>resultScroll.props.onScroll({nativeEvent:{contentOffset:{y:90}}}));
   await act(async()=>{
    assert.equal(pan.props.onMoveShouldCapture(event,gesture),true,'a horizontal swipe can start over a scrolled result');
-   pan.props.onMove(event,gesture);
+   pan.props.onMove(event,{dx:0,dy:0});pan.props.onMove(event,gesture);
   });
   assert.equal(horizontalOffset(button(r,'Play your recorded answer')),-110);
   assert.equal(horizontalOffset(selectedPanelist(r)),0);
@@ -695,5 +695,18 @@ test('closing Q&A from an answer review reopens it on the question',async()=>{
   await act(async()=>r.update(React.createElement(QAScreen,{active:false})));
   await act(async()=>r.update(React.createElement(QAScreen,{active:true})));
   assert.ok(upHint().length>0,'reopened on the question');
+ }finally{if(r)await act(async()=>r.unmount());}
+});
+
+test('a sideways drag follows the finger from where it was picked up, without a jump',async()=>{
+ const cached=setup();let r;
+ try{
+  await act(async()=>{r=create(React.createElement(QAScreen));});
+  const pan=r.root.findByType(PanView),event={nativeEvent:{pageY:250}};
+  const text=(label)=>r.root.findAllByType('text').find(node=>node.children.join('').includes(label));
+  await act(async()=>{assert.equal(pan.props.onMoveShouldCapture(event,{dx:-20,dy:0}),true);pan.props.onMove(event,{dx:-20,dy:0});});
+  assert.equal(horizontalOffset(text(cached.questions[0].question)),0,'the first move after pick-up does not jump');
+  await act(async()=>pan.props.onMove(event,{dx:-50,dy:0}));
+  assert.equal(horizontalOffset(text(cached.questions[0].question)),-30);
  }finally{if(r)await act(async()=>r.unmount());}
 });
