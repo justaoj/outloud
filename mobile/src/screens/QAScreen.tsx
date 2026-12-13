@@ -96,6 +96,8 @@ function QABound({model,active,previewing}:{model:DeckModel;active:boolean;previ
     archived={archived}
     active={active} previewing={previewing} pageDy={pageDy} pageClosingRef={pageClosingRef}/>;
 }
+const hasSpeech = (text?: string) => /[\p{L}\p{N}]/u.test((text ?? '').replace(/\((?:silence|inaudible|no speech)[^)]*\)|\[[^\]]*\]/giu, ''));
+const noSpeechTake = (a?: StoredAnswer) => a?.status === 'done' && !!a.result && (a.result.verdict === 'too_short' || !hasSpeech(a.result.transcript.text));
 function QA({ model,qa,archived,active,previewing,pageDy,pageClosingRef }: {
   model: DeckModel;qa:ReturnType<typeof useDurableQa>;archived:QaSet|null;
   active:boolean;previewing:boolean;pageDy:SharedValue<number>;pageClosingRef:RefObject<boolean>;
@@ -132,6 +134,8 @@ function QA({ model,qa,archived,active,previewing,pageDy,pageClosingRef }: {
   // Build 147 (John): Q&A opens on the question even when it is already answered ('*' = every question shows itself);
   // the review appears right after answering, or from the answer card.
   const [questionViewKey, setQuestionViewKey] = useState<string | null>('*');
+  const [fresh, setFresh] = useState<ReadonlySet<string>>(() => new Set());
+  useEffect(() => { if (!active) setFresh(f => f.size ? new Set() : f); }, [active]);
   const [subpage, setSubpage] = useState<'followup' | 'transcript' | null>(null);
   const [followupReveal, setFollowupReveal] = useState(false);
   const [count, setCount] = useState(0);
@@ -178,7 +182,10 @@ function QA({ model,qa,archived,active,previewing,pageDy,pageClosingRef }: {
   const answerWaiting=active&&savedAnswer?.status==='done'&&savedAnswer.result&&savedAnswer.id&&jobId&&
     firstWordingPending(API_URL,{kind:'answer',resource_id:savedAnswer.id},'evaluation',getAppLanguage(),displayTranslations,
       text=>translatedAnswer(savedAnswer.result!,(p,s)=>text(p,s,sourceLanguage(savedAnswer.result!.transcript.text)),i,part));
-  const ans = answerWaiting ? {...savedAnswer!,status:'judging' as const} : savedAnswer;
+  // Build 148 (John): a take with no speech (silent or too short) counts as an answer only on the visit it was
+  // recorded; reopened later, the question shows just the record prompt, with no review, hint or answer card.
+  const hiddenTake = !fresh.has(key) && noSpeechTake(savedAnswer);
+  const ans = hiddenTake ? undefined : answerWaiting ? {...savedAnswer!,status:'judging' as const} : savedAnswer;
   const original = qs[i];
   const localId = archived?.runId ?? run.id;
   const questionDisplay = useDisplayTranslation(active, scope => {
@@ -326,7 +333,7 @@ function QA({ model,qa,archived,active,previewing,pageDy,pageClosingRef }: {
     const k = key, qi = i, p = part;
     try {
       const { uri, durationMs } = await recorder.current.stop();
-      setQuestionViewKey(null); setRec(false); ringV.set(withTiming(0, { duration: 200 })); setRecKey(x => x + 1);
+      setFresh(f => new Set(f).add(k)); setQuestionViewKey(null); setRec(false); ringV.set(withTiming(0, { duration: 200 })); setRecKey(x => x + 1);
       playSound('chime', { whileBusy: true }); haptic('confirm');
       const a: StoredAnswer = { id:randomUUID(),questionId:Q?.id,questionJobId:jobId,audioUri: uri, durationMs, status: 'judging', at: new Date().toISOString() };
       // Persist the new identity before any network request; retain previous attempts separately.
@@ -590,10 +597,10 @@ function QA({ model,qa,archived,active,previewing,pageDy,pageClosingRef }: {
     : count ? [{ icon: 'h-tap', text: 'Tap to cancel' }] : rec ? [{ icon: 'h-tap', text: 'Tap when done' }]
     : [...(phase === 'ask' && ans && !subpage ? [{ icon: 'h-up' as const, text: 'Answer review', nudge: 'up' as const, onPress: active ? openReview : undefined }] : []),
       ...(!Q||last ? [] : [{ icon: 'h-spin' as const, text: 'Next', onPress: active ? () => goQ(1, false) : undefined }]), { icon: 'h-dn', text: phase === 'review' ? 'Question' : subpage === 'followup' ? 'Answer review' : nav.from === 'full' ? 'Overall Review' : 'Slide feedback', nudge: 'down', onPress: !active ? undefined : phase === 'review' ? returnToQuestion : subpage === 'followup' ? returnFromFollowup : () => { if (!pageClosingRef.current) back(); } }];
-  const result = answerWaiting ? undefined : displayedAnswer.value;
-  const transcriptPreview = savedAnswer?.result?.transcript.text.trim();
+  const result = answerWaiting || hiddenTake ? undefined : displayedAnswer.value;
+  const transcriptPreview = hiddenTake ? undefined : savedAnswer?.result?.transcript.text.trim();
   // Build 142 (John): an answer with no words heard gets no coaching; it only asks for the answer again.
-  const silent = !!result && result.verdict !== 'too_short' && !/[\p{L}\p{N}]/u.test((transcriptPreview ?? '').replace(/\((?:silence|inaudible|no speech)[^)]*\)|\[[^\]]*\]/giu, ''));
+  const silent = !!result && result.verdict !== 'too_short' && !hasSpeech(transcriptPreview);
   const short = result?.verdict === 'too_short' || silent;
   const verdict = !result ? null : silent ? { text: 'No answer heard', tone: TONE.plain, icon: 'i-clock' as IconKey }
     : short ? { text: 'Too short', tone: TONE.plain, icon: 'i-clock' as IconKey }
