@@ -679,3 +679,21 @@ test('a saved take with no speech does not count as an answer when Q&A reopens',
   assert.ok(!r.root.findAllByType('text').some(n=>n.children.join('').includes('Answer review')),'no answer review hint');
  }finally{if(r)await act(async()=>r.unmount());}
 });
+
+test('closing Q&A from an answer review reopens it on the question',async()=>{
+ const cached=setup();
+ const answer={audioUri:'file:///synthetic-answer.m4a',durationMs:20000,status:'done',at:'2026-01-01T00:00:00Z',
+  result:{verdict:'answered',did:'Direct answer',evidence:'Relevant example',clarify:'',transcript:{text:'A recorded answer.',words:[]},duration_ms:20000}};
+ saveQaV2(API_URL,'runtime-deck',cached.jobId,{...cached,answers:{'0-0':answer}});
+ let r;
+ const card=()=>r.root.findAll(n=>n.props?.accessibilityLabel==='View answer review'&&n.props.onPress);
+ const upHint=()=>r.root.findAllByType('text').filter(n=>n.children.join('')==='Answer review');
+ try{
+  await act(async()=>{r=create(React.createElement(QAScreen,{active:true}));});
+  await act(async()=>card()[0].props.onPress());
+  assert.equal(upHint().length,0,'the review is showing');
+  await act(async()=>r.update(React.createElement(QAScreen,{active:false})));
+  await act(async()=>r.update(React.createElement(QAScreen,{active:true})));
+  assert.ok(upHint().length>0,'reopened on the question');
+ }finally{if(r)await act(async()=>r.unmount());}
+});

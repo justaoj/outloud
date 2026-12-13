@@ -136,7 +136,8 @@ function QA({ model,qa,archived,active,previewing,pageDy,pageClosingRef }: {
   // the review appears right after answering, or from the answer card.
   const [questionViewKey, setQuestionViewKey] = useState<string | null>('*');
   const [fresh, setFresh] = useState<ReadonlySet<string>>(() => new Set());
-  useEffect(() => { if (!active) setFresh(f => f.size ? new Set() : f); }, [active]);
+  // Leaving Q&A ends the visit: it reopens on the question, and no-speech takes stop counting.
+  useEffect(() => { if (!active) { setFresh(f => f.size ? new Set() : f); setQuestionViewKey('*'); } }, [active]);
   const [subpage, setSubpage] = useState<'followup' | 'transcript' | null>(null);
   const [followupReveal, setFollowupReveal] = useState(false);
   const [count, setCount] = useState(0);
