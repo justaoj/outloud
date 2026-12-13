@@ -88,6 +88,10 @@ test('combined recordings, unrecorded slides and withheld overall scores', () =>
   const withheld = select({ a1: body({ scores: { overall: null, overall_level: null, slide_average: 67, whole: 67,
     withheld: [{ reason: 'slides_not_scored', slides: [2] }] } }) });
   assert.equal(withheld.overall.status, 'Too many slides were too short or skipped. Record more than half of them for an overall score.');
+  // Build 153: slides still being scored are not skipped slides.
+  const scoring = select({ a1: body({ scores: { overall: null, overall_level: null, slide_average: 67, whole: 67,
+    withheld: [{ reason: 'slides_not_scored', slides: [2] }] }, slides: [scoredSlide(1), { slide_index: 2, status: 'pending' }] }) });
+  assert.equal(scoring.overall.status, 'Scoring…');
   assert.equal(run.withheldLabel([{ reason: 'whole_not_scored', slides: [] }]), 'Overall score unavailable');
   assert.equal(run.withheldLabel([{ reason: 'slides_not_scored', slides: [3] }, { reason: 'presentation_incomplete', slides: [] }]),
     'Record more than half the slides for an overall score');

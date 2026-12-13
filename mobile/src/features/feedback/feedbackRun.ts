@@ -233,6 +233,10 @@ export function selectRunFeedbackV3(input: V3Input) {
       overall = { ...base, score: scores.overall, level: scores.overall_level, status: 'Scored', outdated, attemptId: ids[0], run };
     else overall = { ...base, status: withheldLabel(scores?.withheld ?? []), outdated, attemptId: ids[0], run };
   }
+  // Build 153 (John, AlphaGo deck): while slides are still being scored the server withholds the overall score as
+  // 'slides_not_scored'; that is not a skipped slide, so say it is scoring instead of asking for a re-recording.
+  if (overall.score === null && overall.status === MISSING_SLIDES_STATUS && items.some(i => !i.settled))
+    overall = { ...overall, status: 'Scoring…' };
   const graded = items.filter(i => i.v3 && !['not_applicable', 'not_recorded', 'insufficient_speech'].includes(i.v3.status));
   return {
     items, overall,
