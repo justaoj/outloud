@@ -339,7 +339,7 @@ def _retry(jobs):
             if not used_paths.intersection(missing):
                 continue
             if job.prepared_retry_kind == 'correction':
-                if job.prepared_retries:
+                if job.prepared_retries >= localization.CORRECTION_RETRIES:
                     continue
                 job.prepared_retries += 1
             job.prepared_retry_kind, job.prepared_retry_at = '', None
