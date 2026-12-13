@@ -6,6 +6,7 @@ import { Enter, Txt, useFrame } from '../design/frame';
 import { Glyph, UIIcon } from '../design/icons';
 import { EASE_SCREEN, F, FRAME_H, FRAME_W, PRESENTATION_TITLE } from '../design/tokens';
 import { BACK_FADE_Y, qaPullProgress, REVIEW_PAGE_SWIPE, PAGE_OPEN_MS } from '../domain/gestures';
+import { qaMissingSlide } from '../features/qa/state';
 import { useTheme } from '../design/theme';
 import { HintRow, PageSurface } from '../design/ui';
 import { useTileEntrance } from '../design/motion';
@@ -143,6 +144,8 @@ export function OverviewScreen({active=true}:{active?:boolean}) {
   const openFeedback=()=>go('feedback',{deckId:model.deck.id,sel:nav.sel,from:'full'});
   // OpenAI Codex, 2026-11-19: Listen Back returns to this screen, regardless of how Full Review was opened.
   const openListen=()=>go('listen',{deckId:model.deck.id,sel:nav.sel,from:'full'});
+  // Build 147 (John): Q&A needs the whole presentation recorded, so it is not offered (hint or pull) before that.
+  const qaReady=qaMissingSlide(model.state.run,model.stages)<0;
   const openQA=()=>go('qa',{deckId:model.deck.id,sel:nav.sel,from:'full'});
   const resetSwipe=()=>{drag.reset();qaHintFade.set(withTiming(0,{duration:REVIEW_PAGE_SWIPE.resetMs,easing:EASE_SCREEN}));};
   const fromRehearsal = nav.from === 'rehearse';
@@ -150,6 +153,7 @@ export function OverviewScreen({active=true}:{active?:boolean}) {
   const pageMove = (g: { dx: number; dy: number }) => {
     const direction = dragDirection.current ??= g.dy < 0 ? 'up' : 'down';
     if (direction === 'up') {
+      if (!qaReady) return;
       qaPull?.update({ deckId: model.deck.id, sel: nav.sel, from: 'full' }, -g.dy/frame.s, frame.compact ? 760 : FRAME_H);
       if (qaPull) qaHintFade.set(qaPullProgress(-g.dy/frame.s, frame.compact ? 760 : FRAME_H));
     } else drag.move(g.dy/frame.s);
@@ -160,6 +164,7 @@ export function OverviewScreen({active=true}:{active?:boolean}) {
     const direction=dragDirection.current ?? (distance < 0 ? 'up' : 'down');
     dragDirection.current=null;
     if (direction === 'up') {
+      if (!qaReady) { resetSwipe(); return; }
       if (qaPull) {
         const opens = qaPull.release(-distance, -g.vy/frame.s);
         qaHintFade.set(withTiming(opens ? 1 : 0, { duration: REVIEW_PAGE_SWIPE.resetMs, easing: EASE_SCREEN }));
@@ -289,7 +294,7 @@ export function OverviewScreen({active=true}:{active?:boolean}) {
   {/* OpenAI Codex, 2026-11-20: review content fades without moving its gesture cues. */}
   {footer.visible&&<Animated.View pointerEvents="box-none" style={[StyleSheet.absoluteFill,qaHintStyle]}>
     <Animated.View pointerEvents={active ? 'box-none' : 'none'} style={[StyleSheet.absoluteFill,footer.style]}>
-      <HintRow hints={[{icon:'h-up',text:'Q&A',nudge:'up',onPress:openQA},{icon:'h-dn',text:nav.from==='rehearse'?'Slide preview':'Home',nudge:'down'}]}/>
+      <HintRow hints={[...(qaReady?[{icon:'h-up' as const,text:'Q&A',nudge:'up' as const,onPress:openQA}]:[]),{icon:'h-dn',text:nav.from==='rehearse'?'Slide preview':'Home',nudge:'down'}]}/>
     </Animated.View>
   </Animated.View>}
   </>;

@@ -637,7 +637,7 @@ function QA({ model,qa,archived,active,previewing,pageDy,pageClosingRef }: {
                   <Txt style={[styles.answerTitle,{color:rec?c.text:c.secondary}]}>{rec?`Your answer · ${fmt(elapsed)}`:'Your answer'}</Txt></View>
                 {rec?<><Waveform bars={wave} live /><Txt numberOfLines={2} style={[styles.answerNote,{color:c.secondary}]}>Listening… your words are written out when you stop.</Txt></>
                   :<Txt verbatim={!!transcriptPreview && !count} numberOfLines={3} ellipsizeMode="tail" style={[styles.answerNote,{color:transcriptPreview?c.text:c.tertiary}]}>
-                    {count?'Get ready to answer…':transcriptPreview|| (ans ? ans.status==='judging'?'Transcribing your answer…':'Transcript unavailable. Tap to see the answer review.' : 'Tap the mic and answer out loud. Your words are written out when you stop.')}
+                    {count?'Get ready to answer…':transcriptPreview|| (ans ? ans.status==='judging'?'Transcribing your answer…':(result?'No speech was heard in this answer. Tap to see the answer review.':'Transcript unavailable. Tap to see the answer review.') : 'Tap the mic and answer out loud. Your words are written out when you stop.')}
                   </Txt>}
               </Pressable>
               </View>
@@ -668,7 +668,7 @@ function QA({ model,qa,archived,active,previewing,pageDy,pageClosingRef }: {
                   </Pressable>
                   <Pressable accessibilityRole="button" accessibilityLabel={ui('Open answer transcript')} disabled={!result}
                     onPress={openTranscript} style={[styles.detailAction,{borderColor:c.hair,backgroundColor:c.surface06},!result&&styles.detailDisabled]}>
-                    <UIIcon name="i-text" size={19} color={c.secondary}/><Txt style={styles.detailLabel}>Transcript</Txt><UIIcon name="i-arrow" size={15} color={c.secondary}/>
+                    <UIIcon name="i-text" size={19} color={c.secondary}/><Txt style={styles.detailLabel}>Answer transcript</Txt><UIIcon name="i-arrow" size={15} color={c.secondary}/>
                   </Pressable>
                 </View>
               </ScrollView>
@@ -790,7 +790,7 @@ function ChatQuestion({ name, slideNumber, slideTitle, slide, question, followUp
         {slide(z(112), z(63))}
         <Txt verbatim numberOfLines={2} style={[styles.attachText, { color: c.tertiary, fontSize: z(13.5), lineHeight: z(18) }]}>{ui('Slide ' + slideNumber) + (slideTitle ? ' · ' + slideTitle : '')}</Txt>
       </View>
-      {last && !recording && <Txt style={[styles.attachText, { color: c.tertiary, fontSize: z(13.5), lineHeight: z(18) }]}>Last question · swipe down for your review</Txt>}
+      {last && !recording && <Txt style={[styles.attachText, { color: c.tertiary, fontSize: z(13.5), lineHeight: z(18) }]}>Last question</Txt>}
     </View>
   </View>;
 }
