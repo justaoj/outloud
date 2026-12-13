@@ -59,7 +59,8 @@ function projectNow<T>(active: boolean, language: ReturnType<typeof useAppLangua
         return language === 'ko' ? '한국어 도움말 동기화 대기 중' : 'Waiting for English cues';
       }
       if (/(?:^|\.)(?:question|follow_up)$/.test(path)) {
-        if (unavailable) return language === 'ko' ? '이 질문의 한국어 버전을 불러올 수 없어요.' : 'This question is unavailable in English.';
+        // Build 146 (John): a question whose translation failed is shown as written, never as a placeholder.
+        if (unavailable) return source;
         return language === 'ko' ? '한국어 질문 동기화 대기 중' : 'Waiting for the English question';
       }
       if (/(?:^|\.)(?:headline|title|problem|summary|observation|did)$/.test(path)) {

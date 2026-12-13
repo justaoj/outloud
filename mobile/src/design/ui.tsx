@@ -58,7 +58,10 @@ function SkipFirstEntering({ children }: { children: ReactNode }) {
   const Config = Reanimated.LayoutAnimationConfig;
   return Config ? <Config skipEntering>{children}</Config> : <>{children}</>;
 }
-export function HintRow({ hints, gap = 18, style }: { hints: Hint[]; gap?: number; style?: StyleProp<ViewStyle> }) {
+// Build 146 (John): in Q&A the bar fades out and the next page's bar fades in when the page changes (never both at once).
+const ROW_OUT = Reanimated.FadeOut?.duration?.(120);
+const ROW_IN = Reanimated.FadeIn?.duration?.(160)?.delay?.(120);
+export function HintRow({ hints, gap = 18, style, swapFade }: { hints: Hint[]; gap?: number; style?: StyleProp<ViewStyle>; swapFade?: boolean }) {
   const ui = useUiText();
   const frame = useFrame();
   // Claude (Anthropic), 2026-12-05 (Jaewon's water drop, Build 102 port): an upward hint records where it sits, so the
@@ -77,6 +80,13 @@ export function HintRow({ hints, gap = 18, style }: { hints: Hint[]; gap?: numbe
   // Build 143 (John): the row is always centred on the hints it shows (hidden hints take no room). Hints never move:
   // no layout animation, only a new hint fading in place (opacity only, never on mount).
   const shown = hints.filter(h => !h.hidden);
+  if (swapFade) {
+    return <SkipFirstEntering>
+      <Animated.View key={shown.map(h => h.icon + h.text).join('|')} pointerEvents="box-none" style={StyleSheet.absoluteFill} entering={ROW_IN} exiting={ROW_OUT}>
+        <HintRow hints={shown} gap={gap} style={style} />
+      </Animated.View>
+    </SkipFirstEntering>;
+  }
   return <View pointerEvents={shown.some(h => h.onPress) ? 'box-none' : 'none'} style={[s.hints, frame.compact && { bottom: 12 }, { gap }, style]}
     onLayout={e => { placed.current.row = { x: e.nativeEvent.layout.x, y: e.nativeEvent.layout.y }; publish(); }}>
     <SkipFirstEntering>{shown.map(h => {

@@ -97,6 +97,7 @@ export const koreanCopy: Record<string, string> = {
   "Answer is saved. Reopen to check its result.": "답변이 저장됐어요. 다시 열어 결과를 확인해 주세요.",
   "Answer processing stopped. Refresh and retry; your recording is saved.": "답변 처리가 중단됐어요. 녹음은 저장돼 있으니 새로고침한 뒤 다시 시도해 주세요.",
   "Answer review": "답변 피드백",
+  "Answer transcript": "답변 원문",
   "Answer saved": "답변 저장됨",
   "Answer the follow-up": "후속 질문 답변",
   "Answer the follow-up again": "후속 질문 다시 답변",
