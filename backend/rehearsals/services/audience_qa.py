@@ -71,7 +71,9 @@ def capture(anchor, scope):
     spoken={s['slide_index'] for s in slides if len(s['effective_text'].split())>=QA_MIN_WORDS}
     count=anchor.deck.page_count;edges={0,count-1} if count>2 else set()
     total=sum(1 for i in range(count) if i not in edges or i in spoken)
-    if not total or len(spoken)*2<=total: raise FeedbackError('presentation_incomplete')
+    # The code is 'no_speech' so the ONE Store build (v101), which knows only that code, tells the user to record the
+    # slides again instead of showing a generic rejection.
+    if not total or len(spoken)*2<=total: raise FeedbackError('no_speech')
     return {'question_schema':'names-v1','version':VERSION,'scope':scope,'requirements':requirements,'sources':sources,'selected_slides':slides}
 
 def current(anchor, data):
