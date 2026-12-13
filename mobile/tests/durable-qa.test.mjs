@@ -66,3 +66,15 @@ test('an optional read-only historical set must match every selected source and 
  }
  assert.throws(()=>parseQaState({...wire,saved_question_sets:[original,original]},'a',scope));
 });
+
+test('Q&A needs more than half the slides recorded with speech (Build 151)',async()=>{
+ const {qaMissingSlide}=await import('../src/features/qa/state.ts');
+ const stages=new Map([['s','no_speech']]);
+ const p=id=>({attemptId:id});
+ // 5 slides, title edges unrecorded: 3 middle slides, 2 spoken = more than half.
+ assert.equal(qaMissingSlide({parts:[null,p('a'),p('s'),p('b'),null]},stages),-1);
+ // 2 of 4 counted (spoken edges count) is not more than half: the first missing slide is named.
+ assert.equal(qaMissingSlide({parts:[p('a'),p('s'),null,p('b')]},stages),1);
+ // 6 middle slides of 8, 4 spoken.
+ assert.equal(qaMissingSlide({parts:[null,p('a'),p('b'),null,p('c'),p('d'),null,null]},stages),-1);
+});
