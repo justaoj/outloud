@@ -2364,3 +2364,21 @@ also after you upload pdf then set the time and audience can we make sure that t
 
 - In parallel with the tablet measurements, Codex traced the immediate replacement of the editor on save and added a shared 260 ms crossfade. AppShell retains the saved editor as a noninteractive layer until Rehearsal covers it. The frame starts fading on native mount. Rehearsal shares the timing and both frames block interaction during the entrance. Reduced motion keeps the immediate swap. Focused tests covered navigation from Upload, offline import, and the reduced-motion path.
 - Codex refined the fade after emulator captures exposed a missed entrance and a brief glimpse of the Home carousel. The native layout-animation version passed 918 mobile tests. The final visibility guard passed TypeScript and Expo lint, and the release build passed. The final APK was checksum-verified on the offline tablet emulator with an imported synthetic PDF. A recording captured overlapping frames followed by Rehearsal. Android Back returned Home, and SQLite confirmed the selected duration and audience were saved in the offline draft. The Galaxy kept the earlier landscape-refresh APK for the user's test.
+
+## Final Testing and Design documents — December 13, 2026 KST
+
+**Contributor** Injoon · **Iteration** 5 (final submission) · **Tool** Claude Code (claude.ai project thread, Remote Control session) · **Model** Claude Opus 5.5
+
+### Request — verbatim
+
+```text
+can u work on the testing and design document right now. I give you permission to run eveeything that's necessary so that the information is up to date and is ready for final submission. No bullshitting but try to make us look good
+```
+
+### Agent work and verification
+
+- Read the December 7 TA announcement for the final requirements and the beta feedback in `#testing-team07`.
+- Pulled beta-week telemetry read-only through `az vm run-command` (database counts for December 7–11 KST; no restart or change on the VM). The API container had been recreated on December 13, so request-level timing exists only for December 13, 00:05–11:03 KST; the documents state this limit.
+- Took test counts and coverage from GitHub Actions: `main` `9d99edf` (918 mobile, 850 backend, all four coverage groups pass) and the Build 102 candidate `53af5be`. Screenshotted the CI coverage reports with headless Chromium.
+- Added the final evidence update to `docs/testing/testing.md` and Design Rev. 7.0, mapped six beta findings to Build 102 commits from their commit messages, and exported `team7-testing.pdf` and `team7-design.pdf`. [PR #79](https://github.com/snuhcs-course/swpp-2026-project-team-07/pull/79)
+- Not done: Firebase crash/ANR data (console sign-in unavailable to the agent), device retests of the beta fixes, Wiki publication and merge.
