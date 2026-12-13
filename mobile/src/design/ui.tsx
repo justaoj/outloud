@@ -19,6 +19,7 @@ import { useUiText } from './language';
 import { memo, useEffect, type ComponentProps, type ReactNode } from 'react';
 import { Pressable, StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
 import Animated, { cancelAnimation, Easing, FadeOut, type SharedValue, useAnimatedProps, useAnimatedStyle, useReducedMotion, useSharedValue, withRepeat, withTiming } from 'react-native-reanimated';
+import * as Reanimated from 'react-native-reanimated';
 import Svg, { Circle, Defs, LinearGradient, Path, RadialGradient, Rect, Stop } from 'react-native-svg';
 import type { ChipModel, IconKey } from '../domain/analysis';
 import type { HueName } from '../domain/hues';
@@ -50,17 +51,38 @@ function MotionIcon({ children, kind }: { children: ReactNode; kind: IconMotion 
   });
   return <Animated.View pointerEvents="none" style={motion}>{children}</Animated.View>;
 }
-export function HintRow({ hints, gap = 18, style }: { hints: Hint[]; gap?: number; style?: StyleProp<ViewStyle> }) {
+const HINT_IN = Reanimated.FadeIn?.duration?.(160);
+/** Hints already on screen when a row mounts appear with their page, not with their own fade. */
+function SkipFirstEntering({ children }: { children: ReactNode }) {
+  const Config = Reanimated.LayoutAnimationConfig;
+  return Config ? <Config skipEntering>{children}</Config> : <>{children}</>;
+}
+// Build 146 (John): in Q&A the bar fades out and the next page's bar fades in when the page changes (never both at once).
+const ROW_OUT = Reanimated.FadeOut?.duration?.(120);
+const ROW_IN = Reanimated.FadeIn?.duration?.(160)?.delay?.(120);
+export function HintRow({ hints, gap = 18, style, swapFade }: { hints: Hint[]; gap?: number; style?: StyleProp<ViewStyle>; swapFade?: boolean }) {
   const ui = useUiText();
   const frame = useFrame();
-  return <View pointerEvents={hints.some(h => h.onPress && !h.hidden) ? 'box-none' : 'none'} style={[s.hints, frame.compact && { bottom: 12 }, { gap }, style]}>
-    {hints.map(h => {
+  // Build 143 (John): the row is always centred on the hints it shows (hidden hints take no room). Hints never move:
+  // no layout animation, only a new hint fading in place (opacity only, never on mount).
+  const shown = hints.filter(h => !h.hidden);
+  if (swapFade) {
+    return <SkipFirstEntering>
+      <Animated.View key={shown.map(h => h.icon + h.text).join('|')} pointerEvents="box-none" style={StyleSheet.absoluteFill} entering={ROW_IN} exiting={ROW_OUT}>
+        <HintRow hints={shown} gap={gap} style={style} />
+      </Animated.View>
+    </SkipFirstEntering>;
+  }
+  return <View pointerEvents={shown.some(h => h.onPress) ? 'box-none' : 'none'} style={[s.hints, frame.compact && { bottom: 12 }, { gap }, style]}>
+    <SkipFirstEntering>{shown.map(h => {
       const content = <><HintIcon hint={h} /><Txt style={s.hintText}>{h.text}</Txt></>;
-      const rowStyle = [s.hint, { gap: gap === 16 ? 5 : 6 }, h.hidden && { opacity: 0 }];
-      return h.onPress && !h.hidden
-        ? <Pressable key={h.icon + h.text} accessibilityRole="button" accessibilityLabel={ui(h.text)} onPress={h.onPress} style={[rowStyle, { minHeight: 44 }]}>{content}</Pressable>
-        : <View key={h.icon + h.text} style={rowStyle} accessibilityElementsHidden={!!h.hidden} importantForAccessibility={h.hidden ? 'no-hide-descendants' : 'auto'}>{content}</View>;
-    })}
+      const rowStyle = [s.hint, { gap: gap === 16 ? 5 : 6 }];
+      return <Animated.View key={h.icon + h.text} entering={HINT_IN}>
+        {h.onPress
+          ? <Pressable accessibilityRole="button" accessibilityLabel={ui(h.text)} onPress={h.onPress} style={[rowStyle, { minHeight: 44 }]}>{content}</Pressable>
+          : <View style={rowStyle}>{content}</View>}
+      </Animated.View>;
+    })}</SkipFirstEntering>
   </View>;
 }
 
@@ -72,13 +94,13 @@ function HintIcon({ hint }: { hint: Hint }) {
   useEffect(() => { mountedAt.set(Date.now()); }, [mountedAt]);
   const vertical = hint.nudge === 'up' || hint.icon === 'h-up' ? -1
     : hint.nudge === 'down' || hint.icon === 'h-dn' ? 1 : 0;
-  const sideways = hint.icon === 'h-spin';
+  const sideways = hint.icon === 'h-spin' ? 1 : hint.icon === 'h-left' ? -1 : hint.icon === 'h-right' ? 1 : 0;
   const hidden = hint.hidden;
   const motion = useAnimatedStyle(() => {
     const phase = (clock?.value ?? 0) / (2 * Math.PI);
     const idle = Date.now() - Math.max(mountedAt.value, lastTouch?.value ?? 0) >= 3200;
     const pulse = reduced || hidden || !idle || phase < 0.75 ? 0 : 3 * Math.sin(4 * Math.PI * (phase - 0.75));
-    return { transform: [{ translateY: pulse * vertical }, { translateX: sideways ? pulse : 0 }] };
+    return { transform: [{ translateY: pulse * vertical }, { translateX: pulse * sideways }] };
   });
   return <Animated.View pointerEvents="none" style={motion}><Glyph name={hint.icon} size={18} /></Animated.View>;
 }
@@ -149,7 +171,7 @@ export function RecordButton({ glyph, label, onPress, onPressIn, onPressOut, onA
   return (
     <Pressable accessibilityRole="button" accessibilityLabel={ui(label)} accessibilityActions={accessibilityActions} onAccessibilityAction={onAccessibilityAction}
       disabled={disabled} onPress={onPress} onPressIn={onPressIn} onPressOut={onPressOut}
-      android_disableSound style={[s.record, frame.compact && { top: 607 }, style, quiet && { backgroundColor: 'rgba(255,255,255,0.12)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.18)' }, { boxShadow: quiet ? 'none' : green
+      android_disableSound style={[s.record, frame.compact && { top: 608 }, style, quiet && { backgroundColor: 'rgba(255,255,255,0.12)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.18)' }, { boxShadow: quiet ? 'none' : green
         ? '0px 16px 30px rgba(14, 168, 119, 0.4), inset 0px -8px 14px rgba(0, 70, 44, 0.28), inset 0px 6px 10px rgba(255, 255, 255, 0.35)'
         : '0px 16px 30px rgba(236, 42, 53, 0.4), inset 0px -8px 14px rgba(110, 0, 12, 0.28), inset 0px 6px 10px rgba(255, 255, 255, 0.35)' }]}>
       {!quiet && <Svg width={84} height={84} style={StyleSheet.absoluteFill}>
@@ -314,8 +336,10 @@ function Particle({ b, t, origin }: { b: (typeof BURST)[number]; t: SharedValue<
 }
 
 // ── Dialog (redo confirm and the few essential prompts) ──────────────────────
-export function Dialog({ title, body, confirm, cancel = 'Cancel', onConfirm, onCancel, icon = 'redo', tone = 'red', style, showScrim = true, placement = 'center', pending = false }: {
+export function Dialog({ title, body, confirm, cancel = 'Cancel', onConfirm, onCancel, icon = 'redo', tone = 'red', style, showScrim = true, placement = 'center', pending = false, extra }: {
   title: string; body: string; confirm: string; cancel?: string | null; onConfirm: () => void; onCancel: () => void; icon?: 'redo' | IconKey; tone?: 'red' | 'neutral'; style?: StyleProp<ViewStyle>; showScrim?: boolean; placement?: 'center' | 'sheet'; pending?: boolean;
+  /** A third choice, shown as a text button under the two (Claude (Anthropic), 2026-12-12, AC-02d). */
+  extra?: { label: string; onPress: () => void };
 }) {
   const ui = useUiText();
   const { c } = useTheme();
@@ -387,6 +411,9 @@ export function Dialog({ title, body, confirm, cancel = 'Cancel', onConfirm, onC
             <Txt style={[s.dialogBtnText, { color: tone === 'neutral' ? '#14161D' : '#FFFFFF' }]}>{confirm}</Txt>
           </Pressable>
         </View>
+        {extra && <Pressable accessibilityRole="button" onPress={extra.onPress} style={s.dialogExtra}>
+          <Txt style={[s.dialogBtnText, { color: c.bad }]}>{extra.label}</Txt>
+        </Pressable>}
       </Animated.View>
     </Animated.View>
   );
@@ -484,6 +511,7 @@ const s = createThemedStyles({
   dialogCancel: { flex: 1, height: 48, borderRadius: 24, borderWidth: 1, borderColor: 'rgba(255, 255, 255, 0.14)', backgroundColor: 'rgba(255, 255, 255, 0.08)',
     alignItems: 'center', justifyContent: 'center' },
   dialogConfirm: { flex: 1, height: 48, borderRadius: 24, overflow: 'hidden', alignItems: 'center', justifyContent: 'center' },
+  dialogExtra: { marginTop: 10, minHeight: 44, alignItems: 'center', justifyContent: 'center' },
   dialogBtnText: { fontFamily: F.bold, fontSize: 15, color: C.text, paddingHorizontal: 6, textAlign: 'center' },
   toastWrap: { position: 'absolute', left: 0, right: 0, top: 98, zIndex: 5, alignItems: 'center' },
   toast: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingTop: 6, paddingBottom: 6, paddingRight: 6, paddingLeft: 16, borderWidth: 1,

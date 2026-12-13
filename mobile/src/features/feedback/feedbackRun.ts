@@ -189,7 +189,11 @@ export function selectRunFeedbackV3(input: V3Input) {
     const stage = input.stages.get(part.attemptId), terminal = !ready && (stage === 'no_speech' || stage === 'done');
     const blocked = budgetStatus(v3?.error) ?? budgetStatus(run?.error?.code);
     if (blocked && (!v3 || v3.status !== 'scored')) return { ...base, run, v3, status: blocked, settled: true };
-    if (v3?.provisional) return { ...base, run, v3, status: v3.reason === 'recording' ? 'Recording this slide' : 'Waiting for slide segments', settled: false, outdated: true };
+    // Build 102: a slide still waiting for its audio is not "outdated" (no edit note or Update button), and a slide whose
+    // audio could not be transcribed says so instead of waiting forever.
+    if (v3?.provisional) return { ...base, run, v3, outdated: false, settled: v3.reason === 'transcription_failed' || v3.reason === 'daily_audio_limit',
+      status: v3.reason === 'recording' ? 'Recording this slide' : v3.reason === 'transcription_failed' ? "Couldn't transcribe this slide"
+        : v3.reason === 'daily_audio_limit' ? "Today's AI limit reached" : 'Transcribing this slide…' };
     if (pending && !usable) return { ...base, run, v3, status: pending,
       settled: terminal || pending === 'Feedback failed' || pending === 'Not graded' };
     if (!v3 || v3.status === 'pending') return { ...base, run, v3, status: 'Scoring…', settled: false };
@@ -215,7 +219,7 @@ export function selectRunFeedbackV3(input: V3Input) {
         overall = { ...overall, status: 'Scored', score: scores.overall, level: scores.overall_level, run };
       } else {
         overall = { ...overall, status: scores?.withheld.some(w => w.reason === 'presentation_incomplete')
-          ? 'Record missing slides for an overall score' : withheldLabel(scores?.withheld ?? []), run };
+          ? MISSING_SLIDES_STATUS : withheldLabel(scores?.withheld ?? []), run };
       }
     }
   }
@@ -229,6 +233,10 @@ export function selectRunFeedbackV3(input: V3Input) {
       overall = { ...base, score: scores.overall, level: scores.overall_level, status: 'Scored', outdated, attemptId: ids[0], run };
     else overall = { ...base, status: withheldLabel(scores?.withheld ?? []), outdated, attemptId: ids[0], run };
   }
+  // Build 153 (John, AlphaGo deck): while slides are still being scored the server withholds the overall score as
+  // 'slides_not_scored'; that is not a skipped slide, so say it is scoring instead of asking for a re-recording.
+  if (overall.score === null && overall.status === MISSING_SLIDES_STATUS && items.some(i => !i.settled))
+    overall = { ...overall, status: 'Scoring…' };
   const graded = items.filter(i => i.v3 && !['not_applicable', 'not_recorded', 'insufficient_speech'].includes(i.v3.status));
   return {
     items, overall,
@@ -241,11 +249,14 @@ export function selectRunFeedbackV3(input: V3Input) {
 export function slideLevel(points: number): ScoreLevel {
   return points >= 250 / 3 ? 'advanced' : points >= 50 ? 'competent' : points >= 100 / 6 ? 'emerging' : 'beginning';
 }
+// Build 102 (John, 2026-12-12): covers slides that were skipped and slides with too little speech to grade.
+export const MISSING_SLIDES_STATUS = 'Too many slides were too short or skipped. Record more than half of them for an overall score.';
 export function withheldLabel(withheld: V3Scores['withheld']): string {
   if (withheld.some(w => w.reason === 'capture_incomplete' || w.reason === 'awaiting_segments')) return 'Waiting for all audio segments';
-  if (withheld.some(w => w.reason === 'presentation_incomplete')) return 'Record the whole presentation for an overall score';
+  if (withheld.some(w => w.reason === 'presentation_incomplete')) return 'Record more than half the slides for an overall score';
   const slides = withheld.find(w => w.reason === 'slides_not_scored')?.slides ?? [];
-  if (slides.length) return `Overall needs slide${slides.length === 1 ? '' : 's'} ${slides.map(s => s + 1).join(', ')}`;
+  // Build 102 (John, 2026-12-12): no slide-number list (a long deck would print dozens); same text as the overview.
+  if (slides.length) return MISSING_SLIDES_STATUS;
   if (withheld.some(w => w.reason === 'whole_not_scored')) return 'Overall score unavailable';
   return 'Not graded';
 }
@@ -267,7 +278,9 @@ export type V3Card = { key: string; slide: number | null; title: string; action:
   /** Feedback page fields: one-line headline, why-it-is-wrong bullets, what-to-do bullets. */
   headline: string; explanation: string[]; steps: string[];
   /** The server found a field longer than its box; the page shows "…" and opens the full text. */
-  overLimit: boolean };
+  overLimit: boolean;
+  /** Whole-run cards only: one of the AI's top priorities (shown first), not a ranked slide improvement. */
+  priority?: boolean };
 /** Prompt 3 fields when present; older runs put the whole problem in the headline (shown with "…"). */
 function coaching(c: { headline: string; explanation: string[]; steps: string[]; over_limit: string[] }, legacy: { title: string; why: string; action: string }) {
   const fresh = !!(c.headline || c.explanation.length || c.steps.length);
@@ -298,7 +311,7 @@ export function slideCards(item: Pick<V3SlideDisplay, 'slide' | 'v3' | 'attemptI
 export function runCards(items: V3SlideDisplay[], overall: V3OverallDisplay): V3Card[] {
   const priorities = (overall.run?.whole?.status === 'scored' || overall.run?.whole?.status === 'insufficient_evidence'
     ? overall.run.whole.top_priorities : []).map((p, n): V3Card => ({ key: `p${n}`, slide: p.slide_index, title: p.headline || p.title || p.action,
-      action: p.action, example: unquote(p.example), why: p.why, criterion: null, gain: null, evidence: null, attemptId: overall.attemptId,
+      action: p.action, example: unquote(p.example), why: p.why, criterion: null, gain: null, evidence: null, attemptId: overall.attemptId, priority: true,
       ...coaching(p, { title: p.title || p.action, why: p.why, action: p.action }) }));
   const improvements = items.flatMap(item => (item.v3?.improvements ?? []).map((i, n) => ({ item, i, n })))
     .sort((a, b) => (b.i.gain_overall_points ?? 0) - (a.i.gain_overall_points ?? 0))
@@ -312,6 +325,11 @@ export const CODE_REASON_TEXT: Record<string, string> = {
   title_slide_profile: 'Title slide: introductions are reviewed as part of the whole presentation.',
   closing_slide_profile: 'Closing slide: the ending is reviewed as part of the whole presentation.',
   short_slide_text: 'Title-style slide: the opening or ending is reviewed as part of the whole presentation.',
+  // Build 102: spoken opening and closing slides are graded; a near-silent one is left out of the score.
+  opening_slide_unspoken: 'Say a short opening on this slide (why it matters and what is coming) to get it graded.',
+  closing_slide_unspoken: 'Close on this slide (sum up and give one takeaway) to get it graded.',
   slide_not_visited: 'This slide was not recorded in this take.',
+  transcription_failed: 'Your audio is saved on this phone. Try again in a moment.',
+  daily_audio_limit: "You've reached today's AI limit. Your recording is saved on this phone; try again tomorrow.",
   fewer_than_5_words: 'Too little speech on this slide to give feedback. Record it again with a full explanation.',
 };

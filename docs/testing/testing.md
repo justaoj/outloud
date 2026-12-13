@@ -1,361 +1,428 @@
-# Testing Documentation
+# OutLoud Testing Documentation
 
-## Iteration 5 evidence update — December 4, 2026
+Team 07 (치르치르), Software Development Principles and Practice, Seoul National University<br>
+Final version, 13 December 2026
 
-### Cycle 2 UAT results and feedback
+> **In short.**
+>
+> - **Final build:** Build 155, commit [`fbca099`][c-final].
+> - **Unit and integration:** 943 mobile and 870 backend tests pass (1 backend test skipped), the type check passes, lint reports 0 errors, and all four coverage targets are met. CI runs them on every push and pull request.
+> - **Heuristic evaluation (Nov 4):** 3 evaluators reviewed the app; the main fix graded slides in parallel, cutting a 20-slide talk from 3 min to 16 s.
+> - **UAT (Nov 16, Nov 23):** Cycle 2 testers accepted 63/69 and 68/69 steps. Feedback navigation and evidence playback passed for both testers. Repeatability of written feedback remains unmeasured. AI grading and audience Q&A failed.
+> - **Alpha (Nov 30):** three first-time testers finished all five scenarios, 11 of 15 runs unaided (SUS 67.5–85).
+> - **Beta (Dec 7–11, 9 testers):** 0 crashes and 0 ANRs from the installs that shared diagnostics, 0 server errors, and 20 of 20 AI feedback runs finished. The final build fixes the beta's bugs, lag and navigation problems; strict scores, Q&A that changes little with the audience, and comparing feedback across rehearsals remain open.
+> - **AI module:** scores rank strong, mid and weak talks in order (11 of 12 slides, 1 tie), repeat within a median of 4 points, and every quote matched its transcript. In UAT, two anonymous respondents each rated 18 scripts. Only 7/36 scores were within ±10 of the human rating. With consent, Jooyoung graded two beta transcripts as the sole reviewer.
 
-The Cycle 2 summary reports 63/76 accepted steps for Tester 1 and 68/76 for Tester 2. 
+## Table of Contents
 
-| Tester | Accepted (reported) | Rejected (worksheet) | Not tested (worksheet) | Main finding |
-| --- | ---: | ---: | ---: | --- |
-| Tester 1 | 63/76 | 2 | 9 | Old/New take switching lagged and did not transition reliably; transcript and review content could overlap while scrolling; update controls were unclear; changing the audience did not produce noticeably different Q&A. |
-| Tester 2 | 68/76 | 1 | 5 | The supplied summary reports that feedback did not update. The tester worksheet’s rejected Q&A row says the result remained “emerging” and did not appear. |
+1. [Test activities at a glance](#1-test-activities-at-a-glance)
+2. [Test responsibility and schedule](#2-test-responsibility-and-schedule)
+3. [Unit and integration testing](#3-unit-and-integration-testing)
+4. [Heuristic evaluation](#4-heuristic-evaluation)
+5. [Acceptance testing (UAT)](#5-acceptance-testing-uat)
+6. [Alpha testing](#6-alpha-testing)
+7. [Beta testing](#7-beta-testing)
+8. [AI module testing](#8-ai-module-testing)
 
+## 1. Test activities at a glance
 
-The UAT feedback groups the remaining issues into bugs, audience behavior and UI clarity. The reported bugs were lag while replacing an old take and transcript/review layers overlapping during scroll. Testers asked for custom audience descriptions and Q&A that reflects an audience change. They also found the Cue and Record icons, Q&A entry point, “Tap to update” action, feedback/question update controls and generation status unclear.
+| Activity | Date | Who | What it tested | Main change it led to |
+| --- | --- | --- | --- | --- |
+| Automated tests | Every push and PR | GitHub Actions | 943 mobile and 870 backend tests, 4 coverage targets | Merge only when green |
+| Heuristic evaluation | Nov 4 | 3 evaluators | The v8 app against usability heuristics | Progress states while waiting; slides graded in parallel (benchmark: 3 min → 16 s, §8.2) |
+| UAT Cycle 1 | Nov 16 | A TA and 1 student | The six frozen stories on v10 | UAT steps rewritten from the tester's view; blind human-score survey added |
+| UAT Cycle 2 | Nov 23 | 2 testers | 69 steps each, including the blind scoring survey | Faster take switching; clearer update controls |
+| Alpha | Nov 30 | 3 first-time testers | 5 scenarios, unaided, plus SUS | Upload consent at first launch |
+| Beta + telemetry | Dec 7–11 | 9 testers (3 assigned classmates, 6 invited) | The released app on testers' own phones | 11 fixes in the final build (§7.3) |
 
-Representative comments (Korean, verbatim):
+## 2. Test responsibility and schedule
 
-> “이전 녹음과 새 녹음 사이를 옮겨갈 때 화면이 버벅거리고 제대로 전환이 되지 않는 문제가 있습니다.”
-> “스크롤을 하다가 transcript 화면과 전체 피드백 화면이 겹쳐 보이는 버그가 있습니다.”
-> “다른 청중들을 입력할 수 있으면 좋겠습니다.”
-> “기존 청중의 Q&A과 별로 다르지 않은 질문이 나옵니다. (새로운 청중이 고려되었다는 느낌을 받지 못했습니다)”
+**Who.** Each member owns the tests of one architectural layer. Each layer's owner and coverage target are set in our coverage policy ([`tools/coverage-policy.json`][policy]).
 
-
-Source: [Cycle 2 user stories](https://docs.google.com/spreadsheets/d/1Cgv01ChQ8Kkxf2cPh_sQf2blVMMV2QJ7aUWwFB3nPM8/edit?gid=447169285#gid=447169285) 
-
-### Alpha testing results — November 30, 2026
-
-Three first-time testers completed the five scenarios in the Alpha Testing workbook: transcription/recording, AI feedback, AI scoring, speech habit analysis, and Q&A with target audience. The recorded System Usability Scale scores were 67.5, 77.5, and 85.0; the sample is three testers and is not treated as a general usability measure.
-
-| Tester | Scenario outcomes | SUS score |
-| --- | --- | ---: |
-| Tester 1 | 4 unaided; 1 with difficulty | 67.5 |
-| Tester 2 | 3 unaided; 2 with difficulty | 77.5 |
-| Tester 3 | 4 unaided; 1 with difficulty | 85.0 |
-
-Feedback was positive about speech-linked advice, transcripts and usefulness of Q&A answer feedback. Reported friction included a hard-to-find Q&A entry point, similar questions after changing the audience, unclear slide-score criteria and a missing first-slide score that confused the next task. One tester observed review statistics marked pending while the transcript was available in Listen back; the speech metrics appeared the following morning. Another reported that screen lock seemed to stop recording. Testers also asked for clearer consent timing, less repetitive slide-by-slide feedback navigation, and more explanation of how slide scores are calculated. These are tester observations, not independently reproduced defects.
-
-Source: [Alpha Testing workbook](https://docs.google.com/spreadsheets/d/1fELj5HecpkmochjR30NteAFvyFtfPWZFtb-Ic091qFw/edit?gid=1744863394#gid=1744863394) 
-
-### Key findings
-
-- **Recording and review flows had friction.** UAT reported lag when replacing takes and overlapping Transcript/Review screens while scrolling. Alpha testers also reported a missing first-slide score and speech metrics that appeared later; these reports need reproduction.
-- **Audience Q&A and its controls need clearer behavior.** UAT and Alpha feedback both said questions did not noticeably change with the audience. Testers also had difficulty finding Q&A and understanding update controls and progress.
-- **Alpha scenarios were completed with varied effort.** Three first-time testers completed five scenarios each; recorded SUS scores were 67.5, 77.5, and 85.0. Some scenarios required difficulty, and testers asked for clearer slide-score criteria, consent timing, and less repetitive navigation.
-
-### Follow-up actions
-
-| Follow-up action | Verification to record |
-| --- | --- |
-| Reproduce and address old/New take switching lag and Transcript/Review overlap while scrolling. | Retest take replacement and scroll through Transcript and Review on the target build; attach steps and results. |
-| Verify feedback refresh and make feedback/Q&A update controls and generation progress clear. | Confirm feedback refreshes after an update and show an understandable in-progress/completed state in a first-use retest. |
-| Check audience editing and audience-specific Q&A behavior. | Compare generated questions for different audience descriptions using the same presentation; record whether the questions reflect the change. |
-| Verify slide-score availability and explain the scoring criteria. | Confirm every slide, including the first, displays its score and explain how the score is derived before practice. |
-| Complete the matched-audio AI/human score comparison required by the Cycle 2 story. | Have a human independently score the same saved audio with the same rubric; record the score difference against the ±10-point criterion. |
-
-
-
-### Build 99 release testing
-
-The `release/outloud-onestore-v99` source includes a new ONE Store app package and version code 99, transcript-preview playback/browsing behavior, and changes to slide rotation, Home loading, score presentation, and Review states. The v99 source adds automated screen tests for several of these interactions, but this testing record has no device results for the signed AAB or ONE Store-delivered build. Use the [ONE Store release checklist](https://github.com/snuhcs-course/swpp-2026-project-team-07/blob/dd20a7e023bc26ce7debbc01180de7b240d0fcf9/docs/one-store-release.md#verify-the-signed-file-and-submit) and record build, device, result, and evidence for these checks:
-
-| Check | Expected result and evidence | Status |
+| Layer | Source scope | Test owner |
 | --- | --- | --- |
-| Install the signed AAB through the intended ONE Store route. | Confirm package `com.team07.outloud.store`, version `0.1.0` / version code `99`, successful launch, and the upload/store signing certificate details. Retain install and listing evidence. | No device/store result recorded. |
-| Check coexistence with the original app. | Install both packages; confirm each opens its own local presentation library and the new package starts with a fresh library. | No device result recorded. |
-| Verify first launch and privacy choices. | Decline coaching uploads and confirm local recording/playback still works; then explicitly enable coaching and verify the online workflow and its provider receipt/lifetime ledger. | No device result recorded. |
-| Exercise the bundled and imported rehearsal flows. | Open the bundled seven-slide Seoul deck at the title, a middle slide, and the last slide; check grounded cues on content slides. Import a different multi-slide PDF, record a short rehearsal, verify transcript and score, then generate and answer Q&A; retain provider-receipt and lifetime-ledger evidence. | No device result recorded. |
-| Exercise transcript preview playback on-device. | Tap a dimmed preview and confirm playback starts at that passage; swipe to browse without starting playback; check the message when the slide's audio is unavailable and test across takes. | Automated source tests exist; no device result recorded. |
-| Exercise portrait/landscape transitions and Settings return. | Rotate with a slow or failed slide-image load; confirm the correct slide and controls remain visible through the transition, then return from Settings with the footer available. | Automated source tests exist; no device result recorded. |
-| Check cold start and score/review states. | Confirm the empty-library view does not flash before saved presentations load, Home metrics remain aligned as scores change, and Review clearly says “Not recorded” when that slide has no audio. | Automated source tests exist; no device result recorded. |
+| Mobile logic and storage | `mobile/src/**/*.ts` | Jooyoung |
+| Mobile screens and components | `mobile/src/**/*.tsx` | Jaewon |
+| Backend logic and services | `backend/rehearsals/services/**`, plus the models, limits, tasks and billing budget | Seoyeon |
+| Backend API and runtime | All other application Python under `backend/` | Injoon |
+| Testing on phones | Galaxy S22, Galaxy S23 Ultra, Galaxy Tab S7 FE, Galaxy S25 | All four members |
 
-## Coverage on main
+**Policy for new code.** The author of a feature or fix writes its tests in the same pull request. This includes a regression test for each bug fix.
 
-GitHub Actions measures line and branch coverage and enforces the [four group targets](../../tools/coverage-policy.json). The mobile and backend jobs upload their coverage reports after the checks run.
+**When.** GitHub Actions runs on every push and pull request. A pull request is merged only when both jobs pass:
 
-The public AI budget and charge models count toward backend logic coverage. Its ledger initialization migration counts toward backend API and runtime coverage.
+- **Mobile job:** type check, lint, coverage-collector validation, all tests with the two mobile coverage targets, and the Android JavaScript bundle.
+- **Backend job:** coverage-tool tests, Django system check, migration check, all tests on PostgreSQL 16, and the two backend coverage targets.
 
-From `mobile/` with Node 24 and Python 3 available:
+Before each release build, we check the main flows on a phone.
 
-```sh
-npm ci
-node tools/validate-coverage.mjs
-npm run test:coverage
-```
+## 3. Unit and integration testing
 
-From `backend/` with the test dependencies and a disposable PostgreSQL database as described in the [environment setup](#environment-and-commands):
+### 3.1 Plan
 
-```sh
-python -m pip install -r requirements-test.txt
-python -m coverage run manage.py test --noinput
-python -m coverage json
-python -m coverage html
-python ../tools/coverage_report.py backend --check
-```
+| Layer | Frameworks and mocking | Coverage tool | Line / branch target | Why this target |
+| --- | --- | --- | --- | --- |
+| Mobile logic and storage | Node test runner; fakes for native modules, storage and the network | c8 | 85% / 75% | Recording, take selection and recovery must never lose audio. |
+| Mobile screens and components | Node test runner, React test renderer, native-module loaders | c8 | 70% / 60% | Tests stand in for native parts; the microphone, playback and gestures are also checked on phones. |
+| Backend logic and services | Django test runner, `unittest.mock`, recorded AI-provider responses | coverage.py | 85% / 75% | Scoring and quote checks decide what users see as feedback. |
+| Backend API and runtime | Django/DRF test client, `unittest.mock` | coverage.py | 80% / 70% | Request and error paths need strong checks; setup code is harder to reach in tests. |
 
-Open `coverage/groups.html` in either directory for the targets and results. The archived Iteration 2 instructions and results below describe the October snapshot.
+These targets were set on Oct 22 (Iteration 2) and have not changed.
 
-## Iteration 3 evidence update — November 5, 2026
+**Scope and exclusions.** Every application file counts, and a file no test imports counts as 0%. Group coverage adds covered and total counts across files. The only exclusions are test files and test helpers, generated schema migrations, and type-only declaration files. Each run's `coverage/groups.json` lists every included and excluded file with the reason.
 
-The [dated reconciliation](evidence/iteration-3-reconciliation-2026-11-05.md) separates main/PR31, published v8, the release-reported backend v2.4 repair and unreleased local candidates. The published demo includes first-Redo repair, selected PR34 UI, combined v7 fixes and targeted v8 recovery. Earlier statements below that B09 remains unmerged describe main administration, not absence from the demo.
+**Isolation.** AI and speech providers are never called in tests: the backend uses recorded provider responses and mocks, and provider keys are left empty. Backend tests run on a throwaway PostgreSQL 16 database, and concurrency tests use real row locks. Mobile tests replace native modules, file storage and the network with fakes.
 
-The October coverage percentages and teammate reports below remain unchanged historical evidence. V8 release checks and the later English/Korean phone smoke cover bounded operational cases; no current coverage measurement, full UAT, calibrated scoring or human usefulness acceptance is claimed. This documentation task ran documentation checks only.
-
-## Iteration 4 evidence update — November 20, 2026
-
-This update combines the classic automated and manual checks with the new checks recorded during Iteration 4. The [Iteration 4 testing notes](https://docs.google.com/document/d/1N6EU8jcLnEaCquKc7DqqpKhecuA4EqrPyNQKjgrHNDk/edit) and the [dated Android phone record](evidence/incremental-phone-test-2026-11-15.md) are the sources. Results below retain the test type and limits: an executed test is not evidence of unmeasured accuracy or human acceptance.
-
-### Classic regression tests and Android checks
-
-The v10 source regression run reported **669 mobile tests** and **710 backend tests on PostgreSQL**, all passing with zero skips. Type checking, lint, Django checks and migration consistency also passed. This is a test-count result, not a new coverage measurement; the Iteration 2 coverage percentages above remain historical. The separate Azure image check records 710 backend tests with 27 expected SQLite skips, so that SQLite result is not combined with the PostgreSQL run.
-
-Agent-operated phone checks on a Samsung SM-S918N running Android 16 covered both the original After Stop path and Live feedback. The v10 After Stop take retained a playable 41,814 ms M4A and 107 transcript words, with one whole-audio Scribe request and three completed feedback calls. The Live take retained 45,900 ms across two segments and 108 words; feedback appeared before Stop while the server still reported `stopped:false`. The full playback PCM matched segment audio. Two segment transcription calls and three feedback calls completed, with no whole-audio Scribe request. Q&A tap controls and cue offline/retry states were also checked. The detailed [phone record](evidence/incremental-phone-test-2026-11-15.md) includes earlier outage recovery, revisits and nine-segment continuity checks.
-
-These were agent-operated checks using generated speech and real provider calls. They verify specific flows and audio handling, not human usability, Korean performance, scoring quality or broad production reliability. The playback-end event was not observed in the final v10 player check; PCM completeness was checked separately.
-
-### Scoring repeatability and output handling — November 12
-
-Injoon ran three attempts with the current and proposed rubric on ten presentations. The exploratory results show score variation and several non-score outcomes:
-
-| Presentation | Current rubric | Proposed rubric |
-| --- | --- | --- |
-| Library return point | 80 / 76 / 80 | No grade / No grade / No grade |
-| Gym refill station | 67 / 64 / 67 | 59 / No grade / 64 |
-| Duplicate photo | 77 / 83 / 81 | 61 / 64 / 67 |
-| Campus shuttle | 74 / No grade / 80 | 76 / 78 / 76 |
-| Courtyard garden | 67 / 75 / 75 | 68 / 65 / 66 |
-| Dataset Exchange | 68 / 66 / 69 | 62 / 64 / 66 |
-| CSS architecture | Output cap / Output cap / Output cap | Output cap / Output cap / Output cap |
-| Media synchronization | 70 / 68 / 65 | 65 / 65 / 63 |
-| Sports broadcasting | 72 / 72 / 70 | 66 / 62 / 61 |
-| OpenEXR for machine learning | 77 / 79 / 81 | 68 / 69 / Evidence rejected |
-
-The notes describe the scores as appearing “consistent,” but no repeatability threshold, reference grades, blinded human ratings or statistical analysis was supplied. “No grade,” “Output cap” and “Evidence rejected” are outcomes, not zero scores. This is an exploratory comparison and does not establish rubric validity or that the proposed rubric is better.
-
-### AI processing-time benchmark — November 17
-
-Seoyeon compared the old sequential pipeline with the new concurrent slide-feedback pipeline using four fixed synthetic English workloads and the same model (`openai/gpt-6-luna`). There were 32 server-side trials and 292 real model calls. Each pair used identical synthetic input; run order alternated. Prompt/output caps and reasoning settings differed between pipeline versions, which limits a direct speed comparison.
-
-| Slides / words | Attempts | Old median | New median | Reported ratio | Validation complete, old / new |
-| --- | ---: | ---: | ---: | ---: | ---: |
-| 2 / 116 | 5 | 39.1 s | 8.1 s | 4.8× | 4/5 / 5/5 |
-| 6 / 355 | 5 | 75.8 s | 8.7 s | 8.7× | 3/5 / 5/5 |
-| 10 / 1,456 | 3 | 103.7 s | 10.3 s | 10.1× | 0/3 / 3/3 |
-| 20 / 2,927 | 3 | 183.7 s | 16.1 s | 11.4× | 0/3 / 3/3 |
-
-Across these trials, validation completed in 7/16 old attempts and 16/16 new attempts. The reported ratios include old attempts that failed validation, so they describe processing time per attempt, not time to a valid result. First feedback was not uniformly faster: in the two-slide workload its median was 3.4 seconds old versus 6.9 seconds new; other workloads were about 3.5–3.7 seconds. All 90 individual old slide reviews succeeded in the larger workloads, while all six old whole-presentation scores failed evidence validation; HTTP responses were 200. The new pipeline also changed validation rules, so completion is not a comparative accuracy measure.
-
-The benchmark did not include recording, upload, transcription, audio analysis, workers, database persistence or phone display. It does not establish production latency, Korean performance, score accuracy or usefulness. A separate earlier synthetic audio smoke reported feedback 7.3–10.7 seconds after segment upload and final feedback 15.0–16.4 seconds after Stop; that smoke was not repeated as part of this benchmark.
-
-### Heuristic evaluation and UAT practice
-
-The Iteration 3 heuristic evaluation on v8, performed by three evaluators on November 4, is the historical baseline, not a new Iteration 4 test. It identified analysis progress and wait time, text size/clutter, icon clarity, audience-field placement, replay/jump controls, Must Cover purpose, zero-score messaging, onboarding and deletion/recovery. Some observations informed the v10 UI. Swipe-back convention and folders were left unchanged. The notes do not provide a new scored heuristic evaluation of v10.
-
-On November 16, a TA and 김승민 (Group 5) performed **UAT practice on v10**. Every executed step was marked Accepted; no step was marked failed. The notes do not provide a complete case count, and human-grader comparison, repeated scripted consistency and some Q&A cases were not tested. Feedback included convenient UI after adjustment, a 5/5 rating for choosing between Redo and existing takes, and 5/5 for transcription accuracy exceeding expectations. Reported concerns were shaky sentence highlighting (4/5), scores that felt hard to earn without seeing criteria beforehand, fast slide swiping (3/5), and unclear UAT steps/preconditions. The session was practice, not full acceptance testing.
-
-#### UAT analysis and Cycle 2 follow-up
-
-The [UAT sheet](https://docs.google.com/spreadsheets/d/1msuddEecIikY6-PvD1mlmtFlIzOmrz8frR-_GfDpQ7U/edit?gid=1402259234#gid=1402259234) records the Cycle 1 practice results and supporting notes. Upload slides and practice, and transcription and recording, met their acceptance criteria. Speech habit analysis passed for one tester who practiced a spontaneous presentation. AI grading mostly passed, but the tester steps were confusing and the independent human-score comparison was not completed. AI feedback consistency was not tested because the planned repeated Good/Bad presentations were time-consuming and difficult to assess. Q&A was tried briefly; whether changing the target audience changes the generated questions was not established. Fine-grained steps without recorded evidence remain Not Tested.
-
-The original AI grading plan asked a member to score the tester's presentation with the same rubric and compare it with the AI score. A random, unprepared topic made presentation quality difficult to judge and the comparison too time-consuming. Cycle 2 will use several prewritten scripts with matching AI feedback. Testers will rate and comment on evidence relevance, score validity, and usefulness of improvement advice. For the numeric comparison, a human score must be recorded independently for the same saved audio using the same rubric; the case passes only when the absolute AI–human score difference is 10 points or less. The original AI feedback consistency plan repeated Good and Bad presentations twice; replace it with this prepared-script review, which focuses on feedback quality and validity.
-
-For Q&A, provide a completed practice session and have the tester change only the target audience, then assess whether the generated questions reflect that change. Rewrite the test steps from the tester's perspective before Cycle 2, with clear prerequisites, screen-by-screen actions, and scoring criteria. UAT feedback also called for slower slide swiping (“발표자료 swipe할 때 너무 빨리 넘어가요”), a clearer effect on the sentence currently being spoken, and scoring criteria that are explained before practice or can be adjusted. Testers described the UI as convenient after a short adjustment period, transcription recognition as better than expected, and choosing between a new and prior recording as convenient. One tester questioned whether TTS accuracy belongs in UAT; confirm whether it is an explicit product acceptance requirement before retaining that test item.
-
-The project schedule lists the Cycle 2 instruction rewrite, prepared-script AI feedback survey and review, same-audio human-score comparison, Q&A audience comparison, and usability improvements. See [P10–P14 in the project schedule](https://docs.google.com/spreadsheets/d/1UdtKHe8mqMDaoj7WWcHZbLKiX0N7DfYbuhVIsp6yKIQ/edit#gid=1650926073).
-
-No completed Iteration 4 Korean-patch test is recorded. Do not infer Korean support from the earlier phone evidence.
-
-Team 07 · Iteration 2 · October 23, 2026
-
-[Test Inventory](test-inventory.md) lists test files. [Story-to-Test Matrix](story-test-matrix.md) maps tests to acceptance criteria.
-
-## 1. Test Responsibility & Schedule (Iteration 2)
-
-### Plan
-
-| Component | Test maintainer |
-| --- | --- |
-| Mobile logic and storage | Jooyoung |
-| Mobile screens and components | Jaewon |
-| Backend logic and services | Seoyeon |
-| Backend API and runtime | Injoon |
-| Manual Android testing | All four members |
-
-Maintainers write and maintain tests for new or changed behavior and regression fixes. Coordinate integration tests that span components.
-
-Run CI on each push and pull request. Before merge, require mobile type/lint checks, collector validation, tests, coverage thresholds and Android JavaScript export; require backend system/migration checks, coverage-tool tests, application tests and coverage thresholds. Retain reports on failure. Rerun affected suites after changes and update results before each iteration submission.
-
-### Results
-
-Main CI passed on October 20. [October 22 coverage CI](https://github.com/snuhcs-course/swpp-2026-project-team-07/actions/runs/39718480282) passed the backend job; the mobile job failed its line-coverage targets. GitHub merge enforcement remains unverified.
-
-## 2. Unit Testing & Integration Testing (starting from Iteration 2)
-
-### Plan
-
-Test recording timelines, speech-to-slide alignment, PDF/audio storage, evidence validation, scoring, settings/corrections, feedback and Q&A. Include normal, error, boundary and recovery cases.
-
-**Frameworks:** mobile logic/storage uses the Node test runner with native/network mocks and fakes. Screen/component tests add React test renderer and custom native loaders. Both groups use [c8](https://github.com/bcoe/c8#sourcemap-support) 12.0.0. Both backend groups use Django's test runner, `unittest.mock`, provider fixtures and a disposable PostgreSQL test database; API tests use DRF request-response checks. Backend coverage uses [coverage.py](https://coverage.readthedocs.io/en/latest/branch.html) 7.16.2.
-
-#### Coverage targets
-
-| Component | Source scope | Target: line / branch | Reason |
-| --- | --- | --- | --- |
-| Mobile logic and storage | `mobile/src/**/*.ts` | 85% / 75% | Recording, saved-take selection and recovery need strong coverage. |
-| Mobile screens and components | `mobile/src/**/*.tsx` | 70% / 60% | Tests simulate native interfaces and lifecycle behavior; phone checks cover microphone, playback and Android behavior. |
-| Backend logic and services | `backend/rehearsals/services/**/*.py`, plus `models.py`, `limits.py` and `tasks.py` under `backend/rehearsals/` | 85% / 75% | Evidence validation, scoring and persistence errors can corrupt feedback or saved results. |
-| Backend API and runtime | Remaining application Python under `backend/` | 80% / 70% | Request/error paths need strong checks; configuration and operational paths need extra setup. |
-
-Include untested files at zero coverage, including application code replaced by mocks. Exclude dependencies, build output, generated native projects, type declarations, tests/helpers and generated schema migrations. Include handwritten repair logic and mixed schema/data migrations. The [file-scope record](evidence/coverage-2026-10-22/coverage.json) lists exact inclusions/exclusions.
-
-Calculate group coverage from summed covered/total counts across files. Use the union of unit/integration execution so shared lines count once. c8 uses V8 line/block metrics; coverage.py uses statement/branch metrics.
-
-#### Environment and commands
-
-Use Node.js 24.20.0, Python 3.12.13 and Docker. The [coverage snapshot](https://github.com/snuhcs-course/swpp-2026-project-team-07/tree/f0d7148c23a1f754f54b18a86f6f4a581856b356), `f0d7148c23a1f754f54b18a86f6f4a581856b356`, contains the coverage tooling and lockfiles for application baseline `c4a3f48`. Clone it into a new directory:
+**Commands.** From `mobile/` (Node 24, as in `.nvmrc`):
 
 ```sh
-git clone --no-checkout https://github.com/snuhcs-course/swpp-2026-project-team-07.git outloud-iter2-coverage
-cd outloud-iter2-coverage
-git checkout --detach f0d7148c23a1f754f54b18a86f6f4a581856b356
-python3.12 -m venv .venv
-. .venv/bin/activate
-```
-
-Start a separate PostgreSQL 16 instance. Its initial role can create test databases:
-
-```sh
-docker run --detach --name outloud-iter2-coverage-db \
-  --publish 127.0.0.1:55432:5432 \
-  --env POSTGRES_DB=outloud \
-  --env POSTGRES_USER=outloud \
-  --env POSTGRES_PASSWORD=outloud-local-only \
-  postgres:16-alpine
-docker exec outloud-iter2-coverage-db pg_isready -U outloud -d outloud
-```
-
-Repeat the readiness check until PostgreSQL reports that it accepts connections. Start each check block below from the cloned repository root with the virtual environment active. Export these values for backend commands; blank provider keys override `.env` credentials. The [local development guide](https://github.com/snuhcs-course/swpp-2026-project-team-07/blob/f0d7148c23a1f754f54b18a86f6f4a581856b356/docs/local-development.md) covers application setup.
-
-```sh
-export POSTGRES_HOST=127.0.0.1
-export POSTGRES_PORT=55432
-export POSTGRES_DB=outloud
-export POSTGRES_USER=outloud
-export POSTGRES_PASSWORD=outloud-local-only
-export DJANGO_DEBUG=1
-export OPENAI_API_KEY= GEMINI_API_KEY= ELEVENLABS_API_KEY=
-```
-
-Mobile checks and coverage:
-
-```sh
-cd mobile
 npm ci
 npm run typecheck
 npm run lint
 node tools/validate-coverage.mjs
 npm run test:coverage
-npm run bundle:android
 ```
 
-Backend checks and coverage:
+From `backend/` (Python 3.12 and a PostgreSQL 16 database, with `POSTGRES_HOST`, `POSTGRES_PORT`, `POSTGRES_DB`, `POSTGRES_USER` and `POSTGRES_PASSWORD` set and the provider keys left empty):
 
 ```sh
-cd backend
 python -m pip install -r requirements-test.txt
-python -m unittest discover -s ../tools -p 'test_coverage_report.py' -v
+python -m unittest discover -s ../tools -v
 python manage.py check
 python manage.py makemigrations --check --dry-run
 python manage.py migrate
 python -m coverage run manage.py test --noinput
 python -m coverage json
-python -m coverage html
 python ../tools/coverage_report.py backend --check
 ```
 
-Each component directory receives `coverage/groups.json` and `coverage/groups.html`. Native reports: `mobile/coverage/index.html` and `backend/coverage/html/index.html`. Coverage checks return 1 after generating reports if a group misses a target.
+Each directory then has `coverage/groups.html` with the targets and results.
 
-### Results
+### 3.2 Results
 
-#### October 22 local coverage
+**Final run:** 13 December 2026, final commit `fbca099` (Build 155), with the commands in §3.1. GitHub Actions also passed on this commit ([run 49104148311][ci-final]).
 
-**Date:** October 22, 2026, KST · **Application baseline:** [merged PR #31](https://github.com/snuhcs-course/swpp-2026-project-team-07/pull/31), `c4a3f48d2a635bb2edb44828c62fb286b55f8d94` · **Executor:** Codex.
+| Component | Frameworks | Target (line / branch) | Actual (line / branch) | Result |
+| --- | --- | --- | --- | --- |
+| Mobile logic and storage | Node test runner, c8 | 85% / 75% | 91.72% / 87.00% | Pass |
+| Mobile screens and components | Node test runner, React test renderer, c8 | 70% / 60% | 86.01% / 81.60% | Pass |
+| Backend logic and services | Django, `unittest.mock`, coverage.py | 85% / 75% | 93.99% / 87.74% | Pass |
+| Backend API and runtime | Django/DRF, `unittest.mock`, coverage.py | 80% / 70% | 91.43% / 84.70% | Pass |
 
-B09's separate fix branch is excluded from these test counts and coverage results.
+| Check | Result |
+| --- | --- |
+| Mobile tests | 943 pass, 0 fail, 0 skipped |
+| Mobile type check, coverage-collector validation | Pass |
+| Mobile lint | Pass (0 errors, 2 warnings) |
+| Backend tests (PostgreSQL 16) | 870 pass, 0 fail, 1 skipped (needs an optional speech-model package) |
+| Coverage-tool tests | 4 pass |
 
-**Environment:** macOS, Node.js 24.20.0, Python 3.12.13, PostgreSQL 16-alpine. Commands: the coverage blocks above. [Configuration hashes and file scope](evidence/coverage-2026-10-22/coverage.json) identify the measured setup.
+![Mobile coverage report](images/coverage-mobile-fbca099.png)
+*Figure 1. Mobile coverage report (`mobile/coverage/groups.html`), commit `fbca099`.*
 
-| Suite | Passed | Failed | Skipped |
+![Backend coverage report](images/coverage-backend-fbca099.png)
+*Figure 2. Backend coverage report (`backend/coverage/groups.html`), commit `fbca099`.*
+
+**Coverage over time.**
+
+| Date | Build | Mobile tests | Backend tests | Coverage targets |
+| --- | --- | ---: | ---: | --- |
+| Oct 22 | Iteration 2 (`c4a3f48`) | 548 | 554 | Backend pass; both mobile groups below their line targets (80.7% and 61.8%) |
+| Dec 8 | Build 100 (`19e2ce3`) | 910 | 850 | All 4 pass |
+| Dec 13 | Build 155 (`fbca099`) | 943 | 870 | All 4 pass |
+
+In October both mobile groups missed their line targets. The gap was closed by Build 100, and all four targets have been met since.
+
+## 4. Heuristic evaluation
+
+### 4.1 Plan
+
+- **Participants and setting.** Three evaluators from other teams, in class (Iteration 3), on the v8 app.
+- **Method.** Each evaluator walks through the main tasks and reports usability problems against standard usability heuristics.
+- **What we record.** Each problem found, with the screen it appears on.
+
+### 4.2 Results and changes
+
+**Nov 4** · 3 evaluators · v8. Each rated 10 heuristics. Of 30 ratings, 18 were "No problem," 9 "Cosmetic" and 3 "Minor." The minor ratings concerned progress visibility, user control and small text.
+
+| Finding | Change | Status in the final build |
+| --- | --- | --- |
+| Long wait for analysis, little progress shown | Slides graded in parallel; "Scoring…" per slide | Benchmark: 20-slide talk 3 min → 16 s (§8.2); beta median 11.2 s per feedback run |
+| Small, cluttered text; unclear icons | Input to the v10 screen redesign | Improved |
+| Audience field awkward | Audience chosen in Setup, plus a custom audience | Fixed |
+| Replay controls hard to use | Listen back with Line by line and Full transcript views | Fixed |
+| Purpose of slide cues unclear | Cues shown as "Must cover" points for each slide | Improved |
+| Zero scores confusing | Levels from Beginning to Advanced, and "Not graded" instead of 0 | Fixed |
+| Thin onboarding | Tutorial and a sample deck | Fixed |
+| No confirmation or recovery after accidental deletion | Deleting a presentation now asks for confirmation. [`635abd5`](https://github.com/snuhcs-course/swpp-2026-project-team-07/commit/635abd5) | Confirmation added. Recovery unverified. |
+
+## 5. Acceptance testing (UAT)
+
+### 5.1 Plan
+
+- **Participants and setting.** Two cycles, in person, with testers from outside our team. Cycle 1 (Nov 16) had a TA and a student from Team 5, on v10. Cycle 2 (Nov 23) had two students, from Team 9 and Team 4.
+- **Stories.** Six user stories frozen at the end of Iteration 3, quoted unchanged from the [Iteration 4 UAT workbook][uat1] and mapped to Req & Spec §5.11:
+
+| Frozen story | Req & Spec | Acceptance criteria (Cycle 2) | Test procedure (Cycle 2 steps) |
 | --- | --- | --- | --- |
-| Mobile | 548 | 0 | 0 |
-| Backend, PostgreSQL | 554 | 0 | 0 |
+| **Upload slides, practice.** As a presenter, I want to upload my own decks and practice my presentation by recording, so that I can use my own resources. | US‑01, US‑02 | The deck opens with its slides and cues; recording starts after the countdown and continues across slides. | Covered by transcription & recording steps 1–9. |
+| **Transcription and recording.** As a presenter, I want to replay each slide's recording with an accurate transcript, so that I can find the parts that need improvement without losing my original wording. | US‑03 | Each slide's transcript keeps the spoken words and follows playback; a retake replaces one slide only after confirmation, and the other slides stay unchanged. | 24 steps: record two slides, listen back, redo slide 1, choose the new or old take, check both slides. |
+| **Speech habit analysis.** As a presenter, I want to review my speaking pace, time per slide, filler words and pauses, so that I can identify sections to shorten and improve my delivery habits. | US‑05 | Words per minute is shown; filler words are underlined in the transcript, and non-fillers are not. | 4 steps in Review and Listen back. |
+| **AI grading.** As a presenter who wants accurate numerical grading on my presentation, I want to receive a score that is within +/- 10 points of a score given by a human grader. | US‑12 | Overall and slide scores appear after scoring; the AI score is within ±10 of the script's blind human rating on the same rubric. | Blind survey (3 steps) plus 12 app steps: change the audience, update, read the scores and feedback. |
+| **AI feedback consistency.** As a presenter who wants to receive written feedback on multiple practice presentations, I want the feedback to remain consistent for the same speech. | US‑04, US‑12 | Feedback points to the right moment, and "You said" plays the matching audio. The same speech should receive consistent written advice. | 6 steps to open feedback, navigate it and play quoted audio. §8 measures score repeatability. |
+| **Q&A, target audience.** As a presenter who wants to prepare for questions on my presentation, I want to receive Q&A that reflects the target audience. | US‑06, US‑11 | Questions refer to specific slides; answers get relevant feedback; after the audience changes, new questions reflect it. | 20 steps: open Q&A, answer one question, change the audience, update the questions and compare. |
 
-Percentages: **line / branch**.
+- **What we record.** Each step is marked Accepted, Rejected or Not Tested, with a satisfaction score (1–5) and, for failures, a severity (1 Severe, 2 Significant, 3 Moderate, 4 Minor).
+- **Pass criteria.** A story passes for a tester when every step of its expected (positive) path is accepted and, for AI grading, the AI score is within ±10 of the script's blind human rating.
 
-| Component | Frameworks | Target | Actual | Date | Command / Report |
+### 5.2 Results
+
+**Cycle 1, Nov 16** · a TA and a student from Team 5 · v10. Upload and practice, transcription and recording, and speech habit analysis met their criteria. AI grading mostly passed, but the human comparison was not done; consistency was not tested because the repeated-talk steps took too long; and the Q&A audience effect was not established. We then rewrote the steps from the tester's view, added prepared scripts with a blind human survey, and set the Cycle 2 grading rule (within 10 points).
+
+**Cycle 2, Nov 23** · 2 testers (Team 9, Team 4) · [workbook][uat2]
+
+| Frozen story | Tester 1 (Nov 23) | Tester 2 (Nov 23) | Notes |
+| --- | --- | --- | --- |
+| Upload slides, practice | Pass | Pass | Uses transcription steps 1–9, so not counted again below. Tester 2 asked for clearer cue and record icons. |
+| Transcription and recording | **Fail** (22/24) | Pass (24/24) | Tester 1: switching between old and new takes lagged (severity 2). Tester 2 noticed slight lag. Fixed Nov 25 (`3890d9e`). |
+| Speech habit analysis | Pass (4/4) | Pass (4/4) | Tester 1: the transcript and overall feedback overlapped while scrolling (severity 1). Pauses are not shown as their own result (deferred, Req & Spec US-05). |
+| AI grading | 12/15 steps accepted | 15/15 steps accepted | 3 survey steps and 12 app steps. Tester 1: 2 app steps and the in-range survey branch not tested; the update button was hard to see (severity 3). UAT grading target missed. Only 7/36 blind ratings were within ±10 (§8.2). |
+| AI feedback consistency | 6/6 steps accepted | 6/6 steps accepted | Repeatability of written feedback remains unmeasured. Tester 2: tap to read the full feedback worked on some screens only. |
+| Q&A, target audience | **Fail** (19/20) | **Fail** (19/20) | Tester 1: questions changed little with the new audience (severity 1). Tester 2: "Tap to update" did not appear after the change (step 16 rejected); the new questions did reflect the audience. |
+| **All steps** | **63 / 69** | **68 / 69** | |
+
+### 5.3 Findings and changes
+
+| Finding | Severity | Status in the final build |
+| --- | --- | --- |
+| Lag when switching takes | 2 Significant | Fixed Nov 25 ([`3890d9e`][c-3890d9e]); saved reads made faster in the beta fixes (§7.3) |
+| Unclear update controls | 3 Moderate | Fixed: finished feedback opens without an update step, and the overall score shows "Scoring…" while it updates |
+| Q&A barely changes with the audience | 1 Severe | Not changed: each question is generated for the chosen audience, but stronger differences are future work |
+| Overlap while scrolling | 1 Severe | Fixed in the final build. The transcript and overall feedback no longer overlap. |
+| Hard-to-find Q&A | — | Fixed: Q&A opens from Overall Review and states when it unlocks; the tutorial shows the swipe up |
+| Score criteria not explained | — | Improved: slide feedback shows the level reached on each criterion |
+
+## 6. Alpha testing
+
+### 6.1 Plan
+
+- **Participants and setting.** Three classmates assigned to us through the course's alpha/beta sign-up, none of whom had used OutLoud before. One session on Nov 30, in class and in person, on the ONE Store build, with a team member observing.
+- **Scenarios.** Five tasks based on the UAT stories: (1) record a presentation and check its transcripts, (2) read the AI feedback, (3) read and interpret the scores, (4) review speech habits, and (5) practice Q&A for a chosen audience.
+- **What we record.** For each scenario: completion (unaided, with difficulty, or failed), where the tester got stuck, and their comments. Each tester then fills in the SUS questionnaire.
+- **Pass criteria.** Each scenario is completed, unaided or with difficulty. No SUS target was set.
+- **Feedback and bug handling.** Testers comment during the session and in the workbook. Each issue gets a severity on the UAT scale; the most severe are fixed first, before the beta where possible.
+
+### 6.2 Results
+
+**Run:** Nov 30 · 3 testers · [Alpha workbook][alpha]
+
+| Tester | Scenario outcomes | SUS score | Against criterion |
+| --- | --- | ---: | --- |
+| Tester 1 | 4 unaided, 1 with difficulty (Q&A) | 67.5 | Pass (5/5) |
+| Tester 2 | 3 unaided, 2 with difficulty | 77.5 | Pass (5/5) |
+| Tester 3 | 4 unaided, 1 with difficulty | 85.0 | Pass (5/5) |
+
+All 15 scenario runs were completed: 11 unaided and 4 with difficulty.
+
+### 6.3 Findings and changes
+
+| Finding | Severity | Status in the final build |
+| --- | --- | --- |
+| Q&A entry hard to find | 3 Moderate | Fixed in the beta fixes (§7.3) |
+| Upload consent asked in the middle of use | 3 Moderate | Fixed in Build 99: consent on first launch ([`3bf30af`][c-3bf30af]) |
+| Slide scores unclear (no maximum or criteria shown) | 3 Moderate | Improved: slide feedback shows the level reached on each criterion |
+| First slide had no score | 4 Minor | Fixed: opening and closing slides are graded ([`c294a5d`][c-c294a5d]) |
+| Mixed-language words in transcripts when speech is unclear | 4 Minor | Open |
+| Recording seemed to stop when the screen locked | 4 Minor | Open: Android stops background microphone use |
+
+## 7. Beta testing
+
+### 7.1 Plan
+
+- **Release.** Build 101 (commit [`6eac59e`][c-6eac59e], tag `outloud-onestore-v101-20261210`, added on Dec 10 when its source was committed) on ONE Store. The same app code was also posted in `#testing-team07` on Dec 6 as a sideload APK under a separate package, which did not include the Firebase configuration, so Firebase saw only ONE Store installs.
+- **Participants and setting.** At least 3 external testers recruited through our own contacts, plus the classmates assigned by the TA, on personal phones, without a team member present, Dec 7–11 (the course-wide beta window; our plan first said Dec 3–11).
+- **What we record.** Written feedback in a short form (liked, could be better, other comments), which replaced the daily checklist and optional interview in our plan; server data from every install; and Firebase crash, ANR and usage data from installs that turn on diagnostics.
+- **Pass criteria.** The objectives and success criteria of our beta plan, submitted Nov 29 ([plan][betaplan]):
+
+| Objective | Success criterion in the plan |
+| --- | --- |
+| 1. Testers use the app on their own | At least 2/3 of external testers finish setup, a rehearsal and AI feedback without help |
+| 2. Scores improve with practice | Among testers with 2+ scored attempts, at least 60% gain 15+ points, and the median change is positive |
+| 3. AI results are useful and grounded | At least 80% of sampled AI scores within 10 points of two independent reviewers' average score; at least 80% of feedback items supported; median usefulness at least 4/5 |
+| Telemetry | ANR < 1%, crash count, feature use, feedback response time |
+
+- **Feedback and bug handling.** Bugs reach us through the in-app Report a problem form and `#testing-team07`, and we review them daily. Lost recordings and bugs that block a rehearsal come first. Each fix is a commit on the release branch (linked in §7.3) and is closed only after a team member repeats the steps on a phone.
+
+### 7.2 Results
+
+**Run:** Dec 7–11 · Build 101 (`6eac59e`) · 9 testers
+
+**Participants.** 9 testers: the 3 classmates from the alpha (the course assignment carries over to the beta) and 6 users we invited. 2 of the classmates and all 6 invited users sent written feedback, in 5 responses; one was written jointly by 4 students who tested together. 11 installations were active on the server, including our own phones.
+
+**Results against the plan.**
+
+| Objective | Result | Against criterion |
+| --- | --- | --- |
+| 1. Use without help | Not measured as planned (no checklist). The 5 written responses comment on recording, feedback, redoing slides and Q&A, so those features were reached. | Not measured |
+| 2. Scores improve with practice | 2 testers scored the same talk twice or more (Team Records): 44 → 60 (+16) across 14 rehearsals, and 42 → 67 (+25) over two attempts; median gain +20.5. | Met (2 of 2); too few testers to generalize |
+| 3. AI useful and grounded | Testers liked that feedback found missing explanations; 2 of 5 responses found scores strict. With consent, Jooyoung graded two beta transcripts outside the planned study-site sample (§8.2). | Review completed. Planned agreement rate unmeasured. |
+
+**Telemetry.**
+
+| Metric (course requirement) | Target | Result | Verdict | Source | Related stories |
 | --- | --- | --- | --- | --- | --- |
-| Mobile logic and storage | Node; mocks/fakes; c8 | 85% / 75% | 80.73% / 86.26%; **Fail: lines** | 2026-10-22 | `npm run test:coverage`; [report](evidence/coverage-2026-10-22/mobile-native-coverage.jpg) |
-| Mobile screens and components | Node; React test renderer; native loaders; c8 | 70% / 60% | 61.78% / 70.89%; **Fail: lines** | 2026-10-22 | `npm run test:coverage`; [report](evidence/coverage-2026-10-22/mobile-native-coverage.jpg) |
-| Backend logic and services | Django; `unittest.mock`; coverage.py | 85% / 75% | 94.67% / 87.84%; **Pass** | 2026-10-22 | `python -m coverage run manage.py test --noinput`; [report](evidence/coverage-2026-10-22/backend-native-coverage.jpg) |
-| Backend API and runtime | Django/DRF; `unittest.mock`; coverage.py | 80% / 70% | 87.62% / 78.00%; **Pass** | 2026-10-22 | `python -m coverage run manage.py test --noinput`; [report](evidence/coverage-2026-10-22/backend-native-coverage.jpg) |
+| ANR rate | < 1% | 0 ANRs from Nov 14 to Dec 13 (0%), from the 4 beta installs that turned on diagnostics and our own phones | Met | Firebase Crashlytics | All |
+| Crashes | — | 0 crashes during the beta. 2 crashes on record, both before the beta (Dec 5 deliberate test crash; Dec 6 animation crash, fixed). Crash-free sessions 98.37% over 30 days. | Met (no beta crashes) | Firebase Crashlytics | All |
+| Response time | < 500 ms | Median 77 ms, p95 1,182 ms (1,445 requests, Dec 13 00:05–11:03 KST); median 68 ms, p95 1,780 ms, 89% under 500 ms (290 requests, Dec 13 18:51–20:18 KST). The slow requests are slide-profile and Q&A status reads that wait on AI work. Measured on Dec 13 because the beta-week timing log was replaced by a server update. | Median met; p95 not met | Server timing log | All |
+| Server errors | — | 0 (no 5xx responses): about 9,600 requests on Dec 7–11 (read on Dec 11, before that log was replaced by a server update) and both Dec 13 windows | Met | Server timing log | All |
+| AI feedback runs (app-specific) | All finish | 20 of 20 finished; median 11.2 s, p90 41.4 s, max 87.5 s | Met | Server database | US‑04, US‑12 |
 
-**Mobile coverage report (c8)**
+**Usage of each feature** (server database, Dec 7–11; includes our own phones):
 
-![Mobile c8 coverage report, October 22](evidence/coverage-2026-10-22/mobile-native-coverage.jpg)
+| Feature | Count | Story |
+| --- | ---: | --- |
+| Active installations | 11 | — |
+| Presentations uploaded | 27 | US‑01 |
+| Rehearsals recorded | 58, plus 6 spoken Q&A answers (63 of 64 recordings completed) | US‑02 |
+| Slide recordings transcribed | 143 of 143 | US‑03 |
+| Slides redone (new takes) | 25 slides, 32 extra takes | US‑07 |
+| Transcript word corrections | 0 | US‑03 |
+| AI feedback runs | 20 | US‑04, US‑12 |
+| Audience question sets | 19 (18 finished, 1 waiting on slide descriptions) | US‑11 |
+| Spoken Q&A answers | 6 | US‑11 |
+| Translated texts | 346 | US‑10 |
 
-**Backend coverage report (coverage.py)**
+Firebase Analytics recorded 8,504 events from 7 users on Dec 7–13, most of them from our own final-build testing. Because diagnostics are opt-in, the feature counts above come from the server database, which covers every install.
 
-![Backend coverage.py report, October 22](evidence/coverage-2026-10-22/backend-native-coverage.jpg)
+**What testers said.**
 
-Screenshots show whole-component totals; the table separates architectural groups. The backend headline, 92.05%, combines statement and branch opportunities.
+- *Liked:* transcription in more than one language, sentence-by-sentence replay with the slides, several feedback points per slide, redoing only the slides that need it, feedback that found missing explanations, suggested sentences to say instead, realistic audience questions, and a clean interface with fast animations.
+- *Could be better:* scores felt strict (2 of 5 responses); lag after many recordings on 10–11-slide presentations; the overall feedback page did not scroll; Q&A was hard to find and its questions quoted the talk awkwardly; swipes felt inconsistent; the opening slide got no feedback; no full transcript of the whole talk; no side-by-side comparison of feedback between rehearsals; worry about uploading slides to a small team's server (2 responses); awkward Korean wording; the tutorial was hard to reopen; a sample rehearsal with recorded audio and feedback was missing.
 
-**Shortfall:** mobile tests leave feedback/media hooks and parts of Home/AppShell/Upload unexecuted. Add tests for these paths and rerun coverage. Mobile coverage exited 1; backend coverage exited 0.
+### 7.3 Findings and changes
 
-Type checking, Android JavaScript export, backend system/migration checks, collector validation and three coverage-tool tests passed. Lint reported one existing warning. The export verifies JavaScript bundling; device behavior requires phone tests. [Earlier CI and detailed test records](evidence/iteration-2-supporting-records.md).
+| Finding | Severity | Status in the final build |
+| --- | --- | --- |
+| Overall feedback page did not scroll | 2 Significant | Feedback pages always scroll ([`21bdffa`][c-21bdffa]) |
+| Lag on long presentations after many recordings | 2 Significant | Cached reads, thumbnails decoded at size, no refetch on open ([`6198876`][c-6198876], [`b0347c5`][c-b0347c5], [`750328f`][c-750328f], [`4119646`][c-4119646]) |
+| Transcription stopped (provider key rejected, Dec 11–12) (found by us) | 1 Severe | Transcription moved to the same model through OpenRouter, with a 2-hour daily audio limit per phone ([`84a0ffa`][c-84a0ffa]) |
+| Leaving while recording lost the take without asking (found by us) | 1 Severe | Back asks whether to stop and save, discard, or keep recording ([`635abd5`][c-635abd5]) |
+| Q&A hard to find | 3 Moderate | Q&A opens from Overall Review once more than half the slides are recorded with speech, and states the rule ([`699b676`][c-699b676], [`f471e0c`][c-f471e0c]) |
+| Q&A questions quoted the talk awkwardly | 3 Moderate | Each question stays on the point it quotes ([`c294a5d`][c-c294a5d]) |
+| Inconsistent swipes | 3 Moderate | Less sensitive swipes that work the same on every page ([`4119646`][c-4119646], [`be4fda5`][c-be4fda5], [`90b5057`][c-90b5057]) |
+| Opening and closing slides were not graded | 3 Moderate | Graded on their own criteria, such as the hook and the takeaway ([`c294a5d`][c-c294a5d]) |
+| Raw status codes in review (found by us) | 3 Moderate | Plain messages, with Try again for a failed transcription ([`4f6a1af`][c-4f6a1af]) |
+| No way to remove a presentation (found by us) | 4 Minor | Deleting a presentation removes its rehearsals and audio on the phone and the server ([`635abd5`][c-635abd5], [`650fe3d`][c-650fe3d]) |
+| No full transcript of the whole talk | 4 Minor | Listen back has a Full transcript view beside Line by line ([`49d34c7`][c-49d34c7]) |
+| Scores feel strict | 3 Moderate | Not changed: calibration needs more human ratings (§8.2) |
+| No side-by-side feedback across rehearsals | 4 Minor | Not changed: Compare takes shows time, fillers, key points and pace; comparing feedback is future work |
+| Worry about uploading slides | 4 Minor | Not changed: the consent dialog states what is uploaded, to which providers, and the 30-day deletion; deleting a presentation removes it from the server |
 
-#### Additional focused checks
+## 8. AI module testing
 
-A separate October 22 run on `f1af9dd` reports **456 backend passes, 19 PostgreSQL-dependent skips under SQLite, and 477 client passes**, with zero failures/errors. Its narrower scopes, tools and targets differ from the full-suite run above. Companion logs/reports were not supplied. [Focused-run results and limits](evidence/iteration-2-supporting-records.md#seoyeon-focused-automated-checks).
+### 8.1 Plan
 
-## 3. AI Module Testing (starting from Iteration 3)
+- **What is tested.** The grader that turns a slide and the words spoken on it into rubric levels, a score from 0 to 100 and quoted feedback (pipeline `feedback-v3.1`).
+- **Evaluation set.** 45 Korean cases in [`docs/testing/ai-evaluation/blind-rating/`](https://github.com/snuhcs-course/swpp-2026-project-team-07/tree/f2f0cc87b8290ee18b0a0808d840c624b8cd9838/docs/testing/ai-evaluation/blind-rating): 15 slides from two decks (water cycle, Seoul), each with a strong, a mid and a weak script, plus the slide and its target audience. The 36 content-slide cases are graded; the 9 title and closing slides were not graded by the grader of that time (the final build grades them, [`c294a5d`][c-c294a5d]). The set is committed in [`f2f0cc8`][c-f2f0cc8], and no case has been removed or edited.
+- **Reference labels.** Each script has an intended level, set by Seoyeon, who chose the decks, audiences and levels; an AI coding agent wrote the scripts to match. In the UAT Cycle 2 blind survey (Nov 20–23), anonymous respondents scored their assigned scripts with OutLoud's rubric before seeing the AI score.
+- **Tests and thresholds.**
 
-Available Iteration 3 evidence is listed in the [reconciliation](evidence/iteration-3-reconciliation-2026-11-05.md); Iteration 4 scoring and timing evidence is summarized above and in the linked notes. Automated provider mocks test source references, failure states, retries and arithmetic; they do not establish semantic correctness. The Iteration 4 repeated-rubric comparison is exploratory, and the synthetic pipeline benchmark does not measure score accuracy or end-to-end production latency. Full AI evaluation must record language, source/build, sample size, supported/unsupported suggestions, missed issues, unavailable results, repeat-score consistency and human usefulness. Numerical acceptance thresholds remain unset.
-
-## 4. Acceptance Testing (starting from Iteration 3)
-
-Use the unchanged acceptance criteria and [Story-to-Test Matrix](story-test-matrix.md) to record each case's build, device/OS, tester, steps, expected/actual result and evidence. Prioritize import/settings, recording and repeated visits, disclosure timing, playback/precise seeking, Redo/Keep/Overwrite, recovery and restart persistence, Q&A, large text and TalkBack. Keep incomplete deletion, spoken summaries, full comparison and stop/save/discard criteria open. Iteration 4 has bounded phone evidence and a November 16 UAT practice, but no complete acceptance run or calibrated scoring/usefulness acceptance is established.
-
-## 5. Alpha & Beta Testing (Iteration 5)
-
-Cycle 2 UAT and Alpha testing results are summarized in the Iteration 5 evidence update above. No Beta testing results were present in the reviewed workbook.
-
-## Supplementary Manual Testing
-
-### Plan
-
-All four members check import/settings, recording/transcription, feedback/evidence playback, retake/comparison, spoken Q&A and reopening saved results. Record device/OS, build, date, tester, steps, expected/actual behavior, outcome and evidence.
-
-### Results
-
-| Contributor | Test date (2026) | Device | Recorded outcome |
+| Test | How each case is judged | Threshold | Declared |
 | --- | --- | --- | --- |
-| Injoon | October 19 | Galaxy S25 | [B01–B09](evidence/iteration-2-supporting-records.md#october-19-manual-testing): nine walkthrough findings. |
-| Jaewon (JJ) | Not recorded | Galaxy S22 | [JJ01–JJ06](evidence/iteration-2-supporting-records.md#jaewon-galaxy-s22-findings): navigation/alignment/setup/numbering observations and UI/onboarding proposals. |
-| Jooyoung | October 23 | Galaxy Tab S7 FE | [JY01–JY05](evidence/iteration-2-supporting-records.md#jooyoung-pdf-upload-failure): two PDF-upload HTTP 500 responses with a surrogate-character encoding error, plus related UI/retry observations. |
-| Seoyeon | October 15–16 | Phone model not recorded | [SY01–SY07](evidence/iteration-2-supporting-records.md#seoyeon-phone-observations): cues and short playback/transcription worked after initial failures; visit display, controls, corrections, playback and Q&A had reported issues. |
+| Human agreement | Pass if \|AI score − human score\| ≤ 10 | Every case within ±10 | Nov 16 (UAT workbook), before the survey; Beta (Nov 29) required ≥80% using the two-reviewer mean (§7.1) |
+| Level ordering | Pass if a slide's scores are strong > mid > weak | None (measurement) | — |
+| Repeatability | Spread (max − min) of 3 scores of the same talk | None (measurement) | — |
+| Output validity | Every quote matches the transcript, every level is one of the rubric's four, totals are recomputed | 100%, enforced in code | Iteration 3 |
+| Processing time | Median time of the old one-slide-at-a-time pipeline vs the parallel one, on 4 fixed English workloads | None (measurement) | — |
 
-Exact installed builds and Android versions are unrecorded; per-case evidence is incomplete. Jooyoung's log/video/input PDF are referenced but were not supplied; the causal link between the upload failure and later UI symptoms needs investigation. No complete personal retest of Seoyeon's fixes is recorded. Jaewon's backward-navigation restriction and onboarding suggestions remain proposals.
+- **Settings and command.** Model `gpt-6-luna`, reasoning effort `low`, default temperature (the API takes no seed), prompt `feedback-v3-prompt-4`, rubric `presentation-score-v2`. The survey bank was graded by the deployed server (Nov 20–23). The repeatability run (Dec 10, grading engine of Build 100, `19e2ce3`) calls the model three times per talk with [`repeatability-2026-12-10/scripts/run.sh`](https://github.com/snuhcs-course/swpp-2026-project-team-07/tree/f2f0cc87b8290ee18b0a0808d840c624b8cd9838/docs/testing/ai-evaluation/repeatability-2026-12-10); its inputs and raw outputs are in the same folder.
 
-On October 20, Codex verified B09's first-Redo fix on a separate branch: five regression tests and agent-operated Galaxy S25 checks passed. The fix remains unmerged. The reported 0:00-to-0:07 timer jump remains open and unreproduced; audible quality was not assessed.
+### 8.2 Results
 
-## Additional integration checks
+| Metric | Date, commit | Result | Against threshold |
+| --- | --- | --- | --- |
+| Human agreement | Nov 20–23, survey bank | 7 of 36 within ±10 (19%) | UAT grading target missed. Beta agreement criterion unmeasured as planned. |
+| Level ordering | Nov 23, survey bank | 11 of 12 slides in order, 1 tie, 0 reversed | Measurement |
+| Repeatability | Dec 10, `19e2ce3` engine | 27 of 27 runs scored; spread 0–10, median 4 | Measurement |
+| Output validity | Nov 23, survey bank | 480 of 480 quotes matched | Pass |
+| Processing time | Nov 17, benchmark | 20-slide talk: 183.7 s → 16.1 s (11.4× faster) | Measurement |
 
-Use the [main coverage commands](#coverage-on-main) for current measurements. The local Django settings can run synthetic checks on SQLite, which skips PostgreSQL-specific races. On a disposable PostgreSQL test database, the dedicated concurrency classes cover processing, upload, description and coaching races.
+#### UAT grading agreement and beta transcript review
 
-```sh
-cd backend
-.venv/bin/python manage.py test rehearsals.test_processing.ConcurrentProcessingTests rehearsals.test_storage.ConcurrentUploadTests rehearsals.test_descriptions.ConcurrentDescriptionTests rehearsals.test_coaching.ConcurrentCoachingTests --settings=config.settings
-```
+In Cycle 2, two anonymous survey respondents each rated 18 different scripts before seeing the AI score, covering all 36 once. Neither finished the survey's second part (rating the AI feedback), so only their blind scores are used. 7 of 36 scores were within ±10 points of the AI (mean absolute difference 25.2, r = 0.55). Adding 7 scores from two unfinished sessions of the survey's first version (Nov 20–22) gives 8 of 43 within ±10 (r = 0.48).
 
-Worker recovery, interrupted Android sessions, cache and replay, and hosted first-use disclosure need separate checks. See the [earlier verification snapshots](evidence/rehearsal-and-feedback-verification-2026-10-08.md) and [cue and feedback reliability evidence](evidence/cue-feedback-reliability-2026-10-16.md). Use the [October 22 mobile test proposals](https://github.com/snuhcs-course/swpp-2026-project-team-07/blob/42c2154a54e209f4c9e931fd4db5777d6816c3d6/docs/mobile-zero-coverage-test-specs.md) as a checklist when identifying remaining coverage gaps. Their proposed cases and original zero-coverage inventory are not current results.
+<p><img src="images/ai-humans.png" alt="AI and tester means by level" width="420"></p>
+
+*Figure 3. Mean score by intended level, AI vs the two anonymous survey respondents.*
+
+With the testers' consent, Jooyoung graded two beta rehearsal transcripts using the same rubric as OutLoud. On a weaker talk, the scores were within 10 points. On an outstanding talk, both gave full marks and identified similar strengths. We omit the transcripts and detailed review notes to protect tester privacy. Each transcript had one human rating. The beta plan required the average of two independent reviewers, so its agreement rate could not be calculated.
+
+#### Scores follow the intended quality level
+
+Mean scores on the 36 graded cases were strong 83.4, mid 48.1 and weak 20.8. 11 of 12 slides came out in the expected order. The exception is water slide 6, where the mid and weak scripts both scored 42.
+
+<p><img src="images/ai-ordering.png" alt="AI score by intended level" width="420"></p>
+
+*Figure 4. AI score of each graded script by intended level.*
+
+#### Repeat scores stay within a few points
+
+Each of 9 talks was scored 3 times with the same input. All 27 runs gave a score, and the spread (max − min) was 0–10 points, median 4. An earlier run with the previous rubric (Nov 12, 10 talks) also had a median spread of 4; one of its talks hit the output limit on every run, which led to the output limits, retries and "Feedback failed" handling used since.
+
+<p><img src="images/ai-repeat.png" alt="Three scores per talk" width="420"></p>
+
+*Figure 5. Three scores of the same talk, for 9 talks.*
+
+#### Every quote matched its transcript
+
+All 480 quotes in the 36 graded cases matched their scripts. Every AI result passes these checks in code before a user sees it, and backend tests cover them with recorded provider responses (§3):
+
+- each quote must match words in the transcript of the slide it refers to;
+- each criterion must use one of the rubric's four levels, and the server recomputes the totals;
+- a result with missing or invalid parts is retried and, if it still fails, shown as "Feedback failed" instead of a wrong score.
+
+#### Parallel grading cut processing time
+
+On Nov 17, Seoyeon compared the old one-slide-at-a-time pipeline with the new parallel one. Both used the same model on four fixed English workloads (32 runs, 292 model calls).
+
+| Slides / words | Old median | New median | Faster by | Valid results, old / new |
+| --- | ---: | ---: | ---: | ---: |
+| 2 / 116 | 39.1 s | 8.1 s | 4.8× | 4/5 / 5/5 |
+| 6 / 355 | 75.8 s | 8.7 s | 8.7× | 3/5 / 5/5 |
+| 10 / 1,456 | 103.7 s | 10.3 s | 10.1× | 0/3 / 3/3 |
+| 20 / 2,927 | 183.7 s | 16.1 s | 11.4× | 0/3 / 3/3 |
+
+The benchmark measures AI processing only. In the beta, a whole feedback run took a median of 11.2 s (§7.2).
+
+#### Failure analysis
+
+- **Mid and weak talks.** Testers and the AI agree on strong talks (83 vs 80). Testers scored mid talks as high as strong ones (81) and weak talks at 48, while the AI gave 48 and 21: the AI is much stricter on talks that cover a slide only in part. This matches the beta comment that scores feel strict (§7.2).
+- **Limits.** The scripts were AI-drafted, and each script was rated by only one tester, so this shows the direction of the gap, not its exact size. More human-rated evaluation is needed before the result is conclusive.
+- **What changed.** The grading prompt and rubric for content slides were not tuned to these results, so the figures above still describe how the final build grades those slides. The final build adds grading for opening and closing slides, which this set does not test. Calibrating scores against more human ratings is the main next step.
+
+[policy]: https://github.com/snuhcs-course/swpp-2026-project-team-07/blob/fbca09939a3540ae2d01f7bfe53a25f916f7fafa/tools/coverage-policy.json
+[uat1]: https://docs.google.com/spreadsheets/d/1msuddEecIikY6-PvD1mlmtFlIzOmrz8frR-_GfDpQ7U/edit
+[uat2]: https://docs.google.com/spreadsheets/d/1Cgv01ChQ8Kkxf2cPh_sQf2blVMMV2QJ7aUWwFB3nPM8/edit
+[alpha]: https://docs.google.com/spreadsheets/d/1fELj5HecpkmochjR30NteAFvyFtfPWZFtb-Ic091qFw/edit
+[betaplan]: https://docs.google.com/document/d/10dwL_WBxxTKCWfE1_7T2gxQLj3JTkIP64cSvTiquV18/edit
+[c-3890d9e]: https://github.com/snuhcs-course/swpp-2026-project-team-07/commit/3890d9e
+[c-3bf30af]: https://github.com/snuhcs-course/swpp-2026-project-team-07/commit/3bf30af
+[c-6eac59e]: https://github.com/snuhcs-course/swpp-2026-project-team-07/commit/6eac59e
+[c-21bdffa]: https://github.com/snuhcs-course/swpp-2026-project-team-07/commit/21bdffa
+[c-6198876]: https://github.com/snuhcs-course/swpp-2026-project-team-07/commit/6198876
+[c-b0347c5]: https://github.com/snuhcs-course/swpp-2026-project-team-07/commit/b0347c5
+[c-750328f]: https://github.com/snuhcs-course/swpp-2026-project-team-07/commit/750328f
+[c-4119646]: https://github.com/snuhcs-course/swpp-2026-project-team-07/commit/4119646
+[c-84a0ffa]: https://github.com/snuhcs-course/swpp-2026-project-team-07/commit/84a0ffa
+[c-635abd5]: https://github.com/snuhcs-course/swpp-2026-project-team-07/commit/635abd5
+[c-699b676]: https://github.com/snuhcs-course/swpp-2026-project-team-07/commit/699b676
+[c-f471e0c]: https://github.com/snuhcs-course/swpp-2026-project-team-07/commit/f471e0c
+[c-c294a5d]: https://github.com/snuhcs-course/swpp-2026-project-team-07/commit/c294a5d
+[c-be4fda5]: https://github.com/snuhcs-course/swpp-2026-project-team-07/commit/be4fda5
+[c-90b5057]: https://github.com/snuhcs-course/swpp-2026-project-team-07/commit/90b5057
+[c-4f6a1af]: https://github.com/snuhcs-course/swpp-2026-project-team-07/commit/4f6a1af
+[c-650fe3d]: https://github.com/snuhcs-course/swpp-2026-project-team-07/commit/650fe3d
+[c-49d34c7]: https://github.com/snuhcs-course/swpp-2026-project-team-07/commit/49d34c7
+[ci-final]: https://github.com/snuhcs-course/swpp-2026-project-team-07/actions/runs/49104148311
+[c-f2f0cc8]: https://github.com/snuhcs-course/swpp-2026-project-team-07/commit/f2f0cc87b8290ee18b0a0808d840c624b8cd9838
+[c-final]: https://github.com/snuhcs-course/swpp-2026-project-team-07/commit/fbca09939a3540ae2d01f7bfe53a25f916f7fafa

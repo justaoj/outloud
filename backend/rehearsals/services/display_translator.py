@@ -298,10 +298,23 @@ _SMALL_NUMBERS = ('zero one two three four five six seven eight nine ten eleven 
 _TENS = 'twenty thirty forty fifty sixty seventy eighty ninety'.split()
 _ENGLISH_NUMBERS = dict(zip(_SMALL_NUMBERS, range(20))) | {word: n * 10 for n, word in enumerate(_TENS, 2)}
 _ENGLISH_COUNT = re.compile(r'\b(' + '|'.join(_TENS) + r')(?:[- ](' + '|'.join(_SMALL_NUMBERS[1:10])
-                            + r'))?\b|\b(' + '|'.join(_SMALL_NUMBERS) + r')\b', re.I)
+                            + r'))?\b|\b(' + '|'.join(_SMALL_NUMBERS) + r')(?:s|th)?\b', re.I)
+# Korean names number bases with a digit: hexadecimal is "16진수", binary "2진수". Such a digit names the base the
+# English already names in words, so it is not a new quantity (Build 146: a hexadecimal deck failed every field).
+_BASE_WORDS = {'binary': '2', 'octal': '8', 'decimal': '10', 'hexadecimal': '16', 'hex': '16'}
+_ENGLISH_BASE = re.compile(r'\b(' + '|'.join(_BASE_WORDS) + r')\b', re.I)
+_KOREAN_BASE = re.compile(r'(?<![\d.,])(2|8|10|16)\s*진(?:수|법)')
+# Words that mean a number without containing one (Build 146: "twice" may become "2번", "first" "1번째").
+_WORD_NUMBERS = {'once': 1, 'twice': 2, 'thrice': 3, 'first': 1, 'second': 2, 'third': 3, 'fifth': 5, 'eighth': 8,
+                 'ninth': 9, 'twelfth': 12, 'twentieth': 20, 'dozen': 12, 'dozens': 12, 'hundred': 100,
+                 'thousand': 1000, 'million': 1000000, 'half': 50, 'quarter': 25, 'percent': 100}
+_WORD_NUMBER = re.compile(r'\b(' + '|'.join(_WORD_NUMBERS) + r')\b', re.I)
+_SCALED = re.compile(r'\b(' + '|'.join(_SMALL_NUMBERS[1:]) + r')[- ](hundred|thousand|million)\b', re.I)
 _KOREAN_COUNTS = {'한': 1, '두': 2, '세': 3, '네': 4, '다섯': 5, '여섯': 6, '일곱': 7,
-                  '여덟': 8, '아홉': 9, '열': 10}
-_KOREAN_COUNT = re.compile(r'(?<![가-힣])(' + '|'.join(_KOREAN_COUNTS) + r')\s*(?=개|명|번|곳|가지|달|해|년|주|개월|거리|그룹|집단|팀)')
+                  '여덟': 8, '아홉': 9, '열': 10, '열한': 11, '열두': 12, '열세': 13, '열네': 14, '열다섯': 15,
+                  '열여섯': 16, '열일곱': 17, '열여덟': 18, '열아홉': 19, '스무': 20, '첫': 1}
+_KOREAN_COUNT = re.compile(r'(?<![가-힣])(' + '|'.join(sorted(_KOREAN_COUNTS, key=len, reverse=True))
+                           + r')\s*(?=개|명|번|곳|가지|달|해|년|주|개월|거리|그룹|집단|팀|자리|살|장|권|쪽|단계|시간|분|초|비트|바이트)')
 
 # Both English duration forms denote one unit, even though neither contains a number.
 _DURATION_UNITS = {'second': '초', 'minute': '분', 'hour': '시간', 'day': '일', 'week': '주',
@@ -315,6 +328,9 @@ _ONE_DURATION = {unit: re.compile(r'(?<![\d.,])1\s*[-‑]?\s*(?:' + unit + r'\b|
 
 
 def _numbers_preserved(source, target):
+    bases = {_BASE_WORDS[word.lower()] for word in _ENGLISH_BASE.findall(source)}
+    if bases:
+        target = _KOREAN_BASE.sub(lambda m: ' ' if m[1] in bases else m[0], target)
     original, displayed = Counter(NUMBER.findall(source)), Counter(NUMBER.findall(target))
     if original - displayed:
         return False
@@ -326,6 +342,9 @@ def _numbers_preserved(source, target):
         value = _ENGLISH_NUMBERS[tens] + _ENGLISH_NUMBERS.get(ones, 0) if tens else _ENGLISH_NUMBERS[small]
         spelled[str(value)] += 1
     spelled.update(str(_KOREAN_COUNTS[word]) for word in _KOREAN_COUNT.findall(source))
+    spelled.update(str(_WORD_NUMBERS[word.lower()]) for word in _WORD_NUMBER.findall(source))
+    for small, scale in _SCALED.findall(source):
+        spelled[str(_ENGLISH_NUMBERS[small.lower()] * _WORD_NUMBERS[scale.lower()])] += 1
     if extra['1'] > spelled['1']:
         implied = Counter((unit or compound).lower() for unit, compound in _SINGULAR_DURATION.findall(source))
         for unit, occurrences in implied.items():

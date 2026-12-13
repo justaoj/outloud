@@ -66,3 +66,31 @@ test('an optional read-only historical set must match every selected source and 
  }
  assert.throws(()=>parseQaState({...wire,saved_question_sets:[original,original]},'a',scope));
 });
+
+test('Q&A needs more than half the slides recorded with speech (Build 151)',async()=>{
+ const {qaMissingSlide}=await import('../src/features/qa/state.ts');
+ const stages=new Map([['s','no_speech']]);
+ const p=id=>({attemptId:id});
+ // 5 slides, title edges unrecorded: 3 middle slides, 2 spoken = more than half.
+ assert.equal(qaMissingSlide({parts:[null,p('a'),p('s'),p('b'),null]},stages),-1);
+ // 2 of 4 counted (spoken edges count) is not more than half: the first missing slide is named.
+ assert.equal(qaMissingSlide({parts:[p('a'),p('s'),null,p('b')]},stages),1);
+ // 6 middle slides of 8, 4 spoken.
+ assert.equal(qaMissingSlide({parts:[null,p('a'),p('b'),null,p('c'),p('d'),null,null]},stages),-1);
+});
+
+test('the Q&A readiness rule reads in Korean with the counts (Build 152)',async()=>{
+ const {koreanText}=await import('../src/design/koreanText.ts');
+ assert.equal(koreanText('Audience questions open once more than half the slides are recorded. 3 of 10 slides recorded so far.'),
+  '슬라이드를 절반 넘게 녹음하면 청중 질문이 열려요. 지금까지 10장 중 3장을 녹음했어요.');
+});
+
+test('with transcripts, a slide counts for Q&A only when 5+ words were said on it (Build 153)',async()=>{
+ const {qaMissingSlide}=await import('../src/features/qa/state.ts');
+ const w=(n,at)=>Array.from({length:n},(_,k)=>({text:'word',start_ms:at+k*10,end_ms:at+k*10+5}));
+ const transcripts=new Map([['t',{text:'',words:[...w(6,0),...w(2,1000),...w(6,2000)]}]]);
+ const p=(start)=>({attemptId:'t',segments:[{startMs:start,endMs:start+1000}]});
+ // Slides 1-3 (middle): 1 has 2 words, 2 has 6 → 1 of 3 middle + spoken edge 0: 2 of 4, not more than half.
+ assert.equal(qaMissingSlide({parts:[p(0),p(1000),p(2000),null,null]},new Map(),transcripts)>=0,true);
+ assert.equal(qaMissingSlide({parts:[null,p(0),p(2000),null]},new Map(),transcripts),-1);
+});

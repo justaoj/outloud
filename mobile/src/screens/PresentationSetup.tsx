@@ -6,12 +6,13 @@
 import { ChipFill } from '../design/motion';
 import { useUiText } from '../design/language';
 import { useEffect, useRef, useState, useSyncExternalStore, type ComponentProps, type ReactNode } from 'react';
-import { Keyboard, Pressable, ScrollView, StyleSheet, TextInput, View, type KeyboardEvent } from 'react-native';
-import Animated from 'react-native-reanimated';
+import { Keyboard, Pressable, ScrollView, StyleSheet, TextInput, View, type GestureResponderEvent, type KeyboardEvent, type PanResponderGestureState } from 'react-native';
+import Animated, { useSharedValue } from 'react-native-reanimated';
 import { haptic, playSound } from '../design/feedback';
 import Svg, { Circle, Line } from 'react-native-svg';
 import { Txt, useFrame } from '../design/frame';
 import { PanView, type PanHandlers } from '../design/PanView';
+import { EdgePull, type Edges } from '../design/EdgePull';
 import { C, F, FRAME_H, PRESENTATION_TITLE } from '../design/tokens';
 import { createThemedStyles, useTheme } from '../design/theme';
 import { HintRow, RecordButton } from '../design/ui';
@@ -70,6 +71,14 @@ export function PresentationSetup({ deck, error, status, initialValues = { requi
   const longPressed = useRef(false);
   const [validation, setValidation] = useState('');
   const scroll = useRef<ScrollView>(null);
+  // Build 142 (John): when the setup scrolls (large text), a downward drag at its top still closes it (design/EdgePull).
+  const edges = useSharedValue<Edges>({ on: true, top: true, bottom: false });
+  const noTouch = {} as GestureResponderEvent;
+  const pullMove = (dy: number) => onBackPan.onMove?.(noTouch, { dx: 0, dy } as PanResponderGestureState);
+  const pullEnd = (dy: number, vy: number, canceled: boolean) => {
+    if (canceled) onBackPan.onTerminate?.(noTouch, { dx: 0, dy } as PanResponderGestureState);
+    else onBackPan.onRelease?.(noTouch, { dx: 0, dy, vy } as PanResponderGestureState);
+  };
   const [keyboardTop, setKeyboardTop] = useState<number | null>(() => Keyboard.metrics()?.screenY ?? null);
   useEffect(() => {
     const show = (event: KeyboardEvent) => setKeyboardTop(event.endCoordinates.screenY);
@@ -106,7 +115,9 @@ export function PresentationSetup({ deck, error, status, initialValues = { requi
   };
   return <View style={StyleSheet.absoluteFill} accessibilityViewIsModal importantForAccessibility="yes">
     <PanView style={StyleSheet.absoluteFill} {...onBackPan}>
-      <ScrollView ref={scroll} accessibilityLabel={ui("Presentation setup choices")} style={[styles.viewport, { height: viewportHeight }]}
+      <EdgePull edges={edges} slop={12 * frame.s} onMove={pullMove} onEnd={pullEnd} style={[styles.viewport, { height: viewportHeight }]}>
+      <ScrollView ref={scroll} accessibilityLabel={ui("Presentation setup choices")} style={{ height: viewportHeight }}
+        onScroll={event => edges.set({ on: true, top: event.nativeEvent.contentOffset.y <= 1, bottom: false })} scrollEventThrottle={16}
         contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled" keyboardDismissMode="none" showsVerticalScrollIndicator>
       <View style={styles.headerBlock}>
       <Animated.View style={[styles.heading, headingMotion]} pointerEvents="none">
@@ -170,6 +181,7 @@ export function PresentationSetup({ deck, error, status, initialValues = { requi
         <RecordButton green glyph="check" label="Save presentation time and audience" onPress={confirm} disabled={disabled} style={styles.confirm} />
       </View>
       </ScrollView>
+      </EdgePull>
       {keyboardTop === null && !customOpen && !fixedHint && <PresentationSetupHint />}
       {customOpen&&<View style={styles.customOverlay}>
         <Pressable accessibilityLabel={ui("Close custom audience editor")} onPress={()=>{Keyboard.dismiss();setCustomOpen(false);}} style={[StyleSheet.absoluteFill,{backgroundColor:c.scrim}]} />
@@ -194,6 +206,7 @@ export function PresentationSetupHint() {
 }
 
 const styles = createThemedStyles({
+  fill: { flex: 1 },
   viewport: { position: 'absolute', top: 0, left: 0, right: 0 },
   content: { minHeight: FRAME_H, paddingBottom: 99 },
   headerBlock: { height: 360 },
@@ -220,8 +233,8 @@ const styles = createThemedStyles({
   audienceArea: { position: 'absolute', top: 478, left: 24, right: 24, alignItems: 'center' },
   audienceTitle: { alignSelf: 'flex-start', fontFamily: F.bold, fontSize: 17, lineHeight: 23, color: C.text },
   chips: { flexDirection: 'row', justifyContent: 'center', flexWrap: 'wrap', gap: 8, marginTop: 10 },
-  chip: { minHeight: 34, borderWidth: 1, borderRadius: 999, paddingHorizontal: 12, paddingVertical: 6 },
-  chipText: { fontFamily: F.semibold, fontSize: 14.5, lineHeight: 20 },
+  chip: { minHeight: 34, borderWidth: 1, borderRadius: 999, paddingHorizontal: 12, paddingVertical: 6, justifyContent: 'center' },
+  chipText: { fontFamily: F.semibold, fontSize: 14.5, lineHeight: 20, includeFontPadding: false, textAlignVertical: 'center' },
   feedbackText: { marginHorizontal: 25, textAlign: 'center', fontFamily: F.medium, fontSize: 13.5, lineHeight: 18 },
   confirm: { top: 0 },
 });

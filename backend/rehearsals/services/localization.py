@@ -47,6 +47,10 @@ class SourceUnavailable(Exception):
     """The provided words do not come from this saved result."""
 
 
+
+# A provider reply that fails validation (numbers, markers, language) is retried this many times before it is final.
+CORRECTION_RETRIES = 3
+
 def _prose(node, names):
     if isinstance(node, list):
         for child in node:
@@ -165,7 +169,7 @@ def _allow_exact_retry(row, confirmed_retry_id):
         return confirmed_retry_id == row.pk
     if row.prepared_retry_at > timezone.now():
         return False
-    if row.prepared_retry_kind == 'correction' and not row.prepared_retries:
+    if row.prepared_retry_kind == 'correction' and row.prepared_retries < CORRECTION_RETRIES:
         row.prepared_retries += 1
     elif row.prepared_retry_kind != 'transient':
         return False
@@ -261,9 +265,10 @@ def run(key):
             retry_at = timezone.now() + timedelta(seconds=max(delay, getattr(error, 'retry_after', 0) or 0))
             if getattr(error, 'retry_at', None):
                 retry_at = max(retry_at, error.retry_at)
-        elif not getattr(error, 'uncertain', False) and not row.prepared_retries and isinstance(code, str) and (
+        elif not getattr(error, 'uncertain', False) and row.prepared_retries < CORRECTION_RETRIES and isinstance(code, str) and (
                 code.startswith('invalid_translation') or code in ('wrong_display_language', 'empty_output', 'output_cut_off')):
-            retry_kind, retry_at = 'correction', timezone.now() + timedelta(seconds=15)
+            # Build 146: a rejected wording is asked for again up to three times, waiting 15 s, 1 min, then 4 min.
+            retry_kind, retry_at = 'correction', timezone.now() + timedelta(seconds=15 * 4 ** row.prepared_retries)
         partial = getattr(error, 'translations', {})
         sources = getattr(error, 'source_languages', {})
         owned.update(state='failed', claim=None, prepared_retry_kind=retry_kind, prepared_retry_at=retry_at, transient_failures=failures,

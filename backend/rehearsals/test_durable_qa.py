@@ -11,6 +11,9 @@ class DurableQaTests(SyntheticCoaching, TestCase):
     complete = test_slide_review.SlideReviewTests.complete
     def setUp(self):
         super().setUp()
+        # The synthetic take says two words; the 5-word rule has its own test below.
+        from .services import audience_qa
+        words=patch.object(audience_qa,'QA_MIN_WORDS',1);words.start();self.addCleanup(words.stop)
         self.context = PresentationContext.objects.create(deck=self.deck, audience='14 year old middle school students')
         self.scope = {'context_id':str(self.context.pk), 'slides':[{'slide_index':0,'attempt_id':str(self.attempt.pk),
             'segments':[{'start_ms':0,'end_ms':1000},{'start_ms':1000,'end_ms':2000}]}]}
@@ -48,6 +51,20 @@ class DurableQaTests(SyntheticCoaching, TestCase):
         self.assertTrue(state['stale'])
         self.assertEqual(FeedbackJob.objects.count(),1)
         self.assertEqual(self.submit_qa(feedback_revision=1).status_code,202)
+    def test_questions_need_more_than_half_the_slides_spoken(self):
+        # Build 153 (John): the server enforces the app's rule; one spoken slide of a five-slide deck is not enough.
+        from .models import Slide
+        for index in range(1,5):Slide.objects.get_or_create(deck=self.deck,slide_index=index,defaults={'image':'synthetic/s.png','extracted_text':'More slide text'})
+        self.deck.page_count=5;self.deck.save(update_fields=['page_count'])
+        response=self.submit_qa()
+        self.assertEqual((response.status_code,response.json()['error']['code']),(400,'no_speech'))
+        self.assertFalse(FeedbackJob.objects.filter(analysis__analysis_type__startswith='qa_').exists())
+        # A slide needs at least five spoken words to count (the overall score's rule); this take has two.
+        from .services import audience_qa
+        Slide.objects.filter(deck=self.deck,slide_index__gte=1).delete();self.deck.page_count=1;self.deck.save(update_fields=['page_count'])
+        with patch.object(audience_qa,'QA_MIN_WORDS',5):
+            self.assertEqual(self.submit_qa().json()['error']['code'],'no_speech')
+
     def test_rejects_clipped_visit_and_different_deck(self):
         self.scope['slides'][0]['segments'][0]['end_ms']=999
         self.assertEqual(self.submit_qa().status_code,400)
@@ -232,6 +249,10 @@ from threading import Barrier
 @skipUnless(connection.vendor=='postgresql','PostgreSQL row locks required')
 class QaConcurrencyTests(SyntheticCoaching,TransactionTestCase):
     complete=test_slide_review.SlideReviewTests.complete
+    def setUp(self):
+        super().setUp()
+        from .services import audience_qa
+        words=patch.object(audience_qa,'QA_MIN_WORDS',1);words.start();self.addCleanup(words.stop)
     def test_concurrent_selected_run_admission_creates_one_generation(self):
         from .services import coaching,audience_qa
         self.complete();context=PresentationContext.objects.create(deck=self.deck,audience='Students')
@@ -243,3 +264,4 @@ class QaConcurrencyTests(SyntheticCoaching,TransactionTestCase):
             finally:connections.close_all()
         with ThreadPoolExecutor(max_workers=2) as pool:owners=list(pool.map(lambda _:admit(),range(2)))
         self.assertEqual(owners[0],owners[1]);self.assertEqual(FeedbackJob.objects.filter(analysis_id=owners[0]).count(),1)
+

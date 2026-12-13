@@ -95,7 +95,7 @@ test('swipes and dots select preloaded review pages without remounting or reread
     assert.match(visibleText(renderer), /First complete review/);
     assert.match(text(renderer), /Second complete review/);
     assert.equal(second.props.pointerEvents, 'none');
-    await act(async () => renderer.root.findByType('pan').props.onRelease({}, { dx: -90, dy: 0 }));
+    await act(async () => renderer.root.findByType('pan').props.onRelease({}, { dx: -90, dy: 0, vx: -0.9 }));
     assert.equal(visiblePage(renderer), second);
     assert.equal(visiblePage(renderer).findByType('scroll'), secondScroll);
     assert.equal(first.props.importantForAccessibility, 'no-hide-descendants');
@@ -167,7 +167,11 @@ test('long feedback is shown complete on its own page, never cut, with no pop-up
     assert.ok(renderer.root.findAllByType('text').some(node => node.props.children === otherObservation));
     assert.equal(renderer.root.findAllByType('view').filter(node => node.props.accessibilityViewIsModal).length, 0);
     await act(async () => scroll().props.onContentSizeChange(320, 200));
-    assert.equal(scroll().props.scrollEnabled, false, 'short feedback leaves vertical swipes available');
+    // Beta fix (Build 102): the shown page can always scroll, so a late or wrong size can never lock the end of the card away.
+    assert.equal(scroll().props.scrollEnabled, true);
+    const capture = dy => renderer.root.findByType('pan').props.onMoveShouldCapture({ nativeEvent: { pageX: 100, pageY: 300 + dy } }, { dx: 0, dy });
+    assert.equal(capture(-40), false, 'slide feedback has no upward Q&A swipe');
+    assert.equal(capture(40), true, 'short feedback leaves vertical swipes available');
     await act(async () => assert.equal(runtime.back(), true));
     assert.equal(runtime.routes[0][0], 'rehearse');
   });

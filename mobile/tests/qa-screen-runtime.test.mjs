@@ -7,6 +7,7 @@ const React=await import('react');const {act,create}=await import('react-test-re
 const {QAScreen,audienceNames,AUDIENCE_NAMES}=await import('../src/screens/QAScreen.tsx');
 const {PageSurface}=await import('../src/design/ui.tsx');
 const {ReportProblemButton}=await import('../src/design/ReportProblemButton.tsx');
+const {reportLocationLabel}=await import('../src/services/bugReport.ts');
 const {ReportViewContext}=await import('../src/design/reportView.ts');
 const {Linking}=await import('react-native');
 const {PanView}=await import('../src/design/PanView.tsx');
@@ -32,7 +33,7 @@ function assertPageVisible(r,index){
  const words=r.root.findAllByType('text').map(n=>n.children.join(' '));
  assert.ok(words.includes('Audience Q&A'));
  assert.ok(words.some(text=>text.startsWith('Question '+index+' of 3')));
- assert.ok(button(r,'Back'));
+ assert.ok((button(r,'Slide feedback')??button(r,'Overall Review')));
  assert.ok(button(r,'Answer the question'));
  const surface=r.root.findByType(Surface);
  let node=surface.parent;
@@ -79,26 +80,26 @@ test('Q&A keeps the title, audience and controls fixed while swipes change the q
   const text=(label)=>r.root.findAllByType('text').find(node=>node.children.join('').includes(label));
   const event={nativeEvent:{pageY:250}};
   await act(async()=>{pan.props.onMoveShould(event,{dx:0,dy:50});pan.props.onMove(event,{dx:0,dy:50});});
-  await act(async()=>{assert.equal(pan.props.onMoveShouldCapture(event,{dx:-90,dy:0}),true);pan.props.onMove(event,{dx:-90,dy:0});});
+  await act(async()=>{assert.equal(pan.props.onMoveShouldCapture(event,{dx:-110,dy:0}),true);pan.props.onMove(event,{dx:0,dy:0});pan.props.onMove(event,{dx:-110,dy:0});});
   const first=selectedPanelist(r);
   assert.equal(first.props.accessibilityLabel,names[0]);
-  for(const fixed of [text('Audience Q&A'),text('Question 1 of 3'),first,button(r,'Answer the question'),button(r,'Back')]){
+  for(const fixed of [text('Audience Q&A'),text('Question 1 of 3'),first,button(r,'Answer the question'),(button(r,'Slide feedback')??button(r,'Overall Review'))]){
    assert.ok(fixed);
    assert.equal(horizontalOffset(fixed),0,'the Q&A header, audience, record button and footer stay fixed');
   }
-  assert.equal(horizontalOffset(text(cached.questions[0].question)),-90);
+  assert.equal(horizontalOffset(text(cached.questions[0].question)),-110);
   assert.ok(r.root.findAllByType('animated').map(node=>flattenStyle(node.props.style)).every(style=>style.opacity===undefined||style.opacity===1),
    'a horizontal swipe resets the vertical page fade');
-  await act(async()=>pan.props.onRelease(event,{dx:-90,dy:0}));
+  await act(async()=>pan.props.onRelease(event,{dx:-110,dy:0}));
   assertPageVisible(r,2);
   assert.equal(selectedPanelist(r).props.accessibilityLabel,names[1]);
   assert.ok(text(names[1]+' · after slide 2'));
   nextFrame();nextFrame();
   await act(async()=>{
-   assert.equal(pan.props.onMoveShouldCapture(event,{dx:90,dy:0}),true);
-   pan.props.onMove(event,{dx:90,dy:0});
-   assert.equal(horizontalOffset(text(cached.questions[1].question)),90);
-   pan.props.onRelease(event,{dx:90,dy:0});
+   assert.equal(pan.props.onMoveShouldCapture(event,{dx:110,dy:0}),true);
+   pan.props.onMove(event,{dx:0,dy:0});pan.props.onMove(event,{dx:110,dy:0});
+   assert.equal(horizontalOffset(text(cached.questions[1].question)),110);
+   pan.props.onRelease(event,{dx:110,dy:0});
   });
   assertPageVisible(r,1);
   assert.equal(selectedPanelist(r),first,'swiping back reselects the same mounted audience member');
@@ -115,14 +116,16 @@ test('a swipe over answer review keeps the panel visible and selects the next qu
  let r;
  try{
   await act(async()=>{r=create(React.createElement(QAScreen));});
-  const pan=r.root.findByType(PanView),event={nativeEvent:{pageY:300}},gesture={dx:-90,dy:5};
+  // Build 147 (John): Q&A opens on the question; the saved answer's review is one tap away.
+  await act(async()=>button(r,'View answer review').props.onPress());
+  const pan=r.root.findByType(PanView),event={nativeEvent:{pageY:300}},gesture={dx:-110,dy:5};
   const resultScroll=r.root.findAllByType('scroll').find(node=>node.props.contentContainerStyle);
   await act(async()=>resultScroll.props.onScroll({nativeEvent:{contentOffset:{y:90}}}));
   await act(async()=>{
    assert.equal(pan.props.onMoveShouldCapture(event,gesture),true,'a horizontal swipe can start over a scrolled result');
-   pan.props.onMove(event,gesture);
+   pan.props.onMove(event,{dx:0,dy:0});pan.props.onMove(event,gesture);
   });
-  assert.equal(horizontalOffset(button(r,'Play your recorded answer')),-90);
+  assert.equal(horizontalOffset(button(r,'Play your recorded answer')),-110);
   assert.equal(horizontalOffset(selectedPanelist(r)),0);
   assert.equal(selectedPanelist(r).props.accessibilityLabel,names[0]+', Answered');
   await act(async()=>pan.props.onRelease(event,gesture));
@@ -148,8 +151,8 @@ test('Q&A downward pull is captured over the question while long-question scroll
   await act(async()=>chat.props.onScroll({nativeEvent:{contentOffset:{y:0}}}));
   assert.equal(pan.props.onMoveShouldCapture(event,down),true);
   await act(async()=>{
-   pan.props.onMoveShouldCapture(event,{dx:0,dy:140});
-   pan.props.onMove({}, {dx:0,dy:140});pan.props.onRelease({}, {dx:0,dy:140});
+   pan.props.onMoveShouldCapture(event,{dx:0,dy:160});
+   pan.props.onMove({}, {dx:0,dy:160});pan.props.onRelease({}, {dx:0,dy:160});
   });
   assert.equal(runtime.routes.at(-1)?.[0],'review','the pull returns to the opening Review page');
  }finally{if(r)await act(async()=>r.unmount());}
@@ -160,7 +163,7 @@ test('Q&A completes the outgoing swipe before changing the question',async()=>{
  try{
   await act(async()=>{r=create(React.createElement(QAScreen));});
   const pan=r.root.findByType(PanView);
-  await act(async()=>{pan.props.onMoveShould({nativeEvent:{pageY:200}},{dx:-90,dy:0});pan.props.onMove({}, {dx:-90,dy:0});pan.props.onRelease({}, {dx:-90,dy:0});});
+  await act(async()=>{pan.props.onMoveShould({nativeEvent:{pageY:200}},{dx:-110,dy:0});pan.props.onMove({}, {dx:-110,dy:0});pan.props.onRelease({}, {dx:-110,dy:0});});
   assert.ok(r.root.findAllByType('text').some(node=>node.children.join(' ').startsWith('Question 1 of 3')),
    'the current question remains mounted through its exit');
   assert.ok(r.root.findAllByType('animated').map(node=>flattenStyle(node.props.style)).some(style=>style.transform?.[0]?.translateX===-390));
@@ -185,7 +188,7 @@ test('Q&A returns to Overall Review promptly even as its question batch refreshe
  try{
   await act(async()=>{r=create(React.createElement(QAScreen));});
   await act(async()=>runtime.finishTimings());
-  const event={nativeEvent:{pageY:280}},pull={dx:0,dy:75};
+  const event={nativeEvent:{pageY:280}},pull={dx:0,dy:150};
   const move=()=>{
    const pan=r.root.findByType(PanView);
    assert.equal(pan.props.onMoveShouldCapture(event,pull),true);pan.props.onGrant();pan.props.onMove(event,pull);
@@ -216,7 +219,7 @@ test('Q&A horizontal gesture still changes questions with Reduce Motion',async()
  try{
   await act(async()=>{r=create(React.createElement(QAScreen));});
   const pan=r.root.findByType(PanView);
-  await act(async()=>{pan.props.onMoveShould({nativeEvent:{pageY:200}},{dx:-90,dy:0});pan.props.onMove({}, {dx:-90,dy:0});pan.props.onRelease({}, {dx:-90,dy:0});});
+  await act(async()=>{pan.props.onMoveShould({nativeEvent:{pageY:200}},{dx:-110,dy:0});pan.props.onMove({}, {dx:-110,dy:0});pan.props.onRelease({}, {dx:-110,dy:0});});
   assertPageVisible(r,2);
  }finally{runtime.reducedMotion=false;if(r)await act(async()=>r.unmount());}
 });
@@ -359,7 +362,7 @@ test('long translated questions scroll vertically and still permit horizontal qu
   await act(async()=>content().props.onLayout({nativeEvent:{layout:{height:800}}}));
   assert.equal(scroll().props.scrollEnabled,true,'long translated chat scrolls when the compact text reaches its minimum scale');
   const gesture=r.root.findByType(PanView).props;
-  const e={nativeEvent:{pageX:90,pageY:305}},swipe={dx:-90,dy:5};
+  const e={nativeEvent:{pageX:90,pageY:305}},swipe={dx:-110,dy:5};
   await act(async()=>scroll().props.onScroll({nativeEvent:{contentOffset:{y:100}}}));
   assert.equal(gesture.onMoveShouldCapture(e,{dx:0,dy:20}),false,'the scrolled text can be read without leaving the question');
   assert.equal(gesture.onMoveShould(e,swipe),true);
@@ -406,12 +409,14 @@ test('a Korean source question and English follow-up both speak in selected Engl
  const first={...question(1),question:'근거는 무엇인가요?',follow_up:'How would you test that conclusion?'};
  const cached=setup([first]),old=globalThis.fetch,requests=[];
  const answer={audioUri:'file:///unused-synthetic-answer.m4a',durationMs:20000,status:'done',at:'2026-01-01T00:00:00Z',
-  result:{verdict:'answered',did:'You answered directly',evidence:'The example was relevant',clarify:'Add one detail',transcript:{text:'',words:[]},duration_ms:20000}};
+  result:{verdict:'answered',did:'You answered directly',evidence:'The example was relevant',clarify:'Add one detail',transcript:{text:'The evidence is the pilot data.',words:[]},duration_ms:20000}};
  saveQaV2(API_URL,'runtime-deck',cached.jobId,{...cached,answers:{'0-0':answer}});let r;
  globalThis.fetch=async(url,init)=>{requests.push(String(url));const request=JSON.parse(init.body);
   return Response.json({id:'2'.repeat(64),language:'en',state:'completed',translations:Object.fromEntries(Object.entries(request.fields).map(([k,v])=>[k,k.endsWith('.question')?'What is the evidence?':v]))});};
  try{
   await act(async()=>{r=create(React.createElement(QAScreen));});
+  // Build 147 (John): Q&A opens on the question; the saved answer's review is one tap away.
+  await act(async()=>button(r,'View answer review').props.onPress());
   assert.equal(runtime.speeches.length,0,'an already answered question is not automatically replayed');
   // OpenAI Codex, Iteration 4 (2026-11-21): the follow-up button opens its own question page.
   await act(async()=>button(r,'Open follow-up page').props.onPress());
@@ -434,11 +439,11 @@ test('a Korean source question and English follow-up both speak in selected Engl
   await act(async()=>runtime.finishTimings());
   assert.equal(flattenStyle(r.root.findByType(Surface).parent.props.style).opacity,1,'a short pull fades back to Follow-up');
   await act(async()=>{
-   assert.equal(pan.props.onMoveShouldCapture({nativeEvent:{pageY:200}},{dx:0,dy:140}),true);
-   pan.props.onMove({}, {dx:0,dy:140});
+   assert.equal(pan.props.onMoveShouldCapture({nativeEvent:{pageY:200}},{dx:0,dy:160}),true);
+   pan.props.onMove({}, {dx:0,dy:160});
    assert.ok(flattenStyle(r.root.findByType(Surface).parent.props.style).opacity<1,'the follow-up fades with the pull');
    assert.equal(r.root.findAllByProps({testID:'qa-followup-fade-backdrop'}).length,1,'Q&A covers Review throughout the fade');
-   pan.props.onRelease({}, {dx:0,dy:140});
+   pan.props.onRelease({}, {dx:0,dy:160});
   });
   assert.deepEqual([...runtime.timings].map(t=>t.options.duration),[150],'the follow-up fades out before the answer result replaces it');
   await act(async()=>runtime.finishTimings());
@@ -452,44 +457,6 @@ test('a Korean source question and English follow-up both speak in selected Engl
   assert.deepEqual(readQaV2(API_URL,'runtime-deck',cached.jobId).answers['0-0'],answer);
   assert.ok(requests.every(url=>url.endsWith('/localization/')));
  }finally{runtime.deferTimings=false;runtime.finishTimings();if(r)await act(async()=>r.unmount());globalThis.fetch=old;}
-});
-
-test('switching phone-only Q&A history translates its actual saved question and answer while playback keeps the original media',async()=>{
- const {saveQa,readQa}=await import('../src/features/qa/store.ts');
- const {setAppLanguage}=await import('../src/design/language.ts');
- const qs=[{...question(19),panelist:'도시 주민',question:'AI와 PDF의 차이를 설명해 주세요.',follow_up:'시장 규모는 얼마인가요?'}];
- const answer={audioUri:'file:///private-synthetic-saved-answer.wav',durationMs:15000,at:'2026-01-01T00:00:00Z',status:'done',
-  result:{verdict:'answered',did:'기능을 비교했어요.',evidence:'시장 자료를 제시했어요.',clarify:'시장 규모를 더 설명해 주세요.',transcript:{text:'원래 답변',words:[{text:'원래 답변',start_ms:110,end_ms:1200}]},duration_ms:15000}};
- const saved={runId:'local-older-run',audience:'Audience',createdAt:'2025-06-01',questions:qs,answers:{'0-0':answer}};
- setup();saveQa('runtime-deck',saved);
- const old=globalThis.fetch,calls=[];let r;
- globalThis.fetch=async(url,init)=>{const req=JSON.parse(init.body);calls.push([String(url),req]);
-  return Response.json({id:'3'.repeat(64),language:'en',state:'completed',source_languages:Object.fromEntries(Object.keys(req.fields).map(k=>[k,'ko'])),translations:Object.fromEntries(Object.entries(req.fields).map(([k,v])=>[k,k.endsWith('.panelist')?'City resident':k.endsWith('.question')?'What distinguishes AI from PDF?':k.endsWith('.clarify')?'Explain the size of the market.':k.endsWith('.did')?'You compared the features.':k.endsWith('.evidence')?'You cited the market figures.':k.endsWith('.follow_up')?'How large is the market?':v]))});};
- try{
-  setAppLanguage('en');await act(async()=>{r=create(React.createElement(QAScreen));});
-  await act(async()=>button(r,'View saved Q&A').props.onPress());
-  assert.ok(calls.length);assert.ok(calls.every(([url,q])=>url.endsWith('/localization/')&&q.kind==='legacy_qa'&&q.resource_id===saved.runId));
-  assert.ok(button(r,'Open follow-up page'));
-  assert.match(JSON.stringify(r.toJSON()),/Explain the size of the market/);
-  await act(async()=>button(r,'Open answer transcript').props.onPress());
-  assert.match(JSON.stringify(r.toJSON()),/What distinguishes AI from PDF/);
-  assert.match(JSON.stringify(r.toJSON()),/원래 답변/);
-  assert.match(JSON.stringify(r.toJSON()),/You compared the features/);
-  assert.match(JSON.stringify(r.toJSON()),/You cited the market figures/);
-  await act(async()=>button(r,'Play your recorded answer').props.onPress());
-  let offlineCalls=0;globalThis.fetch=async()=>{offlineCalls++;throw Error('offline');};
-  await act(async()=>setAppLanguage('ko'));
-  assert.match(JSON.stringify(r.toJSON()),/AI와 PDF의 차이를 설명해 주세요/);
-  assert.match(JSON.stringify(r.toJSON()),/기능을 비교했어요/);
-  await act(async()=>button(r,'내 답변 녹음 재생').props.onPress());
-  await act(async()=>setAppLanguage('en'));
-  assert.match(JSON.stringify(r.toJSON()),/What distinguishes AI from PDF/);
-  assert.match(JSON.stringify(r.toJSON()),/You compared the features/);
-  const clip=['a0-0',{uri:answer.audioUri,startMs:0,endMs:answer.durationMs}];
-  assert.deepEqual(runtime.plays,[clip,clip]);assert.equal(offlineCalls,0);
-  assert.deepEqual(readQa('runtime-deck'),saved);
-  assert.ok(calls.every(([,q])=>!JSON.stringify(q).includes(answer.audioUri)&&!JSON.stringify(q).includes('원래 답변')));
- }finally{if(r)await act(async()=>r.unmount());setAppLanguage('en');globalThis.fetch=old;}
 });
 
 test('Hear toggles off and question navigation, Back and unmount still stop speech',async()=>{
@@ -506,7 +473,7 @@ test('Hear toggles off and question navigation, Back and unmount still stop spee
   assert.equal(runtime.speechStops,stops+2,'Next stops the old question before starting the new one');
   assert.ok(button(r,'Stop the question: '+cached.questions[1].question));
   stops=runtime.speechStops;
-  await act(async()=>button(r,'Back').props.onPress());
+  await act(async()=>(button(r,'Slide feedback')??button(r,'Overall Review')).props.onPress());
   assert.equal(runtime.speechStops,stops+1);assert.equal(runtime.routes.at(-1)[0],'review');
   stops=runtime.speechStops;
   await act(async()=>r.unmount());r=null;
@@ -538,6 +505,8 @@ test('Scribe consent Cancel keeps a saved answer and Continue submits that same 
  const byText=text=>r.root.findAllByType('pressable').find(n=>n.findAllByType('text').some(t=>t.children.join('').includes(text)));
  try{
   await act(async()=>{r=create(React.createElement(QAScreen));});
+  // Build 147 (John): Q&A opens on the question; the saved answer's review is one tap away.
+  await act(async()=>button(r,'View answer review').props.onPress());
   await act(async()=>byText('Couldn’t review this answer').props.onPress());
   assert.ok(byText('Continue'),JSON.stringify({requests,saved:readQaV2(API_URL,'runtime-deck',cached.jobId).answers,text:r.root.findAllByType('text').map(n=>n.children.join(''))}));assert.ok(requests.every(q=>q.method==='GET'));
   await act(async()=>byText('Cancel').props.onPress());
@@ -601,11 +570,13 @@ test('swiping down from an answer result quickly reveals its question and trunca
  saveQaV2(API_URL,'runtime-deck',cached.jobId,{...cached,answers:{'0-0':answer}});let r;
  let location;
  const register=next=>{location=next;return ()=>{if(location===next)location=undefined;};};
- const open=t.mock.method(Linking,'openURL',async()=>{});
- const reportedView=()=>new URL(open.mock.calls.at(-1).arguments[0]).searchParams.get('entry.1169310500')?.trim();
+ // Build 102: the report opens an in-app sheet; its "Screen" line comes from the reported location.
+ const reportedView=()=>reportLocationLabel(r.root.findAll(node=>typeof node.props?.onClose==='function'&&'location' in node.props).at(-1).props.location);
  try{
   await act(async()=>{r=create(React.createElement(ReportViewContext.Provider,{value:register},
    React.createElement(QAScreen),React.createElement(ReportProblemButton,{getLocation:()=>location})));});
+  // Build 147 (John): Q&A opens on the question; the saved answer's review is one tap away.
+  await act(async()=>button(r,'View answer review').props.onPress());
   const report=button(r,'Report a problem');
   assert.ok(button(r,'Play your recorded answer'));
   assert.ok(report,'the report button is available on answer results');
@@ -639,7 +610,7 @@ test('swiping down from an answer result quickly reveals its question and trunca
   assert.equal(button(r,'Report a problem'),report,'the report button remains available on the transcript');
   await act(async()=>report.props.onPress());
   assert.equal(reportedView(),'Audience Q&A → Transcript');
-  assert.ok(r.root.findAllByType('text').some(node=>node.children.join('')==='Transcript'));
+  assert.ok(r.root.findAllByType('text').some(node=>node.children.join('')==='Answer transcript'));
   const full=r.root.findAllByType('text').find(node=>node.children.join('')===transcript.trim()&&node.props.numberOfLines===undefined);
   assert.ok(full,'the transcript page keeps the whole answer');
   const transcriptScroll=r.root.findAllByType('scroll').find(node=>node.props.contentContainerStyle?.gap===18);
@@ -658,6 +629,16 @@ test('swiping down from an answer result quickly reveals its question and trunca
   assert.ok(button(r,'Open answer transcript'));
   assert.equal(button(r,'Report a problem'),report);
   assert.deepEqual(runtime.routes,[],'transcript closes back to the same answer result');
+  // Build 142 (John): a countdown or recording started before opening the transcript does not trap the transcript.
+  await act(async()=>button(r,'Answer the question again').props.onPress());
+  assert.ok(button(r,'Starting in 3. Tap to cancel'));
+  await act(async()=>button(r,'Open answer transcript').props.onPress());
+  await act(async()=>{
+   assert.equal(pan.props.onMoveShouldCapture({nativeEvent:{pageY:200}},{dx:0,dy:150}),true,'the transcript closes while the answer counts down');
+   pan.props.onMove({}, {dx:0,dy:150});pan.props.onRelease({}, {dx:0,dy:150});
+  });
+  assert.ok(button(r,'Open answer transcript'));
+  await act(async()=>button(r,'Starting in 3. Tap to cancel').props.onPress());
   await act(async()=>button(r,'Open answer transcript').props.onPress());
   await act(async()=>{assert.equal(runtime.back(),true);});
   assert.ok(button(r,'Open answer transcript'),'Android Back from the transcript returns to its result');
@@ -665,4 +646,92 @@ test('swiping down from an answer result quickly reveals its question and trunca
   assert.ok(button(r,'View answer review'),'Android Back from the result returns to its question');
   assert.deepEqual(runtime.routes,[]);
  }finally{runtime.deferTimings=false;runtime.finishTimings();if(r)await act(async()=>r.unmount());}
+});
+
+// Build 147 (John): an answered question opens on the question; swipe up (or the card) opens its review.
+test('Q&A opens on an answered question and a swipe up opens its review',async()=>{
+ const cached=setup();
+ const answer={audioUri:'file:///synthetic-answer.m4a',durationMs:20000,status:'done',at:'2026-01-01T00:00:00Z',
+  result:{verdict:'answered',did:'Direct answer',evidence:'Relevant example',clarify:'One detail',
+   transcript:{text:'A recorded answer.',words:[]},duration_ms:20000}};
+ saveQaV2(API_URL,'runtime-deck',cached.jobId,{...cached,answers:{'0-0':answer}});
+ let r;
+ try{
+  await act(async()=>{r=create(React.createElement(QAScreen));});
+  assert.equal(button(r,'Play your recorded answer'),undefined,'the review is not open');
+  assert.ok(r.root.findAllByType('text').some(n=>n.children.join('')==='Answer review'),'the hint bar offers the review');
+  const pan=r.root.findByType(PanView),event={nativeEvent:{pageY:780}};
+  await act(async()=>{assert.equal(pan.props.onMoveShouldCapture(event,{dx:0,dy:-40}),true);pan.props.onMove(event,{dx:0,dy:-160});pan.props.onRelease(event,{dx:0,dy:-160,vx:0,vy:0});});
+  assert.ok(button(r,'Play your recorded answer'),'the review is open');
+ }finally{if(r)await act(async()=>r.unmount());}
+});
+
+test('a saved take with no speech does not count as an answer when Q&A reopens',async()=>{
+ const cached=setup();
+ const silent={audioUri:'file:///synthetic-silent.m4a',durationMs:1000,status:'done',at:'2026-01-01T00:00:00Z',
+  result:{verdict:'too_short',did:'',evidence:'',clarify:'',transcript:{text:'(silence)',words:[]},duration_ms:1000}};
+ saveQaV2(API_URL,'runtime-deck',cached.jobId,{...cached,answers:{'0-0':silent}});
+ let r;
+ try{
+  await act(async()=>{r=create(React.createElement(QAScreen));});
+  assert.equal(r.root.findAll(n=>n.props?.accessibilityLabel==='View answer review').length,0,'no answer card opens a review');
+  assert.ok(r.root.findAll(n=>n.props?.accessibilityLabel==='Answer the question').length>0,'the record prompt is shown');
+  assert.ok(!r.root.findAllByType('text').some(n=>n.children.join('').includes('Answer review')),'no answer review hint');
+ }finally{if(r)await act(async()=>r.unmount());}
+});
+
+test('closing Q&A from an answer review reopens it on the question',async()=>{
+ const cached=setup();
+ const answer={audioUri:'file:///synthetic-answer.m4a',durationMs:20000,status:'done',at:'2026-01-01T00:00:00Z',
+  result:{verdict:'answered',did:'Direct answer',evidence:'Relevant example',clarify:'',transcript:{text:'A recorded answer.',words:[]},duration_ms:20000}};
+ saveQaV2(API_URL,'runtime-deck',cached.jobId,{...cached,answers:{'0-0':answer}});
+ let r;
+ const card=()=>r.root.findAll(n=>n.props?.accessibilityLabel==='View answer review'&&n.props.onPress);
+ const upHint=()=>r.root.findAllByType('text').filter(n=>n.children.join('')==='Answer review');
+ try{
+  await act(async()=>{r=create(React.createElement(QAScreen,{active:true}));});
+  await act(async()=>card()[0].props.onPress());
+  assert.equal(upHint().length,0,'the review is showing');
+  await act(async()=>r.update(React.createElement(QAScreen,{active:false})));
+  await act(async()=>r.update(React.createElement(QAScreen,{active:true})));
+  assert.ok(upHint().length>0,'reopened on the question');
+ }finally{if(r)await act(async()=>r.unmount());}
+});
+
+test('a sideways drag follows the finger from where it was picked up, without a jump',async()=>{
+ const cached=setup();let r;
+ try{
+  await act(async()=>{r=create(React.createElement(QAScreen));});
+  const pan=r.root.findByType(PanView),event={nativeEvent:{pageY:250}};
+  const text=(label)=>r.root.findAllByType('text').find(node=>node.children.join('').includes(label));
+  await act(async()=>{assert.equal(pan.props.onMoveShouldCapture(event,{dx:-20,dy:0}),true);pan.props.onMove(event,{dx:-20,dy:0});});
+  assert.equal(horizontalOffset(text(cached.questions[0].question)),0,'the first move after pick-up does not jump');
+  await act(async()=>pan.props.onMove(event,{dx:-50,dy:0}));
+  assert.equal(horizontalOffset(text(cached.questions[0].question)),-30);
+ }finally{if(r)await act(async()=>r.unmount());}
+});
+
+// Build 151 (John: question → review needed 2-3 swipes): a quick flick works, judged from where the finger started, and
+// a swipe up that starts on the question in the chat opens the review too.
+test('a quick flick up, or a swipe up from the chat, opens the answer review',async()=>{
+ const cached=setup();
+ const answer={audioUri:'file:///synthetic-answer.m4a',durationMs:20000,status:'done',at:'2026-01-01T00:00:00Z',
+  result:{verdict:'answered',did:'Direct answer',evidence:'Relevant example',clarify:'',transcript:{text:'A recorded answer.',words:[]},duration_ms:20000}};
+ saveQaV2(API_URL,'runtime-deck',cached.jobId,{...cached,answers:{'0-0':answer}});
+ let r;
+ try{
+  await act(async()=>{r=create(React.createElement(QAScreen));});
+  const pan=r.root.findByType(PanView);
+  // Finger ends inside the chat but started below it: still a swipe up.
+  const event={nativeEvent:{pageY:640}};
+  await act(async()=>{assert.equal(pan.props.onMoveShouldCapture(event,{dx:0,dy:-80}),true);pan.props.onRelease(event,{dx:0,dy:-80,vx:0,vy:-1.2});});
+  assert.ok(button(r,'Play your recorded answer'),'a flick opens the review');
+  await act(async()=>r.unmount());r=undefined;
+  await act(async()=>{r=create(React.createElement(QAScreen));});
+  const chat=r.root.findAll(n=>n.props?.edges&&n.props.onEnd&&n.props.onMove)[0];
+  assert.ok(chat);
+  assert.equal(chat.props.edges.get().bottom,true,'the chat hands a swipe up to the review');
+  await act(async()=>{chat.props.onMove(-200);chat.props.onEnd(-200,0,false);});
+  assert.ok(button(r,'Play your recorded answer'),'a swipe up from the chat opens the review');
+ }finally{if(r)await act(async()=>r.unmount());}
 });

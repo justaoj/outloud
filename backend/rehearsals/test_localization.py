@@ -208,6 +208,8 @@ class TranslationTests(TestCase):
         provider.assert_called_once()
         self.assertEqual(self.post(request).json()['translations'], {field: '집단 선정 기준을 설명하세요.'})
 
+    # The limit mechanics, checked with a single correction (production allows CORRECTION_RETRIES).
+    @patch.object(localization, 'CORRECTION_RETRIES', 1)
     def test_enrolled_exact_retry_preserves_backoff_and_the_one_correction_limit(self):
         request = self.conflicting_review_request()
         key = self.post(request).json()['id']
@@ -246,6 +248,26 @@ class TranslationTests(TestCase):
         self.assertTrue(check('두 집단을 한 해 동안 관찰하세요.', 'Observe 2 groups for 1 year.'))
         self.assertFalse(check('Compare the two groups for 3 years.', '2개 집단을 5년간 비교하세요.'))
         self.assertFalse(check('Compare the groups.', '12개 집단을 비교하세요.'))
+
+    def test_number_bases_may_be_named_with_their_korean_digit(self):
+        check = display_translator._numbers_preserved
+        self.assertTrue(check('Define hexadecimal as compact binary notation.', '16진수를 2진수의 간결한 표기로 정의하세요.'))
+        self.assertTrue(check('Contrast decimal and hexadecimal accurately.', '10진수와 16진수를 정확히 대조하세요.'))
+        self.assertTrue(check('Sixteen symbols represent values from zero through fifteen.', '16개의 기호가 0부터 15까지의 값을 나타냅니다.'))
+        self.assertTrue(check('Read it from right to left: ones, sixteens, then more.', '오른쪽에서 왼쪽으로 1의 자리, 16의 자리 순으로 읽으세요.'))
+        self.assertFalse(check('Define binary notation.', '16진수 표기를 정의하세요.'))
+        self.assertFalse(check('Define hexadecimal notation.', '16진수 표기와 3개 예시를 정의하세요.'))
+
+    def test_number_words_without_digits_may_become_digits(self):
+        check = display_translator._numbers_preserved
+        self.assertTrue(check('Say it twice, then pause.', '2번 말한 뒤 멈추세요.'))
+        self.assertTrue(check('The first slide sets the topic.', '1번째 슬라이드가 주제를 정합니다.'))
+        self.assertTrue(check('About two hundred people attended.', '약 200명이 참석했습니다.'))
+        self.assertTrue(check('Half of the audience agreed.', '청중의 50%가 동의했습니다.'))
+        self.assertTrue(check('열다섯 개의 값을 비교하세요.', 'Compare 15 values.'))
+        self.assertTrue(check('첫 번째 예시를 보여 주세요.', 'Show the 1st example.'))
+        self.assertFalse(check('Say it twice, then pause.', '3번 말한 뒤 멈추세요.'))
+        self.assertFalse(check('About two hundred people attended.', '약 300명이 참석했습니다.'))
 
     def test_singular_duration_may_be_a_digit_only_in_its_matching_unit(self):
         check = display_translator._numbers_preserved
@@ -461,3 +483,23 @@ class TranslationTests(TestCase):
             actual, languages = display_translator.translate('answer', 'en', fields, llm.Config('fixture', 'fixture'), None)
         self.assertEqual(actual, fields)
         self.assertEqual(languages, {'topic': 'en', 'title': 'und', 'did': 'en'})
+
+
+class RetryFailedTranslationsCommandTests(TestCase):
+    def test_final_failures_get_fresh_corrections_and_scheduled_ones_are_left_alone(self):
+        from io import StringIO
+        from django.core.management import call_command
+        final = DisplayTranslation.objects.create(id='a' * 64, kind='questions', resource_id='1', language='ko',
+                                                  fields={'questions.0.question': 'Two groups?'}, state='failed', prepared_retries=1)
+        later = timezone.now() + timedelta(minutes=5)
+        scheduled = DisplayTranslation.objects.create(id='b' * 64, kind='questions', resource_id='2', language='ko',
+                                                      fields={'questions.0.question': 'Why?'}, state='failed',
+                                                      prepared_retry_kind='correction', prepared_retry_at=later)
+        out = StringIO()
+        call_command('retry_failed_translations', '--dry-run', stdout=out)
+        self.assertIn('1 failed translations would be requeued', out.getvalue())
+        call_command('retry_failed_translations', stdout=StringIO())
+        final.refresh_from_db(); scheduled.refresh_from_db()
+        self.assertEqual((final.prepared_retries, final.prepared_retry_kind), (0, 'correction'))
+        self.assertIsNotNone(final.prepared_retry_at)
+        self.assertEqual(scheduled.prepared_retry_at, later)

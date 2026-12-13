@@ -1,0 +1,10 @@
+talk_id,title,scores,graded_runs,range
+01-library-returns,A second library return point,76 / 71 / 76,3,5
+02-bottle-station,A refill station at the gym,55 / 55 / 52,3,3
+03-photo-sync,Why a photo appears twice,72 / 69 / 75,3,6
+04-shuttle,A later campus shuttle,71 / 64 / 74,3,10
+05-garden,Watering the courtyard garden,55 / 51 / 56,3,5
+06-dataset-exchange,Dataset Exchange Working Group update,55 / 59 / 58,3,4
+08-media-synchronization,Media element accuracy and synchronization with the DOM,56 / 56 / 56,3,0
+09-sports-broadcasting,Live and post production for sports broadcasting,53 / 50 / 54,3,4
+10-openexr,Reviewing production OpenEXR files on the web for ML,68 / 66 / 68,3,2

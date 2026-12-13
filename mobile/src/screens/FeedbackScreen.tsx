@@ -8,7 +8,7 @@ import { Enter, Txt, useFrame } from '../design/frame';
 import { Glyph, UIIcon } from '../design/icons';
 import { PanView } from '../design/PanView';
 import { EASE_SCREEN, F } from '../design/tokens';
-import { BACK_FADE_Y, REVIEW_PAGE_SWIPE } from '../domain/gestures';
+import { BACK_FADE_Y, BACK_T, pageTurn, REVIEW_PAGE_SWIPE, PAGE_OPEN_MS } from '../domain/gestures';
 import { useTheme } from '../design/theme';
 import { useUiText } from '../design/language';
 import { HintRow, PageSurface } from '../design/ui';
@@ -84,7 +84,8 @@ function FeedbackPager({active,deck,run,points,hasV3,outdated}:{active:boolean;d
     }));
   };
   const back=()=>{swipe.cancel();player.stop();go('full',{deckId:nav.deckId,sel:nav.sel});};
-  useBack(active,()=>{if(detail)closeDetail();else back();return true;});
+  // Build 102: the system Back gesture fades out like a downward swipe instead of cutting.
+  useBack(active,()=>{if(detail)closeDetail();else{navigationSoundNow('close',{swipe:false});fadeY.set(withTiming(BACK_FADE_Y,{duration:REVIEW_PAGE_SWIPE.exitMs,easing:EASE_SCREEN},done=>{if(done)runOnJS(back)();}));}return true;});
   const turn=(direction:-1|1)=>{
     if(points.length<2){swipe.settle();return;}
     const target=(currentIndex+direction+points.length)%points.length;
@@ -131,7 +132,9 @@ function FeedbackPager({active,deck,run,points,hasV3,outdated}:{active:boolean;d
     chip:ui('Whole presentation · Overall score'),gain:null,headline:ui('One change to make'),category:null,explanation:[],example:'',steps:[point.advice.text],overLimit:false,
     said:scoreQuote(point.advice)?{text:scoreQuote(point.advice)!.quote,startMs:scoreQuote(point.advice)!.start_ms,key:`feedback-score:${currentIndex}`,play:()=>playEvidence(point.advice.evidence)}:null,
   };
-  const count=points.length?`${currentIndex+1} of ${points.length}`:'No reviewed points';
+  // Beta fix (Build 102): whole-run cards jump between slides by design (biggest gain first), so say so on every card.
+  const count=!points.length?'No reviewed points':hasV3?`Priority ${currentIndex+1} of ${points.length}`:`${currentIndex+1} of ${points.length}`;
+  const orderNote=point?.kind==='v3'?point.card.priority?'Fix these first':'Ordered by how much your score can rise':null;
   const keys=cut.index===currentIndex?cut.keys:[];
   const maxWhy=view?.said?2:3;
   // OpenAI Codex, 2026-11-20: show the actual feedback title, including legacy detail, within a bounded text area.
@@ -143,20 +146,36 @@ function FeedbackPager({active,deck,run,points,hasV3,outdated}:{active:boolean;d
   const cardFontSize=frame.compact?Math.min(24,headlineSize):headlineSize;
   const cardLineHeight=cardFontSize+6;
   const truncated=!!view&&(view.overLimit||keys.length>0||view.explanation.length>maxWhy||view.steps.length>2);
+  // Beta fix (Build 102): a new card is measured a frame after it appears. Until then keep the last card's Read all state,
+  // so swiping between two cards that both have Read all never re-centres the bar. A card with nothing cut leaves
+  // Read all out entirely, so the remaining hints stay centred (a hidden slot pushed them right).
+  const measured=cut.index===currentIndex;
+  const [lastReadAll,setLastReadAll]=useState(false);
+  if(measured&&lastReadAll!==truncated)setLastReadAll(truncated);
+  const readAllShown=truncated||(!measured&&lastReadAll);
+  // Build 102 (John): once any point on this page has needed Read all, its slot stays in the bar (hidden when the current
+  // point is not cut), so the hints never shift sideways while swiping between points.
+  const [readAllSlot,setReadAllSlot]=useState(false);
+  if(readAllShown&&!readAllSlot)setReadAllSlot(true);
+  // Build 143 (John): the first card is measured a frame after the page opens, so the bar first showed without Read all
+  // and then changed. Mount the bar once that first measurement is in (or after 300 ms), so it shows only its final hints.
+  const [hintsReady,setHintsReady]=useState(false);
+  if((measured||!view||truncated)&&!hintsReady)setHintsReady(true);
+  useEffect(()=>{if(hintsReady)return;const timer=setTimeout(()=>setHintsReady(true),300);return()=>clearTimeout(timer);},[hintsReady]);
   const r=regions(frame.compact?760:844),quoteLines=frame.compact?2:3;
   // Reserve measured quote space and visible explanation bullets before giving the title the remaining lines.
   const headlineLines=view?headlineLineBudget(r.r1[1]-r.r1[0],
     view.said?(quoteMeasure.index===currentIndex?Math.min(quoteLines,quoteMeasure.lines):quoteLines):0,
-    Math.min(maxWhy,view.explanation.length),cardLineHeight,frame.compact):2;
+    Math.min(maxWhy,view.explanation.length),cardLineHeight,frame.compact,!!orderNote):2;
   const playing=(key:string)=>player.playingKey===key&&!player.paused;
   const open=truncated?()=>{detailY.set(BACK_FADE_Y);setDetail(true);}:undefined;
   const showDetail=detail&&!!view;
-  return <><Enter kind={nav.nav} duration={REVIEW_PAGE_SWIPE.enterMs}><PanView style={[StyleSheet.absoluteFill,swipeFade]}
+  return <><Enter kind={nav.nav} duration={PAGE_OPEN_MS}><PanView style={[StyleSheet.absoluteFill,swipeFade]}
     disabled={showDetail} pointerEvents={showDetail?'none':'auto'} importantForAccessibility={showDetail?'no-hide-descendants':'auto'}
     onMoveShould={(_e,g)=>(Math.abs(g.dx)>18&&Math.abs(g.dx)>Math.abs(g.dy))||(g.dy>12&&g.dy>Math.abs(g.dx))}
     onGrant={()=>{panAxis.current=null;}}
     onMove={(_e,g)=>{if((panAxis.current??=Math.abs(g.dx)>Math.abs(g.dy)?'x':'y')==='x'){swipe.move(g.dx/frame.s);fadeY.set(0);}else{swipe.settle();fadeY.set(Math.max(0,Math.min(BACK_FADE_Y,g.dy)));}}}
-    onRelease={(_e,g)=>{const sideways=((panAxis.current??(Math.abs(g.dx)>Math.abs(g.dy)?'x':'y'))==='x');panAxis.current=null;if(sideways&&g.dx/frame.s < -60)turn(1);else if(sideways&&g.dx/frame.s > 60)turn(-1);else if(!sideways&&g.dy>90){navigationSoundNow('close');fadeY.set(withTiming(BACK_FADE_Y,{duration:REVIEW_PAGE_SWIPE.exitMs,easing:EASE_SCREEN},done=>{if(done)runOnJS(back)();}));}else {swipe.settle();fadeY.set(withTiming(0,{duration:REVIEW_PAGE_SWIPE.resetMs,easing:EASE_SCREEN}));}}}
+    onRelease={(_e,g)=>{const sideways=((panAxis.current??(Math.abs(g.dx)>Math.abs(g.dy)?'x':'y'))==='x');panAxis.current=null;const step=sideways?pageTurn(g.dx/frame.s,g.vx/frame.s):0;if(step)turn(step);else if(!sideways&&g.dy/frame.s>BACK_T){navigationSoundNow('close');fadeY.set(withTiming(BACK_FADE_Y,{duration:REVIEW_PAGE_SWIPE.exitMs,easing:EASE_SCREEN},done=>{if(done)runOnJS(back)();}));}else {swipe.settle();fadeY.set(withTiming(0,{duration:REVIEW_PAGE_SWIPE.resetMs,easing:EASE_SCREEN}));}}}
     onTerminate={()=>{panAxis.current=null;swipe.settle();fadeY.set(withTiming(0,{duration:REVIEW_PAGE_SWIPE.resetMs,easing:EASE_SCREEN}));}}>
     <PageSurface hue={deck.hue}/>
     <Animated.View style={[StyleSheet.absoluteFill,swipe.style]}>
@@ -164,6 +183,7 @@ function FeedbackPager({active,deck,run,points,hasV3,outdated}:{active:boolean;d
       {/* Region 1 · what is wrong, with what was said pinned to the bottom. Keyed by point so each text is measured afresh. */}
       <Pressable key={`r1-${currentIndex}`} disabled={!open} onPress={open} accessibilityRole={open?'button':undefined} accessibilityHint={open?ui('Opens the whole point'):undefined}
         style={[styles.region1,frame.compact&&styles.region1Compact,{top:r.r1[0],height:r.r1[1]-r.r1[0],backgroundColor:c.surface06,borderColor:c.hair}]}>
+        {!!orderNote&&<Txt numberOfLines={1} style={[styles.orderNote,{color:c.accent}]}>{orderNote}</Txt>}
         <View style={[styles.chipRow,frame.compact&&styles.chipRowCompact]}>
           <View style={[styles.chip,frame.compact&&styles.chipCompact,{backgroundColor:c.surface08}]}><UIIcon name="i-slides" size={16}/><Txt verbatim numberOfLines={1} style={[styles.chipText,{color:c.text}]}>{view.chip}</Txt></View>
           <Txt style={[styles.count,{color:c.tertiary}]}>{count}</Txt>
@@ -181,22 +201,22 @@ function FeedbackPager({active,deck,run,points,hasV3,outdated}:{active:boolean;d
           <Clamp text={`“${view.said.text}”`} lines={quoteLines} style={[styles.quote,{color:c.body}]} onCut={markCut('said')}
             onLines={lines=>setQuoteMeasure(prev=>prev.index===currentIndex&&prev.lines===lines?prev:{index:currentIndex,lines})}/>
         </View>}
-        <View style={[styles.categoryRow,frame.compact&&styles.categoryRowCompact]}><Txt style={[styles.categoryTag,{color:c.secondary,backgroundColor:c.surface08}]}>{categoryLabel(view.category)}</Txt></View>
+        <View style={[styles.categoryRow,frame.compact&&styles.categoryRowCompact]}><View style={[styles.categoryTag,{backgroundColor:c.surface08}]}><Txt style={[styles.categoryTagText,{color:c.secondary}]}>{categoryLabel(view.category)}</Txt></View></View>
       </Pressable>
       {/* Region 2 · try saying, a split line half-way down, then do this. */}
       <Pressable key={`r2-${currentIndex}`} disabled={!open} onPress={open} accessibilityRole={open?'button':undefined} accessibilityHint={open?ui('Opens the whole point'):undefined}
         style={[styles.region2,{top:r.r2[0],height:r.r2[1]-r.r2[0],backgroundColor:c.accentSoft,borderColor:c.accent}]}>
         {!!view.example&&<View style={[styles.half,{top:14,height:(r.r2[1]-r.r2[0])/2-14}]}>
           <View style={styles.tryHead}><Txt style={[styles.kicker,{color:c.accent}]}>SAY:</Txt>
-            {!!view.gain&&<Txt style={[styles.gain,{color:c.accent,backgroundColor:c.accentSoft}]}>{`+${view.gain} pts`}</Txt>}</View>
+            {!!view.gain&&<View style={[styles.gain,{backgroundColor:c.accentSoft}]}><Txt style={[styles.gainText,{color:c.accent}]}>{`+${view.gain} pts`}</Txt></View>}</View>
           <Clamp text={`“${unquote(view.example)}”`} lines={3} style={[styles.example,{color:c.text}]} onCut={markCut('example')}/>
         </View>}
         {!!view.example&&<View style={[styles.split,{top:(r.r2[1]-r.r2[0])/2,backgroundColor:c.accent}]}/>}
         <View style={[styles.half,{top:view.example?(r.r2[1]-r.r2[0])/2+12:14,bottom:frame.compact?10:14}]}>
           <View style={styles.tryHead}><Txt style={[styles.kicker,{color:c.accent}]}>TRY:</Txt>
-            {!view.example&&!!view.gain&&<Txt style={[styles.gain,{color:c.accent,backgroundColor:c.accentSoft}]}>{`+${view.gain} pts`}</Txt>}</View>
-          <View style={styles.stepList}>{view.steps.slice(0,2).map((t,i)=><Bullet key={i} dot={c.accent}>
-            <Clamp text={i===1&&view.steps.length>2?`${t}…`:t} lines={view.example?2:3} style={[styles.step,{color:c.text}]} onCut={markCut(`step${i}`)}/></Bullet>)}</View>
+            {!view.example&&!!view.gain&&<View style={[styles.gain,{backgroundColor:c.accentSoft}]}><Txt style={[styles.gainText,{color:c.accent}]}>{`+${view.gain} pts`}</Txt></View>}</View>
+          <FitSteps key={currentIndex} steps={view.steps.slice(0,2).map((t,i)=>i===1&&view.steps.length>2?`${t}…`:t)} maxLines={view.example?2:3}
+            style={[styles.step,{color:c.text}]} dot={c.accent} onCut={markCut('steps')}/>
         </View>
       </Pressable>
     </>:<View style={[styles.empty,{top:r.r1[0],backgroundColor:c.surface06,borderColor:c.hair}]}><Txt style={[styles.count,{color:c.tertiary}]}>{count}</Txt><Txt style={[styles.quote,{color:c.secondary}]}>{hasV3?'Ways to raise your score appear here when the AI review is ready.':'Verified feedback points will appear here when a slide review is available.'}</Txt></View>}
@@ -205,9 +225,9 @@ function FeedbackPager({active,deck,run,points,hasV3,outdated}:{active:boolean;d
   </PanView></Enter>
   {/* OpenAI Codex, 2026-11-20: pin gesture cues while feedback cards swipe or fade. */}
   {/* Supplied Claude patch, Codex integration 2026-11-20: Read all joins pinned cues when text is cut. */}
-  {footer.visible&&<Animated.View pointerEvents={active&&!showDetail?'box-none':'none'}
+  {footer.visible&&hintsReady&&<Animated.View pointerEvents={active&&!showDetail?'box-none':'none'}
     importantForAccessibility={showDetail?'no-hide-descendants':'auto'} style={[StyleSheet.absoluteFill,footer.style]}>
-    <HintRow hints={[...(truncated?[{icon:'h-tap' as const,text:'Read all',onPress:open}]:[]),{icon:'h-spin',text:'Next point'},{icon:'h-dn',text:'Back to review',nudge:'down'}]}/>
+    <HintRow hints={[...(readAllSlot?[{icon:'h-tap' as const,text:'Read all',onPress:readAllShown?open:undefined,hidden:!readAllShown}]:[]),{icon:'h-spin',text:'Next point'},{icon:'h-dn',text:'Overall Review',nudge:'down'}]}/>
   </Animated.View>}
   {showDetail&&<FeedbackDetail view={view} count={count} playing={playing} offset={detailY} closing={detailClosing} onClose={closeDetail}/>}
   </>;
@@ -217,19 +237,20 @@ type PointView={chip:string;gain:number|null;headline:string;category:string|nul
   said:{text:string;startMs:number;key:string;play:()=>void}|null};
 type FeedbackPoint = {kind:'slide';slide:number;finding:Finding}|{kind:'score';advice:ScoreAdvice}|{kind:'v3';card:V3Card};
 
+const ORDER_NOTE_H=24;
 /** Region 1 takes 54% of the space between the top (46) and the page dots; region 2 the rest. */
 export function regions(frameHeight:number){
   const top=46,bottom=frameHeight-86-6-16,avail=bottom-top-12,r1=Math.round(avail*0.54);
   return {r1:[top,top+r1] as const,r2:[top+r1+12,bottom] as const};
 }
 
-function headlineLineBudget(regionHeight:number,quoteLines:number,bullets:number,lineHeight:number,compact:boolean){
+function headlineLineBudget(regionHeight:number,quoteLines:number,bullets:number,lineHeight:number,compact:boolean,orderNote=false){
   // Include the actual visible bullet count, quote, category tag and gaps; overflow stays inside topCopy.
   const reserved=compact
     ? 14+10+28+6+4+20+(quoteLines?16+18+4+quoteLines*22:0)
     : 16+12+30+8+4+24+(quoteLines?20+18+6+quoteLines*22:0);
   const bulletHeight=bullets?bullets*40+(bullets-1)*(compact?4:6)+(compact?2:4):0;
-  return Math.max(2,Math.floor((regionHeight-reserved-bulletHeight)/lineHeight));
+  return Math.max(2,Math.floor((regionHeight-reserved-bulletHeight-(orderNote?ORDER_NOTE_H:0))/lineHeight));
 }
 
 /** Text clamped to `lines`, ending in "…"; a hidden unclamped copy reports whether it was cut. */
@@ -247,6 +268,42 @@ function Clamp({text,lines,style,onCut,onLines}:{text:string;lines:number;style:
     <Txt verbatim aria-hidden accessibilityElementsHidden importantForAccessibility="no-hide-descendants" pointerEvents="none"
       style={[style,styles.measure]} onTextLayout={e=>report(e.nativeEvent.lines.length)}>{text}</Txt>
   </View>;
+}
+/** Build 102 (John: the TRY card was sometimes cut mid-line): the steps get only as many whole lines as the card's
+ * measured space holds, at the phone's real line height (font size setting included). A step that does not fit ends in
+ * "…" or is left out, and the card offers Read all. */
+function FitSteps({steps,maxLines,style,dot,onCut}:{steps:string[];maxLines:number;style:StyleProp<TextStyle>;dot:string;onCut:(cut:boolean)=>void}){
+  const [box,setBox]=useState(0);
+  const [measured,setMeasured]=useState<({lines:number;h:number}|undefined)[]>([]);
+  const measure=(i:number,lines:{height:number}[])=>{
+    const next={lines:lines.length,h:lines[0]?.height??0};
+    setMeasured(prev=>prev[i]&&prev[i]!.lines===next.lines&&Math.abs(prev[i]!.h-next.h)<0.5?prev:Object.assign([...prev],{[i]:next}));
+  };
+  const ready=box>0&&steps.every((_,i)=>measured[i]?.h);
+  const lineH=Math.max(...steps.map((_,i)=>measured[i]?.h??0),1);
+  const {shown,cut}=fitLines(steps.map((_,i)=>measured[i]?.lines??maxLines),maxLines,ready?box:null,lineH,STEP_GAP);
+  const last=useRef<boolean|null>(null);
+  useEffect(()=>{if(ready&&last.current!==cut){last.current=cut;onCut(cut);}},[ready,cut,onCut]);
+  return <View style={styles.stepList} onLayout={e=>setBox(e.nativeEvent.layout.height)}>{steps.map((t,i)=>shown[i]>0&&<Bullet key={i} dot={dot}>
+    <Txt verbatim numberOfLines={shown[i]} ellipsizeMode="tail" style={style}>{t}</Txt>
+    <Txt verbatim aria-hidden accessibilityElementsHidden importantForAccessibility="no-hide-descendants" pointerEvents="none"
+      style={[style,styles.measure]} onTextLayout={e=>measure(i,e.nativeEvent.lines)}>{t}</Txt>
+  </Bullet>)}</View>;
+}
+const STEP_GAP=8;
+/** Whole lines per text that fit `box` points (null: not measured yet, so each gets up to `maxLines`). */
+export function fitLines(lines:number[],maxLines:number,box:number|null,lineH:number,gap:number){
+  const shown:number[]=[];
+  let room=box??Infinity,cut=false;
+  for(let i=0;i<lines.length;i++){
+    const want=Math.min(maxLines,lines[i]);
+    if(i>0)room-=gap;
+    const give=Math.max(0,Math.min(want,Math.floor((room+0.5)/lineH)));
+    room-=give*lineH;
+    if(box!==null&&give<lines[i])cut=true;
+    shown.push(give);
+  }
+  return {shown,cut};
 }
 function Bullet({dot,children}:{dot:string;children:ReactNode}){
   return <View style={styles.bullet}><View style={[styles.dotMark,{backgroundColor:dot}]}/><View style={styles.flex}>{children}</View></View>;
@@ -290,7 +347,7 @@ function FeedbackDetail({view,count,playing,offset,closing,onClose}:{view:PointV
     },
     onDeactivate:event=>{
       if(closing.value)return;
-      if(!event.canceled&&origin.value&&(event.absoluteY-origin.value.y)/s>90)runOnJS(onClose)();
+      if(!event.canceled&&origin.value&&(event.absoluteY-origin.value.y)/s>BACK_T)runOnJS(onClose)();
       else offset.set(withTiming(0,{duration:REVIEW_PAGE_SWIPE.resetMs,easing:EASE_SCREEN}));
     },
     onFinalize:()=>{origin.value=null;},
@@ -313,7 +370,7 @@ function FeedbackDetail({view,count,playing,offset,closing,onClose}:{view:PointV
         </View>}
         <View style={[styles.detailTry,styles.detailBlock,{backgroundColor:c.accentSoft,borderColor:c.accent}]}>
           {!!view.example&&<><View style={styles.tryHead}><Txt style={[styles.kicker,{color:c.accent}]}>SAY:</Txt>
-            {!!view.gain&&<Txt style={[styles.gain,{color:c.accent,backgroundColor:c.accentSoft}]}>{`+${view.gain} pts`}</Txt>}</View>
+            {!!view.gain&&<View style={[styles.gain,{backgroundColor:c.accentSoft}]}><Txt style={[styles.gainText,{color:c.accent}]}>{`+${view.gain} pts`}</Txt></View>}</View>
             <Txt verbatim style={[styles.example,{color:c.text}]}>{`“${unquote(view.example)}”`}</Txt>
             <View style={[styles.detailSplit,{backgroundColor:c.accent}]}/></>}
           <Txt style={[styles.kicker,{color:c.accent}]}>TRY:</Txt>
@@ -344,6 +401,8 @@ function headline(f:Finding){
 const CATEGORY:Record<string,string>={
   essential_coverage:'Coverage',explanation_depth:'Explanation',clarity_relevance:'Clarity',
   structure:'Structure',coherence:'Flow',audience_suitability:'Audience',delivery:'Delivery',
+  opening_hook:'Opening',opening_orientation:'Opening',opening_clarity:'Opening',
+  closing_synthesis:'Ending',closing_takeaway:'Ending',closing_end:'Ending',
   timing:'Timing',fillers:'Fillers',audience:'Audience',graph:'Visuals',repetition:'Repetition',
 };
 function categoryLabel(category:string|null){return category?CATEGORY[category]??'Feedback':'Overall';}
@@ -362,12 +421,14 @@ const styles=StyleSheet.create({
   bullets:{marginTop:4,gap:6},bulletsCompact:{marginTop:2,gap:4},bullet:{flexDirection:'row',alignItems:'flex-start',gap:10},dotMark:{width:5,height:5,borderRadius:3,marginTop:7.5},
   why:{fontFamily:F.medium,fontSize:15,lineHeight:20},
   said:{borderRadius:18,paddingHorizontal:14,paddingVertical:10},saidCompact:{paddingVertical:8},saidHead:{height:18,flexDirection:'row',alignItems:'center',justifyContent:'space-between',marginBottom:6},saidHeadCompact:{marginBottom:4},
-  categoryRow:{height:20,marginTop:4,alignItems:'flex-end',justifyContent:'center'},categoryRowCompact:{height:18,marginTop:2},categoryTag:{fontFamily:F.semibold,fontSize:11.5,lineHeight:16,paddingHorizontal:8,borderRadius:10,overflow:'hidden'},
-  kicker:{fontFamily:F.bold,fontSize:13.5,letterSpacing:1.1},quote:{fontFamily:F.medium,fontSize:16,lineHeight:22},
+  categoryRow:{height:20,marginTop:4,alignItems:'flex-end',justifyContent:'center'},categoryRowCompact:{height:18,marginTop:2},categoryTag:{minHeight:16,paddingHorizontal:8,borderRadius:10,justifyContent:'center'},categoryTagText:{fontFamily:F.semibold,fontSize:11.5,includeFontPadding:false},
+  kicker:{fontFamily:F.bold,fontSize:13.5,letterSpacing:1.1},orderNote:{fontFamily:F.semibold,fontSize:13,lineHeight:18,marginBottom:6},quote:{fontFamily:F.medium,fontSize:16,lineHeight:22},
   play:{flexDirection:'row',alignItems:'center',gap:6},playText:{fontFamily:F.semibold,fontSize:13.5,fontVariant:['tabular-nums']},
   half:{position:'absolute',left:16,right:16,overflow:'hidden'},tryHead:{height:20,flexDirection:'row',alignItems:'center',justifyContent:'space-between',marginBottom:4},
-  stepList:{gap:8},
-  gain:{fontFamily:F.bold,fontSize:13,lineHeight:16,paddingHorizontal:9,paddingVertical:2,borderRadius:999,overflow:'hidden'},
+  stepList:{flex:1,gap:STEP_GAP,overflow:'hidden'},
+  // Build 102 (John): the pill is a View, so the text is centred and a larger system font cannot clip descenders.
+  gain:{paddingHorizontal:9,paddingVertical:3,borderRadius:999,alignItems:'center',justifyContent:'center'},
+  gainText:{fontFamily:F.bold,fontSize:13,includeFontPadding:false,textAlignVertical:'center'},
   example:{fontFamily:F.semibold,fontSize:18,lineHeight:24},step:{fontFamily:F.medium,fontSize:15,lineHeight:20},
   split:{position:'absolute',left:16,right:16,height:1,opacity:.35},
   measure:{position:'absolute',left:0,right:0,top:0,opacity:0},

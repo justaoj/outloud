@@ -42,7 +42,7 @@ test('a cold offline result withholds foreign coaching, then renders a prepared 
     await act(async () => { renderer = create(React.createElement(SavedResult)); });
     assert.deepEqual(content(), ['한국어 피드백 동기화 대기 중', '한국어 도움말 동기화 대기 중']);
     await act(async () => displayTranslations.block({ ...cues, language: 'ko' }, cues.fields));
-    assert.deepEqual(content(), ['한국어 피드백 동기화 대기 중', '이 도움말의 한국어 버전을 불러올 수 없어요.']);
+    assert.deepEqual(content(), ['한국어 피드백 동기화 대기 중', cue], 'a cue whose translation failed is shown as written (Build 146)');
     await act(async () => {
       for (const [index, result] of [feedback, cues].entries()) {
         const [[path, source]] = Object.entries(result.fields);

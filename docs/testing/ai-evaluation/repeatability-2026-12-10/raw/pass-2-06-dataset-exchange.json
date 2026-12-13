@@ -1,0 +1,2132 @@
+{
+ "case": "06-dataset-exchange",
+ "title": "Dataset Exchange Working Group update",
+ "pass": 2,
+ "seconds": 12.4,
+ "usage": {
+  "input_tokens": 26000,
+  "output_tokens": 9895,
+  "calls": 13
+ },
+ "scores": {
+  "overall": 59,
+  "overall_level": "competent",
+  "slide_average": 56.4,
+  "whole": 67,
+  "withheld": []
+ },
+ "result": {
+  "slides": {
+   "0": {
+    "status": "scored",
+    "criteria": [
+     {
+      "id": "essential_coverage",
+      "label": "Essential coverage",
+      "maximum_points": 40,
+      "level": "competent",
+      "anchor": "Essential meaning communicated appropriately",
+      "points": 26.67,
+      "reason": "You identify the working group, explain its DCAT role, and preview the presentation’s focus and audience participation.",
+      "next_level": "Prioritize the central message by briefly stating what DCAT is and why this group’s work matters to data exchange.",
+      "evidence": [
+       {
+        "kind": "speech",
+        "id": "s1.1",
+        "slide_index": 0,
+        "start_ms": 0,
+        "end_ms": 20800,
+        "text": "This presentation is made by the Dataset Exchange Working Group, a W3C group chartered to maintain and develop the Data Catalog Vocabulary, more popularly known by its initials “DCAT”, and also to develop a recommendation on content negotiation by profile."
+       },
+       {
+        "kind": "speech",
+        "id": "s1.2",
+        "slide_index": 0,
+        "start_ms": 20800,
+        "end_ms": 37840,
+        "text": "This presentation will be about the current activities of the working concerning DCAT and will indicate how you can find out more and get involved."
+       }
+      ]
+     },
+     {
+      "id": "explanation_depth",
+      "label": "Explanation depth",
+      "maximum_points": 35,
+      "level": "competent",
+      "anchor": "Suitable explanations or examples establish meaning",
+      "points": 23.33,
+      "reason": "You explain the group’s responsibilities and name its work on DCAT and content negotiation by profile.",
+      "next_level": "Connect the group’s work to a practical implication for data catalog interoperability.",
+      "evidence": [
+       {
+        "kind": "speech",
+        "id": "s1.1",
+        "slide_index": 0,
+        "start_ms": 0,
+        "end_ms": 20800,
+        "text": "This presentation is made by the Dataset Exchange Working Group, a W3C group chartered to maintain and develop the Data Catalog Vocabulary, more popularly known by its initials “DCAT”, and also to develop a recommendation on content negotiation by profile."
+       }
+      ]
+     },
+     {
+      "id": "clarity_relevance",
+      "label": "Clarity and relevance",
+      "maximum_points": 25,
+      "level": "competent",
+      "anchor": "Clear, relevant expression supports understanding",
+      "points": 16.67,
+      "reason": "Both sentences are relevant and understandable, though the first packs several responsibilities into one long sentence.",
+      "next_level": "Split the first sentence into shorter statements so listeners can follow the group’s remit and its DCAT work.",
+      "evidence": [
+       {
+        "kind": "speech",
+        "id": "s1.1",
+        "slide_index": 0,
+        "start_ms": 0,
+        "end_ms": 20800,
+        "text": "This presentation is made by the Dataset Exchange Working Group, a W3C group chartered to maintain and develop the Data Catalog Vocabulary, more popularly known by its initials “DCAT”, and also to develop a recommendation on content negotiation by profile."
+       }
+      ]
+     }
+    ],
+    "must_cover": [],
+    "strength": {
+     "text": "You clearly introduce who is presenting and preview what attendees will hear and how they can participate.",
+     "evidence": [
+      {
+       "kind": "speech",
+       "id": "s1.1",
+       "slide_index": 0,
+       "start_ms": 0,
+       "end_ms": 20800,
+       "text": "This presentation is made by the Dataset Exchange Working Group, a W3C group chartered to maintain and develop the Data Catalog Vocabulary, more popularly known by its initials “DCAT”, and also to develop a recommendation on content negotiation by profile."
+      },
+      {
+       "kind": "speech",
+       "id": "s1.2",
+       "slide_index": 0,
+       "start_ms": 20800,
+       "end_ms": 37840,
+       "text": "This presentation will be about the current activities of the working concerning DCAT and will indicate how you can find out more and get involved."
+      }
+     ]
+    },
+    "improvements": [
+     {
+      "criterion": "clarity_relevance",
+      "headline": "Break up the opener",
+      "explanation": [
+       "The first sentence combines the group's remit, DCAT, and profile negotiation.",
+       "Listeners may miss the main point before reaching the presentation preview."
+      ],
+      "example": "The Dataset Exchange Working Group maintains DCAT and develops guidance on content negotiation by profile.",
+      "steps": [
+       "Split the group introduction from its responsibilities.",
+       "Emphasize the central topic before adding the second activity."
+      ],
+      "over_limit": [
+       "example"
+      ],
+      "problem": "The first sentence combines the group's remit, DCAT, and profile negotiation. Listeners may miss the main point before reaching the presentation preview.",
+      "action": "Split the group introduction from its responsibilities. Emphasize the central topic before adding the second activity.",
+      "evidence": [
+       {
+        "kind": "speech",
+        "id": "s1.1",
+        "slide_index": 0,
+        "start_ms": 0,
+        "end_ms": 20800,
+        "text": "This presentation is made by the Dataset Exchange Working Group, a W3C group chartered to maintain and develop the Data Catalog Vocabulary, more popularly known by its initials “DCAT”, and also to develop a recommendation on content negotiation by profile."
+       }
+      ],
+      "gain_slide_points": 8.3,
+      "gain_overall_points": 0.5
+     },
+     {
+      "criterion": "explanation_depth",
+      "headline": "Add the relevance",
+      "explanation": [
+       "You name DCAT and profile negotiation but do not explain their practical relevance.",
+       "The slide introduces the vocabulary and its working group."
+      ],
+      "example": "Our work helps people exchange dataset descriptions consistently across systems.",
+      "steps": [
+       "Connect the group's work to interoperability.",
+       "Give one brief practical implication."
+      ],
+      "over_limit": [],
+      "problem": "You name DCAT and profile negotiation but do not explain their practical relevance. The slide introduces the vocabulary and its working group.",
+      "action": "Connect the group's work to interoperability. Give one brief practical implication.",
+      "evidence": [
+       {
+        "kind": "speech",
+        "id": "s1.1",
+        "slide_index": 0,
+        "start_ms": 0,
+        "end_ms": 20800,
+        "text": "This presentation is made by the Dataset Exchange Working Group, a W3C group chartered to maintain and develop the Data Catalog Vocabulary, more popularly known by its initials “DCAT”, and also to develop a recommendation on content negotiation by profile."
+       }
+      ],
+      "gain_slide_points": 11.7,
+      "gain_overall_points": 0.7
+     }
+    ],
+    "score": 67,
+    "level": "competent"
+   },
+   "1": {
+    "status": "scored",
+    "criteria": [
+     {
+      "id": "essential_coverage",
+      "label": "Essential coverage",
+      "maximum_points": 40,
+      "level": "competent",
+      "anchor": "Essential meaning communicated appropriately",
+      "points": 26.67,
+      "reason": "You explain catalogues as a way to organize materials and describe DCAT as a way to create asset catalogues.",
+      "next_level": "Explicitly connect DCAT to describing catalogues and say that catalogues hold basic information that helps people find resources.",
+      "evidence": [
+       {
+        "kind": "speech",
+        "id": "s2.1",
+        "slide_index": 1,
+        "start_ms": 37840,
+        "end_ms": 45400,
+        "text": "Whenever we have complex tasks we organized our materials such that we know what we have, and where we can find it."
+       },
+       {
+        "kind": "speech",
+        "id": "s2.3",
+        "slide_index": 1,
+        "start_ms": 49440,
+        "end_ms": 58400,
+        "text": "Whilst currently focusing on data assets, DCAT in its current form provides a generalizable way to create an asset catalogue."
+       }
+      ]
+     },
+     {
+      "id": "explanation_depth",
+      "label": "Explanation depth",
+      "maximum_points": 35,
+      "level": "competent",
+      "anchor": "Suitable explanations or examples establish meaning",
+      "points": 23.33,
+      "reason": "The organizing-materials analogy establishes the purpose, and you explain how DCAT supports reusable publication on the web.",
+      "next_level": "Explain how DCAT's interoperability role lets catalogues work together, such as through aggregation or federated queries.",
+      "evidence": [
+       {
+        "kind": "speech",
+        "id": "s2.1",
+        "slide_index": 1,
+        "start_ms": 37840,
+        "end_ms": 45400,
+        "text": "Whenever we have complex tasks we organized our materials such that we know what we have, and where we can find it."
+       },
+       {
+        "kind": "speech",
+        "id": "s2.5",
+        "slide_index": 1,
+        "start_ms": 60800,
+        "end_ms": 78360,
+        "text": "People and organisations can use DCAT as the foundation of their catalogues to ensure that the catalogue contents can be published on the web in a re-usable form."
+       }
+      ]
+     },
+     {
+      "id": "clarity_relevance",
+      "label": "Clarity and relevance",
+      "maximum_points": 25,
+      "level": "competent",
+      "anchor": "Clear, relevant expression supports understanding",
+      "points": 16.67,
+      "reason": "The explanation stays focused and moves clearly from the general purpose of catalogues to DCAT and its use.",
+      "next_level": "Keep this concise progression, while making the link between DCAT and describing catalogues more explicit.",
+      "evidence": [
+       {
+        "kind": "speech",
+        "id": "s2.1",
+        "slide_index": 1,
+        "start_ms": 37840,
+        "end_ms": 45400,
+        "text": "Whenever we have complex tasks we organized our materials such that we know what we have, and where we can find it."
+       },
+       {
+        "kind": "speech",
+        "id": "s2.3",
+        "slide_index": 1,
+        "start_ms": 49440,
+        "end_ms": 58400,
+        "text": "Whilst currently focusing on data assets, DCAT in its current form provides a generalizable way to create an asset catalogue."
+       },
+       {
+        "kind": "speech",
+        "id": "s2.5",
+        "slide_index": 1,
+        "start_ms": 60800,
+        "end_ms": 78360,
+        "text": "People and organisations can use DCAT as the foundation of their catalogues to ensure that the catalogue contents can be published on the web in a re-usable form."
+       }
+      ]
+     }
+    ],
+    "must_cover": [],
+    "strength": {
+     "text": "The opening analogy makes the purpose of catalogues easy to grasp.",
+     "evidence": [
+      {
+       "kind": "speech",
+       "id": "s2.1",
+       "slide_index": 1,
+       "start_ms": 37840,
+       "end_ms": 45400,
+       "text": "Whenever we have complex tasks we organized our materials such that we know what we have, and where we can find it."
+      }
+     ]
+    },
+    "improvements": [
+     {
+      "criterion": "essential_coverage",
+      "headline": "Name catalogue details",
+      "explanation": [
+       "The slide says catalogues hold basic information to help find resources.",
+       "That point was not said explicitly."
+      ],
+      "example": "A catalogue stores basic information about resources so people can find them.",
+      "steps": [
+       "State what information a catalogue holds.",
+       "Connect that information to finding resources."
+      ],
+      "over_limit": [],
+      "problem": "The slide says catalogues hold basic information to help find resources. That point was not said explicitly.",
+      "action": "State what information a catalogue holds. Connect that information to finding resources.",
+      "evidence": [
+       {
+        "kind": "speech",
+        "id": "s2.3",
+        "slide_index": 1,
+        "start_ms": 49440,
+        "end_ms": 58400,
+        "text": "Whilst currently focusing on data assets, DCAT in its current form provides a generalizable way to create an asset catalogue."
+       }
+      ],
+      "gain_slide_points": 13.3,
+      "gain_overall_points": 0.8
+     },
+     {
+      "criterion": "explanation_depth",
+      "headline": "Explain interoperability",
+      "explanation": [
+       "You call DCAT an interoperability standard but do not explain the outcome.",
+       "The slide names aggregation and federated queries as supported uses."
+      ],
+      "example": "DCAT helps different catalogues work together through aggregation and federated queries.",
+      "steps": [
+       "Explain what interoperability enables.",
+       "Give one supported use from the slide."
+      ],
+      "over_limit": [],
+      "problem": "You call DCAT an interoperability standard but do not explain the outcome. The slide names aggregation and federated queries as supported uses.",
+      "action": "Explain what interoperability enables. Give one supported use from the slide.",
+      "evidence": [
+       {
+        "kind": "speech",
+        "id": "s2.4",
+        "slide_index": 1,
+        "start_ms": 58400,
+        "end_ms": 60800,
+        "text": "It is meant to be an interoperability standard."
+       }
+      ],
+      "gain_slide_points": 11.7,
+      "gain_overall_points": 0.7
+     }
+    ],
+    "score": 67,
+    "level": "competent"
+   },
+   "2": {
+    "status": "scored",
+    "criteria": [
+     {
+      "id": "essential_coverage",
+      "label": "Essential coverage",
+      "maximum_points": 40,
+      "level": "emerging",
+      "anchor": "Partial meaning with consequential gaps",
+      "points": 13.33,
+      "reason": "You connect DCAT with open-data catalogs, but leave out where it was designed, its W3C working-group contribution, and the standard’s development context.",
+      "next_level": "Add the DERI and W3C working-group origins, then explain that DCAT was developed during the first wave of government open-data portals as a cross-platform standard.",
+      "evidence": [
+       {
+        "kind": "speech",
+        "id": "s3.1",
+        "slide_index": 2,
+        "start_ms": 78360,
+        "end_ms": 86120,
+        "text": "The history of DCAT starts in the mid-noughties and pre-dates the involvement of W3C and this working group."
+       },
+       {
+        "kind": "speech",
+        "id": "s3.2",
+        "slide_index": 2,
+        "start_ms": 86120,
+        "end_ms": 96920,
+        "text": "There was always the close association between DCAT and the specific task of providing a standard way to share catalogs of open data on the web."
+       }
+      ]
+     },
+     {
+      "id": "explanation_depth",
+      "label": "Explanation depth",
+      "maximum_points": 35,
+      "level": "emerging",
+      "anchor": "Important relationships remain unclear",
+      "points": 11.67,
+      "reason": "You link DCAT to sharing open-data catalogs and to FAIR’s Findable and Reusable ideas, but don’t explain how its development context shaped its purpose.",
+      "next_level": "Connect the rise of government open-data portals to the need for a cross-platform catalog standard, and explain how Semantic Web technologies supported that goal.",
+      "evidence": [
+       {
+        "kind": "speech",
+        "id": "s3.2",
+        "slide_index": 2,
+        "start_ms": 86120,
+        "end_ms": 96920,
+        "text": "There was always the close association between DCAT and the specific task of providing a standard way to share catalogs of open data on the web."
+       },
+       {
+        "kind": "speech",
+        "id": "s3.3",
+        "slide_index": 2,
+        "start_ms": 96920,
+        "end_ms": 108400,
+        "text": "It is in the same lineage as the the FAIR Principles that are being used in many domains, including academe and government, to drive interoperability and information re-use."
+       },
+       {
+        "kind": "speech",
+        "id": "s3.4",
+        "slide_index": 2,
+        "start_ms": 108400,
+        "end_ms": 121800,
+        "text": "DCAT focuses on the “F”, making information resources “Findable”, and the “R”, making resources “Reusable”."
+       }
+      ]
+     },
+     {
+      "id": "clarity_relevance",
+      "label": "Clarity and relevance",
+      "maximum_points": 25,
+      "level": "competent",
+      "anchor": "Clear, relevant expression supports understanding",
+      "points": 16.67,
+      "reason": "The talk stays focused and makes the open-data and FAIR connections understandable, though the repeated phrase “the ‘F’” and “the ‘R’” is less direct than naming the concepts.",
+      "next_level": "State the origin and purpose in a direct sequence, then use the FAIR connection as a brief supporting point.",
+      "evidence": [
+       {
+        "kind": "speech",
+        "id": "s3.2",
+        "slide_index": 2,
+        "start_ms": 86120,
+        "end_ms": 96920,
+        "text": "There was always the close association between DCAT and the specific task of providing a standard way to share catalogs of open data on the web."
+       },
+       {
+        "kind": "speech",
+        "id": "s3.3",
+        "slide_index": 2,
+        "start_ms": 96920,
+        "end_ms": 108400,
+        "text": "It is in the same lineage as the the FAIR Principles that are being used in many domains, including academe and government, to drive interoperability and information re-use."
+       },
+       {
+        "kind": "speech",
+        "id": "s3.4",
+        "slide_index": 2,
+        "start_ms": 108400,
+        "end_ms": 121800,
+        "text": "DCAT focuses on the “F”, making information resources “Findable”, and the “R”, making resources “Reusable”."
+       }
+      ]
+     }
+    ],
+    "must_cover": [],
+    "strength": {
+     "text": "You clearly relate DCAT’s focus to Findability and Reusability, giving the audience a useful conceptual link.",
+     "evidence": [
+      {
+       "kind": "speech",
+       "id": "s3.3",
+       "slide_index": 2,
+       "start_ms": 96920,
+       "end_ms": 108400,
+       "text": "It is in the same lineage as the the FAIR Principles that are being used in many domains, including academe and government, to drive interoperability and information re-use."
+      },
+      {
+       "kind": "speech",
+       "id": "s3.4",
+       "slide_index": 2,
+       "start_ms": 108400,
+       "end_ms": 121800,
+       "text": "DCAT focuses on the “F”, making information resources “Findable”, and the “R”, making resources “Reusable”."
+      }
+     ]
+    },
+    "improvements": [
+     {
+      "criterion": "essential_coverage",
+      "headline": "Add the origins",
+      "explanation": [
+       "The slide names DERI in Galway and the W3C working group; those details were not said.",
+       "The first-wave portal context and Semantic Web basis were not said."
+      ],
+      "example": "DCAT was developed at DERI during the first wave of government open-data portals as a Semantic Web-based cross-platform standard.",
+      "steps": [
+       "Name DERI and the W3C working group.",
+       "State the portal context and standard’s purpose."
+      ],
+      "over_limit": [
+       "explanation.0",
+       "example"
+      ],
+      "problem": "The slide names DERI in Galway and the W3C working group; those details were not said. The first-wave portal context and Semantic Web basis were not said.",
+      "action": "Name DERI and the W3C working group. State the portal context and standard’s purpose.",
+      "evidence": [
+       {
+        "kind": "speech",
+        "id": "s3.1",
+        "slide_index": 2,
+        "start_ms": 78360,
+        "end_ms": 86120,
+        "text": "The history of DCAT starts in the mid-noughties and pre-dates the involvement of W3C and this working group."
+       }
+      ],
+      "gain_slide_points": 13.3,
+      "gain_overall_points": 0.8
+     },
+     {
+      "criterion": "explanation_depth",
+      "headline": "Explain the need",
+      "explanation": [
+       "You say DCAT shares open-data catalogs, but not why a cross-platform standard was needed.",
+       "The slide’s Semantic Web basis was not said."
+      ],
+      "example": "As government portals grew, DCAT offered a shared way to describe catalogs across platforms using Semantic Web technologies.",
+      "steps": [
+       "Link portal growth to the need for interoperability.",
+       "Explain the role of Semantic Web technologies."
+      ],
+      "over_limit": [
+       "explanation.0",
+       "example"
+      ],
+      "problem": "You say DCAT shares open-data catalogs, but not why a cross-platform standard was needed. The slide’s Semantic Web basis was not said.",
+      "action": "Link portal growth to the need for interoperability. Explain the role of Semantic Web technologies.",
+      "evidence": [
+       {
+        "kind": "speech",
+        "id": "s3.2",
+        "slide_index": 2,
+        "start_ms": 86120,
+        "end_ms": 96920,
+        "text": "There was always the close association between DCAT and the specific task of providing a standard way to share catalogs of open data on the web."
+       }
+      ],
+      "gain_slide_points": 11.7,
+      "gain_overall_points": 0.7
+     }
+    ],
+    "score": 42,
+    "level": "emerging"
+   },
+   "3": {
+    "status": "scored",
+    "criteria": [
+     {
+      "id": "essential_coverage",
+      "label": "Essential coverage",
+      "maximum_points": 40,
+      "level": "advanced",
+      "anchor": "Essential meaning communicated with effective prioritization",
+      "points": 40.0,
+      "reason": "You focus on the slide’s core concept and define a catalog as a governed collection of asset identifiers from one organization.",
+      "next_level": "",
+      "evidence": [
+       {
+        "kind": "speech",
+        "id": "s4.1",
+        "slide_index": 3,
+        "start_ms": 121800,
+        "end_ms": 133440,
+        "text": "The first version of DCAT, published by W3C in 2014, has at its foundation the following core concepts – firstly a catalogue."
+       },
+       {
+        "kind": "speech",
+        "id": "s4.2",
+        "slide_index": 3,
+        "start_ms": 133440,
+        "end_ms": 144360,
+        "text": "This is a collection of asset identifiers published under a governance mechanism by a single organization."
+       }
+      ]
+     },
+     {
+      "id": "explanation_depth",
+      "label": "Explanation depth",
+      "maximum_points": 35,
+      "level": "competent",
+      "anchor": "Suitable explanations or examples establish meaning",
+      "points": 23.33,
+      "reason": "The definition establishes what a catalog is, but does not explain why governance or single-organization ownership matters.",
+      "next_level": "Explain how governance or single-organization ownership helps make a catalog useful for data discovery or interoperability.",
+      "evidence": [
+       {
+        "kind": "speech",
+        "id": "s4.2",
+        "slide_index": 3,
+        "start_ms": 133440,
+        "end_ms": 144360,
+        "text": "This is a collection of asset identifiers published under a governance mechanism by a single organization."
+       }
+      ]
+     },
+     {
+      "id": "clarity_relevance",
+      "label": "Clarity and relevance",
+      "maximum_points": 25,
+      "level": "competent",
+      "anchor": "Clear, relevant expression supports understanding",
+      "points": 16.67,
+      "reason": "The explanation stays focused and gives a clear definition, though the relationship between governance and the identifiers could be clearer.",
+      "next_level": "State explicitly how the governance mechanism relates to the collection of asset identifiers.",
+      "evidence": [
+       {
+        "kind": "speech",
+        "id": "s4.2",
+        "slide_index": 3,
+        "start_ms": 133440,
+        "end_ms": 144360,
+        "text": "This is a collection of asset identifiers published under a governance mechanism by a single organization."
+       }
+      ]
+     }
+    ],
+    "must_cover": [],
+    "strength": {
+     "text": "You define the catalog rather than merely naming it, giving the audience a concrete starting point.",
+     "evidence": [
+      {
+       "kind": "speech",
+       "id": "s4.2",
+       "slide_index": 3,
+       "start_ms": 133440,
+       "end_ms": 144360,
+       "text": "This is a collection of asset identifiers published under a governance mechanism by a single organization."
+      }
+     ]
+    },
+    "improvements": [
+     {
+      "criterion": "explanation_depth",
+      "headline": "Add the significance",
+      "explanation": [
+       "You define the catalog, but not why governance or one organization matters.",
+       "The slide names the concept; your explanation could connect it to interoperability."
+      ],
+      "example": "That shared governance gives users a consistent way to discover an organization's assets.",
+      "steps": [
+       "Explain why governance matters.",
+       "Connect the catalog to discovery or interoperability."
+      ],
+      "over_limit": [],
+      "problem": "You define the catalog, but not why governance or one organization matters. The slide names the concept; your explanation could connect it to interoperability.",
+      "action": "Explain why governance matters. Connect the catalog to discovery or interoperability.",
+      "evidence": [
+       {
+        "kind": "speech",
+        "id": "s4.2",
+        "slide_index": 3,
+        "start_ms": 133440,
+        "end_ms": 144360,
+        "text": "This is a collection of asset identifiers published under a governance mechanism by a single organization."
+       }
+      ],
+      "gain_slide_points": 11.7,
+      "gain_overall_points": 0.7
+     }
+    ],
+    "score": 80,
+    "level": "competent"
+   },
+   "4": {
+    "status": "scored",
+    "criteria": [
+     {
+      "id": "essential_coverage",
+      "label": "Essential coverage",
+      "maximum_points": 40,
+      "level": "competent",
+      "anchor": "Essential meaning communicated appropriately",
+      "points": 26.67,
+      "reason": "You clearly identify the dataset as the only asset type considered in the first version.",
+      "next_level": "Connect this point explicitly to the diagram by saying that Dataset is a class under Catalog.",
+      "evidence": [
+       {
+        "kind": "speech",
+        "id": "s5.1",
+        "slide_index": 4,
+        "start_ms": 144360,
+        "end_ms": 154000,
+        "text": "In the first version, the only asset type considered was that of a dataset."
+       }
+      ]
+     },
+     {
+      "id": "explanation_depth",
+      "label": "Explanation depth",
+      "maximum_points": 35,
+      "level": "emerging",
+      "anchor": "Important relationships remain unclear",
+      "points": 11.67,
+      "reason": "You state which asset type was considered, but do not explain how Dataset relates to Catalog on this slide.",
+      "next_level": "Explain that Dataset is represented as a class under Catalog, making the diagram’s relationship clear.",
+      "evidence": [
+       {
+        "kind": "speech",
+        "id": "s5.1",
+        "slide_index": 4,
+        "start_ms": 144360,
+        "end_ms": 154000,
+        "text": "In the first version, the only asset type considered was that of a dataset."
+       }
+      ]
+     },
+     {
+      "id": "clarity_relevance",
+      "label": "Clarity and relevance",
+      "maximum_points": 25,
+      "level": "competent",
+      "anchor": "Clear, relevant expression supports understanding",
+      "points": 16.67,
+      "reason": "The sentence is concise and directly relevant, with a clear point about the first version.",
+      "next_level": "Keep the concise phrasing and add the Catalog-to-Dataset relationship.",
+      "evidence": [
+       {
+        "kind": "speech",
+        "id": "s5.1",
+        "slide_index": 4,
+        "start_ms": 144360,
+        "end_ms": 154000,
+        "text": "In the first version, the only asset type considered was that of a dataset."
+       }
+      ]
+     }
+    ],
+    "must_cover": [],
+    "strength": {
+     "text": "You deliver the slide’s key point in one concise sentence.",
+     "evidence": [
+      {
+       "kind": "speech",
+       "id": "s5.1",
+       "slide_index": 4,
+       "start_ms": 144360,
+       "end_ms": 154000,
+       "text": "In the first version, the only asset type considered was that of a dataset."
+      }
+     ]
+    },
+    "improvements": [
+     {
+      "criterion": "explanation_depth",
+      "headline": "Explain the link",
+      "explanation": [
+       "You say Dataset was the only asset type considered.",
+       "The slide shows Dataset below Catalog; that relationship is not said."
+      ],
+      "example": "In DCAT 1, Dataset was the only asset type, represented as a class under Catalog.",
+      "steps": [
+       "Name the Catalog-to-Dataset relationship.",
+       "Tie the relationship to the diagram."
+      ],
+      "over_limit": [],
+      "problem": "You say Dataset was the only asset type considered. The slide shows Dataset below Catalog; that relationship is not said.",
+      "action": "Name the Catalog-to-Dataset relationship. Tie the relationship to the diagram.",
+      "evidence": [
+       {
+        "kind": "speech",
+        "id": "s5.1",
+        "slide_index": 4,
+        "start_ms": 144360,
+        "end_ms": 154000,
+        "text": "In the first version, the only asset type considered was that of a dataset."
+       }
+      ],
+      "gain_slide_points": 11.7,
+      "gain_overall_points": 0.7
+     }
+    ],
+    "score": 55,
+    "level": "competent"
+   },
+   "5": {
+    "status": "scored",
+    "criteria": [
+     {
+      "id": "essential_coverage",
+      "label": "Essential coverage",
+      "maximum_points": 40,
+      "level": "competent",
+      "anchor": "Essential meaning communicated appropriately",
+      "points": 26.67,
+      "reason": "You explain that datasets are abstract and distributions are how people access them in practice, then clarify that one dataset can have different published forms.",
+      "next_level": "Prioritize the key relationship in one concise statement, then show how the different distributions serve different access needs.",
+      "evidence": [
+       {
+        "kind": "speech",
+        "id": "s6.1",
+        "slide_index": 5,
+        "start_ms": 154000,
+        "end_ms": 168040,
+        "text": "From the beginning, DCAT was designed recognizing that datasets are, to some extent, abstract notions and that for most practical purposes people interacted with datasets through distributions."
+       },
+       {
+        "kind": "speech",
+        "id": "s6.2",
+        "slide_index": 5,
+        "start_ms": 168040,
+        "end_ms": 182960,
+        "text": "The same dataset could lead to a variety of published forms including machine-readable forms as well as only human-readable ones such as PDFs."
+       }
+      ]
+     },
+     {
+      "id": "explanation_depth",
+      "label": "Explanation depth",
+      "maximum_points": 35,
+      "level": "competent",
+      "anchor": "Suitable explanations or examples establish meaning",
+      "points": 23.33,
+      "reason": "The PDF example makes the variety of distribution formats concrete, but you do not explain the implications of that variety.",
+      "next_level": "Explain why offering different forms matters to people or systems accessing the same dataset.",
+      "evidence": [
+       {
+        "kind": "speech",
+        "id": "s6.2",
+        "slide_index": 5,
+        "start_ms": 168040,
+        "end_ms": 182960,
+        "text": "The same dataset could lead to a variety of published forms including machine-readable forms as well as only human-readable ones such as PDFs."
+       }
+      ]
+     },
+     {
+      "id": "clarity_relevance",
+      "label": "Clarity and relevance",
+      "maximum_points": 25,
+      "level": "competent",
+      "anchor": "Clear, relevant expression supports understanding",
+      "points": 16.67,
+      "reason": "Both sentences stay focused on the slide’s dataset–distribution relationship, and the PDF example is relevant. The first sentence is long and could be more direct.",
+      "next_level": "Shorten the opening sentence and state the practical relationship between a dataset and its distributions directly.",
+      "evidence": [
+       {
+        "kind": "speech",
+        "id": "s6.1",
+        "slide_index": 5,
+        "start_ms": 154000,
+        "end_ms": 168040,
+        "text": "From the beginning, DCAT was designed recognizing that datasets are, to some extent, abstract notions and that for most practical purposes people interacted with datasets through distributions."
+       },
+       {
+        "kind": "speech",
+        "id": "s6.2",
+        "slide_index": 5,
+        "start_ms": 168040,
+        "end_ms": 182960,
+        "text": "The same dataset could lead to a variety of published forms including machine-readable forms as well as only human-readable ones such as PDFs."
+       }
+      ]
+     }
+    ],
+    "must_cover": [],
+    "strength": {
+     "text": "You make the abstract idea of distributions concrete by naming machine-readable forms and PDFs.",
+     "evidence": [
+      {
+       "kind": "speech",
+       "id": "s6.2",
+       "slide_index": 5,
+       "start_ms": 168040,
+       "end_ms": 182960,
+       "text": "The same dataset could lead to a variety of published forms including machine-readable forms as well as only human-readable ones such as PDFs."
+      }
+     ]
+    },
+    "improvements": [
+     {
+      "criterion": "explanation_depth",
+      "headline": "Add the implication",
+      "explanation": [
+       "You list machine-readable forms and PDFs, but do not say why the variety matters.",
+       "The slide shows distributions as ways to access a dataset."
+      ],
+      "example": "Different distributions let people and systems access the same dataset in forms they can use.",
+      "steps": [
+       "Connect the different forms to their users.",
+       "Explain how distributions provide access to the dataset."
+      ],
+      "over_limit": [],
+      "problem": "You list machine-readable forms and PDFs, but do not say why the variety matters. The slide shows distributions as ways to access a dataset.",
+      "action": "Connect the different forms to their users. Explain how distributions provide access to the dataset.",
+      "evidence": [
+       {
+        "kind": "speech",
+        "id": "s6.2",
+        "slide_index": 5,
+        "start_ms": 168040,
+        "end_ms": 182960,
+        "text": "The same dataset could lead to a variety of published forms including machine-readable forms as well as only human-readable ones such as PDFs."
+       }
+      ],
+      "gain_slide_points": 11.7,
+      "gain_overall_points": 0.7
+     },
+     {
+      "criterion": "clarity_relevance",
+      "headline": "Tighten the opening",
+      "explanation": [
+       "The first sentence is long before it reaches the practical access point.",
+       "State the dataset–distribution relationship directly."
+      ],
+      "example": "Datasets are abstract; people usually access them through distributions.",
+      "steps": [
+       "Lead with the practical relationship.",
+       "Split the idea into shorter phrases."
+      ],
+      "over_limit": [],
+      "problem": "The first sentence is long before it reaches the practical access point. State the dataset–distribution relationship directly.",
+      "action": "Lead with the practical relationship. Split the idea into shorter phrases.",
+      "evidence": [
+       {
+        "kind": "speech",
+        "id": "s6.1",
+        "slide_index": 5,
+        "start_ms": 154000,
+        "end_ms": 168040,
+        "text": "From the beginning, DCAT was designed recognizing that datasets are, to some extent, abstract notions and that for most practical purposes people interacted with datasets through distributions."
+       }
+      ],
+      "gain_slide_points": 8.3,
+      "gain_overall_points": 0.5
+     }
+    ],
+    "score": 67,
+    "level": "competent"
+   },
+   "6": {
+    "status": "scored",
+    "criteria": [
+     {
+      "id": "essential_coverage",
+      "label": "Essential coverage",
+      "maximum_points": 40,
+      "level": "competent",
+      "anchor": "Essential meaning communicated appropriately",
+      "points": 26.67,
+      "reason": "You explain the Catalog Record’s purpose and mention recording a dataset or distribution in the catalog.",
+      "next_level": "Prioritize that the Catalog Record describes a catalog entry, then connect it to the dataset and distribution.",
+      "evidence": [
+       {
+        "kind": "speech",
+        "id": "s7.1",
+        "slide_index": 6,
+        "start_ms": 182960,
+        "end_ms": 200680,
+        "text": "As with library record cards of old, sometimes we need to make jottings about the event of recording a dataset or distribution in our catalogue, and the catalogue record class is included for this purpose."
+       }
+      ]
+     },
+     {
+      "id": "explanation_depth",
+      "label": "Explanation depth",
+      "maximum_points": 35,
+      "level": "competent",
+      "anchor": "Suitable explanations or examples establish meaning",
+      "points": 23.33,
+      "reason": "The library-card comparison and stated purpose help explain why a Catalog Record is used.",
+      "next_level": "Explain how the Catalog Record relates to the dataset or distribution it describes.",
+      "evidence": [
+       {
+        "kind": "speech",
+        "id": "s7.1",
+        "slide_index": 6,
+        "start_ms": 182960,
+        "end_ms": 200680,
+        "text": "As with library record cards of old, sometimes we need to make jottings about the event of recording a dataset or distribution in our catalogue, and the catalogue record class is included for this purpose."
+       }
+      ]
+     },
+     {
+      "id": "clarity_relevance",
+      "label": "Clarity and relevance",
+      "maximum_points": 25,
+      "level": "competent",
+      "anchor": "Clear, relevant expression supports understanding",
+      "points": 16.67,
+      "reason": "The explanation stays relevant, though “jottings about the event of recording” makes the record’s role less precise.",
+      "next_level": "Replace the indirect phrase with a direct explanation of what the Catalog Record describes.",
+      "evidence": [
+       {
+        "kind": "speech",
+        "id": "s7.1",
+        "slide_index": 6,
+        "start_ms": 182960,
+        "end_ms": 200680,
+        "text": "As with library record cards of old, sometimes we need to make jottings about the event of recording a dataset or distribution in our catalogue, and the catalogue record class is included for this purpose."
+       }
+      ]
+     }
+    ],
+    "must_cover": [],
+    "strength": {
+     "text": "The library-card analogy makes the idea of a record accessible.",
+     "evidence": [
+      {
+       "kind": "speech",
+       "id": "s7.1",
+       "slide_index": 6,
+       "start_ms": 182960,
+       "end_ms": 200680,
+       "text": "As with library record cards of old, sometimes we need to make jottings about the event of recording a dataset or distribution in our catalogue, and the catalogue record class is included for this purpose."
+      }
+     ]
+    },
+    "improvements": [
+     {
+      "criterion": "clarity_relevance",
+      "headline": "Clarify the record’s role",
+      "explanation": [
+       "“Jottings about the event of recording” obscures what the Catalog Record describes.",
+       "The slide’s diagram adds a Catalog Record to describe a catalog entry."
+      ],
+      "example": "A Catalog Record describes an entry in the catalog for a dataset or distribution.",
+      "steps": [
+       "Replace “event of recording” with what the record describes.",
+       "Link the record to the catalog entry."
+      ],
+      "over_limit": [
+       "headline"
+      ],
+      "problem": "“Jottings about the event of recording” obscures what the Catalog Record describes. The slide’s diagram adds a Catalog Record to describe a catalog entry.",
+      "action": "Replace “event of recording” with what the record describes. Link the record to the catalog entry.",
+      "evidence": [
+       {
+        "kind": "speech",
+        "id": "s7.1",
+        "slide_index": 6,
+        "start_ms": 182960,
+        "end_ms": 200680,
+        "text": "As with library record cards of old, sometimes we need to make jottings about the event of recording a dataset or distribution in our catalogue, and the catalogue record class is included for this purpose."
+       }
+      ],
+      "gain_slide_points": 8.3,
+      "gain_overall_points": 0.5
+     }
+    ],
+    "score": 67,
+    "level": "competent"
+   },
+   "7": {
+    "status": "scored",
+    "criteria": [
+     {
+      "id": "essential_coverage",
+      "label": "Essential coverage",
+      "maximum_points": 40,
+      "level": "competent",
+      "anchor": "Essential meaning communicated appropriately",
+      "points": 26.67,
+      "reason": "You explain why DCAT was updated and how Resource supports Dataset and Data Service, but do not mention the record shown on the slide.",
+      "next_level": "Name the catalog record explicitly, then connect it to Resource, Dataset, and Data Service.",
+      "evidence": [
+       {
+        "kind": "speech",
+        "id": "s8.3",
+        "slide_index": 7,
+        "start_ms": 227200,
+        "end_ms": 241400,
+        "text": "When it came time to review the standard the lessons learned from these application profiles were brought into the thinking of the Dataset Exchange Working Group, which had now been chartered to bring DCAT up to date."
+       },
+       {
+        "kind": "speech",
+        "id": "s8.4",
+        "slide_index": 7,
+        "start_ms": 241400,
+        "end_ms": 256645,
+        "text": "One of the core ideas the working group addressed was the need to be able to catalogue data services, and this prompted the group to make the model truly extendable by adding an abstract class “Resource” for any type of"
+       },
+       {
+        "kind": "speech",
+        "id": "s8.6",
+        "slide_index": 7,
+        "start_ms": 258120,
+        "end_ms": 266000,
+        "text": "This extension point was used now as a superclass for “Dataset” and also for “Data Service”."
+       }
+      ]
+     },
+     {
+      "id": "explanation_depth",
+      "label": "Explanation depth",
+      "maximum_points": 35,
+      "level": "advanced",
+      "anchor": "Explanations connect relationships and implications effectively",
+      "points": 35.0,
+      "reason": "You connect lessons from application profiles to the revision and explain how the need to catalogue services led to an extensible model.",
+      "next_level": "",
+      "evidence": [
+       {
+        "kind": "speech",
+        "id": "s8.2",
+        "slide_index": 7,
+        "start_ms": 212440,
+        "end_ms": 227200,
+        "text": "They added to it to create application profiles that were tailored to the specific use cases such as national data catalogues, or other themes such as statistical or geospatial datasets."
+       },
+       {
+        "kind": "speech",
+        "id": "s8.3",
+        "slide_index": 7,
+        "start_ms": 227200,
+        "end_ms": 241400,
+        "text": "When it came time to review the standard the lessons learned from these application profiles were brought into the thinking of the Dataset Exchange Working Group, which had now been chartered to bring DCAT up to date."
+       },
+       {
+        "kind": "speech",
+        "id": "s8.4",
+        "slide_index": 7,
+        "start_ms": 241400,
+        "end_ms": 256645,
+        "text": "One of the core ideas the working group addressed was the need to be able to catalogue data services, and this prompted the group to make the model truly extendable by adding an abstract class “Resource” for any type of"
+       },
+       {
+        "kind": "speech",
+        "id": "s8.6",
+        "slide_index": 7,
+        "start_ms": 258120,
+        "end_ms": 266000,
+        "text": "This extension point was used now as a superclass for “Dataset” and also for “Data Service”."
+       }
+      ]
+     },
+     {
+      "id": "clarity_relevance",
+      "label": "Clarity and relevance",
+      "maximum_points": 25,
+      "level": "competent",
+      "anchor": "Clear, relevant expression supports understanding",
+      "points": 16.67,
+      "reason": "The explanation stays relevant and the class relationships are understandable, though the long sentence split across s8.4 and s8.5 interrupts the flow.",
+      "next_level": "Break the Resource explanation into a complete sentence, then state the Dataset and Data Service relationship.",
+      "evidence": [
+       {
+        "kind": "speech",
+        "id": "s8.4",
+        "slide_index": 7,
+        "start_ms": 241400,
+        "end_ms": 256645,
+        "text": "One of the core ideas the working group addressed was the need to be able to catalogue data services, and this prompted the group to make the model truly extendable by adding an abstract class “Resource” for any type of"
+       },
+       {
+        "kind": "speech",
+        "id": "s8.5",
+        "slide_index": 7,
+        "start_ms": 256645,
+        "end_ms": 258120,
+        "text": "catalogable entity type."
+       },
+       {
+        "kind": "speech",
+        "id": "s8.6",
+        "slide_index": 7,
+        "start_ms": 258120,
+        "end_ms": 266000,
+        "text": "This extension point was used now as a superclass for “Dataset” and also for “Data Service”."
+       }
+      ]
+     }
+    ],
+    "must_cover": [],
+    "strength": {
+     "text": "You clearly explain why the model gained an extension point and how it supports Dataset and Data Service.",
+     "evidence": [
+      {
+       "kind": "speech",
+       "id": "s8.4",
+       "slide_index": 7,
+       "start_ms": 241400,
+       "end_ms": 256645,
+       "text": "One of the core ideas the working group addressed was the need to be able to catalogue data services, and this prompted the group to make the model truly extendable by adding an abstract class “Resource” for any type of"
+      },
+      {
+       "kind": "speech",
+       "id": "s8.6",
+       "slide_index": 7,
+       "start_ms": 258120,
+       "end_ms": 266000,
+       "text": "This extension point was used now as a superclass for “Dataset” and also for “Data Service”."
+      }
+     ]
+    },
+    "improvements": [
+     {
+      "criterion": "essential_coverage",
+      "headline": "Name the record",
+      "explanation": [
+       "The slide names a Resource Record, but you do not mention the record.",
+       "You do explain Resource, Dataset, and Data Service."
+      ],
+      "example": "DCAT 2 models a catalog record as a Resource, with Dataset and Data Service as types.",
+      "steps": [
+       "Name the catalog record.",
+       "Connect it to Resource, Dataset, and Data Service."
+      ],
+      "over_limit": [],
+      "problem": "The slide names a Resource Record, but you do not mention the record. You do explain Resource, Dataset, and Data Service.",
+      "action": "Name the catalog record. Connect it to Resource, Dataset, and Data Service.",
+      "evidence": [
+       {
+        "kind": "speech",
+        "id": "s8.6",
+        "slide_index": 7,
+        "start_ms": 258120,
+        "end_ms": 266000,
+        "text": "This extension point was used now as a superclass for “Dataset” and also for “Data Service”."
+       }
+      ],
+      "gain_slide_points": 13.3,
+      "gain_overall_points": 0.8
+     },
+     {
+      "criterion": "clarity_relevance",
+      "headline": "Complete the sentence",
+      "explanation": [
+       "Your Resource sentence breaks across two sentences.",
+       "The split makes the key idea less smooth to follow."
+      ],
+      "example": "The group added Resource as an abstract class for any catalogable entity.",
+      "steps": [
+       "Finish the Resource sentence before moving on.",
+       "State the subclasses in a separate sentence."
+      ],
+      "over_limit": [],
+      "problem": "Your Resource sentence breaks across two sentences. The split makes the key idea less smooth to follow.",
+      "action": "Finish the Resource sentence before moving on. State the subclasses in a separate sentence.",
+      "evidence": [
+       {
+        "kind": "speech",
+        "id": "s8.4",
+        "slide_index": 7,
+        "start_ms": 241400,
+        "end_ms": 256645,
+        "text": "One of the core ideas the working group addressed was the need to be able to catalogue data services, and this prompted the group to make the model truly extendable by adding an abstract class “Resource” for any type of"
+       }
+      ],
+      "gain_slide_points": 8.3,
+      "gain_overall_points": 0.5
+     }
+    ],
+    "score": 78,
+    "level": "competent"
+   },
+   "8": {
+    "status": "scored",
+    "criteria": [
+     {
+      "id": "essential_coverage",
+      "label": "Essential coverage",
+      "maximum_points": 40,
+      "level": "emerging",
+      "anchor": "Partial meaning with consequential gaps",
+      "points": 13.33,
+      "reason": "You name spatial/temporal resolution, rights, series, and versioning, but several principal attributes are not mentioned.",
+      "next_level": "Also identify agents, provenance, quality and conformance, and qualified relationships so the slide's principal attributes are represented.",
+      "evidence": [
+       {
+        "kind": "speech",
+        "id": "s9.1",
+        "slide_index": 8,
+        "start_ms": 266000,
+        "end_ms": 284640,
+        "text": "Many other aspects of the application profiles were brought into DCAT through the adoption of predicates into the model to cover things like spatial or temporal resolution, user rights and obligations, and many more."
+       },
+       {
+        "kind": "speech",
+        "id": "s9.4",
+        "slide_index": 8,
+        "start_ms": 295880,
+        "end_ms": 305040,
+        "text": "The additions of series and versioning that are scheduled for version 3 were already apparent as requirements when version 2 was being published."
+       }
+      ]
+     },
+     {
+      "id": "explanation_depth",
+      "label": "Explanation depth",
+      "maximum_points": 35,
+      "level": "competent",
+      "anchor": "Suitable explanations or examples establish meaning",
+      "points": 23.33,
+      "reason": "You explain that DCAT incorporated predicates and connect growing use to the need for version 3 and ongoing development.",
+      "next_level": "Explain how one or two of the listed attributes help users describe or work with datasets.",
+      "evidence": [
+       {
+        "kind": "speech",
+        "id": "s9.1",
+        "slide_index": 8,
+        "start_ms": 266000,
+        "end_ms": 284640,
+        "text": "Many other aspects of the application profiles were brought into DCAT through the adoption of predicates into the model to cover things like spatial or temporal resolution, user rights and obligations, and many more."
+       },
+       {
+        "kind": "speech",
+        "id": "s9.3",
+        "slide_index": 8,
+        "start_ms": 288680,
+        "end_ms": 295880,
+        "text": "But even at that point it was clear that the user base for DCAT was getting larger."
+       },
+       {
+        "kind": "speech",
+        "id": "s9.4",
+        "slide_index": 8,
+        "start_ms": 295880,
+        "end_ms": 305040,
+        "text": "The additions of series and versioning that are scheduled for version 3 were already apparent as requirements when version 2 was being published."
+       },
+       {
+        "kind": "speech",
+        "id": "s9.5",
+        "slide_index": 8,
+        "start_ms": 305040,
+        "end_ms": 315280,
+        "text": "There was clearly an ongoing need for maintenance and more development work from the group."
+       }
+      ]
+     },
+     {
+      "id": "clarity_relevance",
+      "label": "Clarity and relevance",
+      "maximum_points": 25,
+      "level": "competent",
+      "anchor": "Clear, relevant expression supports understanding",
+      "points": 16.67,
+      "reason": "The account is relevant and easy to follow, moving from added attributes to versioning and continued development.",
+      "next_level": "Keep the timeline, and briefly name the principal attributes that frame this slide.",
+      "evidence": [
+       {
+        "kind": "speech",
+        "id": "s9.1",
+        "slide_index": 8,
+        "start_ms": 266000,
+        "end_ms": 284640,
+        "text": "Many other aspects of the application profiles were brought into DCAT through the adoption of predicates into the model to cover things like spatial or temporal resolution, user rights and obligations, and many more."
+       },
+       {
+        "kind": "speech",
+        "id": "s9.2",
+        "slide_index": 8,
+        "start_ms": 284640,
+        "end_ms": 288680,
+        "text": "DCAT version 2 was published in 2020."
+       },
+       {
+        "kind": "speech",
+        "id": "s9.4",
+        "slide_index": 8,
+        "start_ms": 295880,
+        "end_ms": 305040,
+        "text": "The additions of series and versioning that are scheduled for version 3 were already apparent as requirements when version 2 was being published."
+       },
+       {
+        "kind": "speech",
+        "id": "s9.5",
+        "slide_index": 8,
+        "start_ms": 305040,
+        "end_ms": 315280,
+        "text": "There was clearly an ongoing need for maintenance and more development work from the group."
+       }
+      ]
+     }
+    ],
+    "must_cover": [],
+    "strength": {
+     "text": "You connect growing use of DCAT with the need for continued development.",
+     "evidence": [
+      {
+       "kind": "speech",
+       "id": "s9.3",
+       "slide_index": 8,
+       "start_ms": 288680,
+       "end_ms": 295880,
+       "text": "But even at that point it was clear that the user base for DCAT was getting larger."
+      },
+      {
+       "kind": "speech",
+       "id": "s9.5",
+       "slide_index": 8,
+       "start_ms": 305040,
+       "end_ms": 315280,
+       "text": "There was clearly an ongoing need for maintenance and more development work from the group."
+      }
+     ]
+    },
+    "improvements": [
+     {
+      "criterion": "essential_coverage",
+      "headline": "Name more attributes",
+      "explanation": [
+       "The slide lists agents, provenance, and quality; these were not said.",
+       "You mention only some principal attributes."
+      ],
+      "example": "DCAT also describes agents, provenance, quality, conformance, and qualified relationships.",
+      "steps": [
+       "Name the omitted attributes.",
+       "Group them as additional dataset metadata."
+      ],
+      "over_limit": [],
+      "problem": "The slide lists agents, provenance, and quality; these were not said. You mention only some principal attributes.",
+      "action": "Name the omitted attributes. Group them as additional dataset metadata.",
+      "evidence": [
+       {
+        "kind": "speech",
+        "id": "s9.1",
+        "slide_index": 8,
+        "start_ms": 266000,
+        "end_ms": 284640,
+        "text": "Many other aspects of the application profiles were brought into DCAT through the adoption of predicates into the model to cover things like spatial or temporal resolution, user rights and obligations, and many more."
+       }
+      ],
+      "gain_slide_points": 13.3,
+      "gain_overall_points": 0.8
+     },
+     {
+      "criterion": "explanation_depth",
+      "headline": "Explain their purpose",
+      "explanation": [
+       "You list examples, but do not explain what those attributes enable.",
+       "The slide presents them as principal attributes."
+      ],
+      "example": "These attributes help catalogs describe where and when datasets apply, and how they may be used.",
+      "steps": [
+       "Explain one attribute's purpose.",
+       "Link it to catalog use."
+      ],
+      "over_limit": [],
+      "problem": "You list examples, but do not explain what those attributes enable. The slide presents them as principal attributes.",
+      "action": "Explain one attribute's purpose. Link it to catalog use.",
+      "evidence": [
+       {
+        "kind": "speech",
+        "id": "s9.1",
+        "slide_index": 8,
+        "start_ms": 266000,
+        "end_ms": 284640,
+        "text": "Many other aspects of the application profiles were brought into DCAT through the adoption of predicates into the model to cover things like spatial or temporal resolution, user rights and obligations, and many more."
+       }
+      ],
+      "gain_slide_points": 11.7,
+      "gain_overall_points": 0.7
+     }
+    ],
+    "score": 53,
+    "level": "competent"
+   },
+   "9": {
+    "status": "scored",
+    "criteria": [
+     {
+      "id": "essential_coverage",
+      "label": "Essential coverage",
+      "maximum_points": 40,
+      "level": "emerging",
+      "anchor": "Partial meaning with consequential gaps",
+      "points": 13.33,
+      "reason": "You identify DCAT’s use in Europe and the US, but omit its role as a domain-independent interchange format, the profiles, and the community’s contribution.",
+      "next_level": "Explain DCAT’s cross-domain interchange role and mention the national or domain-specific profiles to cover the slide’s main ideas.",
+      "evidence": [
+       {
+        "kind": "speech",
+        "id": "s10.1",
+        "slide_index": 9,
+        "start_ms": 315280,
+        "end_ms": 330080,
+        "text": "DCAT forms a central pillar of the semantic standards used within the European Commission and member state of the European Union, and it is also used in the USA to form the basis of government open data catalogues."
+       }
+      ]
+     },
+     {
+      "id": "explanation_depth",
+      "label": "Explanation depth",
+      "maximum_points": 35,
+      "level": "beginning",
+      "anchor": "Essential meaning remains unexplained",
+      "points": 0.0,
+      "reason": "You state where DCAT is used, but do not explain how the profiles or community help consolidate and adapt the vocabulary.",
+      "next_level": "Connect adoption to its practical value: explain how shared profiles and implementation experience help improve DCAT.",
+      "evidence": [
+       {
+        "kind": "speech",
+        "id": "s10.1",
+        "slide_index": 9,
+        "start_ms": 315280,
+        "end_ms": 330080,
+        "text": "DCAT forms a central pillar of the semantic standards used within the European Commission and member state of the European Union, and it is also used in the USA to form the basis of government open data catalogues."
+       }
+      ]
+     },
+     {
+      "id": "clarity_relevance",
+      "label": "Clarity and relevance",
+      "maximum_points": 25,
+      "level": "competent",
+      "anchor": "Clear, relevant expression supports understanding",
+      "points": 16.67,
+      "reason": "The sentence is clear and relevant, giving a direct account of DCAT’s use in Europe and the US.",
+      "next_level": "Add the slide’s profile and community points while keeping the explanation focused on why adoption matters.",
+      "evidence": [
+       {
+        "kind": "speech",
+        "id": "s10.1",
+        "slide_index": 9,
+        "start_ms": 315280,
+        "end_ms": 330080,
+        "text": "DCAT forms a central pillar of the semantic standards used within the European Commission and member state of the European Union, and it is also used in the USA to form the basis of government open data catalogues."
+       }
+      ]
+     }
+    ],
+    "must_cover": [],
+    "strength": {
+     "text": "You clearly situate DCAT adoption in Europe and the US.",
+     "evidence": [
+      {
+       "kind": "speech",
+       "id": "s10.1",
+       "slide_index": 9,
+       "start_ms": 315280,
+       "end_ms": 330080,
+       "text": "DCAT forms a central pillar of the semantic standards used within the European Commission and member state of the European Union, and it is also used in the USA to form the basis of government open data catalogues."
+      }
+     ]
+    },
+    "improvements": [
+     {
+      "criterion": "essential_coverage",
+      "headline": "Cover profiles",
+      "explanation": [
+       "You mention European and US use, but not domain-specific profiles.",
+       "The slide lists geospatial, statistical, transport, and earth-science profiles."
+      ],
+      "example": "Across Europe, DCAT supports metadata exchange and national or domain-specific profiles.",
+      "steps": [
+       "Name the cross-domain role.",
+       "Mention a few profile areas."
+      ],
+      "over_limit": [],
+      "problem": "You mention European and US use, but not domain-specific profiles. The slide lists geospatial, statistical, transport, and earth-science profiles.",
+      "action": "Name the cross-domain role. Mention a few profile areas.",
+      "evidence": [
+       {
+        "kind": "speech",
+        "id": "s10.1",
+        "slide_index": 9,
+        "start_ms": 315280,
+        "end_ms": 330080,
+        "text": "DCAT forms a central pillar of the semantic standards used within the European Commission and member state of the European Union, and it is also used in the USA to form the basis of government open data catalogues."
+       }
+      ],
+      "gain_slide_points": 13.3,
+      "gain_overall_points": 0.8
+     },
+     {
+      "criterion": "explanation_depth",
+      "headline": "Explain the impact",
+      "explanation": [
+       "You identify adoption, but do not explain what it enables.",
+       "The slide links implementation experience to vocabulary improvements and new needs."
+      ],
+      "example": "Implementations help the community consolidate DCAT and adapt it to new needs.",
+      "steps": [
+       "Connect adoption to shared learning.",
+       "Explain how that improves the vocabulary."
+      ],
+      "over_limit": [],
+      "problem": "You identify adoption, but do not explain what it enables. The slide links implementation experience to vocabulary improvements and new needs.",
+      "action": "Connect adoption to shared learning. Explain how that improves the vocabulary.",
+      "evidence": [
+       {
+        "kind": "speech",
+        "id": "s10.1",
+        "slide_index": 9,
+        "start_ms": 315280,
+        "end_ms": 330080,
+        "text": "DCAT forms a central pillar of the semantic standards used within the European Commission and member state of the European Union, and it is also used in the USA to form the basis of government open data catalogues."
+       }
+      ],
+      "gain_slide_points": 11.7,
+      "gain_overall_points": 0.7
+     }
+    ],
+    "score": 30,
+    "level": "emerging"
+   },
+   "10": {
+    "status": "scored",
+    "criteria": [
+     {
+      "id": "essential_coverage",
+      "label": "Essential coverage",
+      "maximum_points": 40,
+      "level": "emerging",
+      "anchor": "Partial meaning with consequential gaps",
+      "points": 13.33,
+      "reason": "You describe progress on version 3 and growing adoption, but omit the active GitHub and the specification’s distinction between normative and informative content.",
+      "next_level": "State that version 3 is still in development, then explain where to follow discussions and which parts of the specification are normative.",
+      "evidence": [
+       {
+        "kind": "speech",
+        "id": "s11.1",
+        "slide_index": 10,
+        "start_ms": 330080,
+        "end_ms": 347200,
+        "text": "The working group is moving in line with the W3C mode to shorter development cycles and is making strong progress with the development of version 3."
+       },
+       {
+        "kind": "speech",
+        "id": "s11.2",
+        "slide_index": 10,
+        "start_ms": 347200,
+        "end_ms": 359640,
+        "text": "User communities are also well on their ways to adopt version 2, and they are open with their application profiles, SHACL constraints, and so on."
+       },
+       {
+        "kind": "speech",
+        "id": "s11.3",
+        "slide_index": 10,
+        "start_ms": 359640,
+        "end_ms": 375820,
+        "text": "Adoption of the DCAT interoperability standard as part of an organisation’s implementation of the FAIR Principles is now way easier than in the early days of DCAT, and so we expect use to ramp up in the coming years through"
+       },
+       {
+        "kind": "speech",
+        "id": "s11.4",
+        "slide_index": 10,
+        "start_ms": 375820,
+        "end_ms": 382840,
+        "text": "all sectors of society, not just academe and government."
+       }
+      ]
+     },
+     {
+      "id": "explanation_depth",
+      "label": "Explanation depth",
+      "maximum_points": 35,
+      "level": "emerging",
+      "anchor": "Important relationships remain unclear",
+      "points": 11.67,
+      "reason": "You connect easier adoption with expected growth, but do not explain what makes adoption easier or how application profiles support interoperability.",
+      "next_level": "Explain how application profiles or SHACL constraints help users apply DCAT, and connect that role to interoperability.",
+      "evidence": [
+       {
+        "kind": "speech",
+        "id": "s11.2",
+        "slide_index": 10,
+        "start_ms": 347200,
+        "end_ms": 359640,
+        "text": "User communities are also well on their ways to adopt version 2, and they are open with their application profiles, SHACL constraints, and so on."
+       },
+       {
+        "kind": "speech",
+        "id": "s11.3",
+        "slide_index": 10,
+        "start_ms": 359640,
+        "end_ms": 375820,
+        "text": "Adoption of the DCAT interoperability standard as part of an organisation’s implementation of the FAIR Principles is now way easier than in the early days of DCAT, and so we expect use to ramp up in the coming years through"
+       },
+       {
+        "kind": "speech",
+        "id": "s11.4",
+        "slide_index": 10,
+        "start_ms": 375820,
+        "end_ms": 382840,
+        "text": "all sectors of society, not just academe and government."
+       }
+      ]
+     },
+     {
+      "id": "clarity_relevance",
+      "label": "Clarity and relevance",
+      "maximum_points": 25,
+      "level": "competent",
+      "anchor": "Clear, relevant expression supports understanding",
+      "points": 16.67,
+      "reason": "Your points stay relevant and the adoption-to-growth message is understandable, though the final thought runs across two sentences.",
+      "next_level": "Make the adoption point more concise by stating the reason for easier implementation and the expected result in one direct sentence.",
+      "evidence": [
+       {
+        "kind": "speech",
+        "id": "s11.3",
+        "slide_index": 10,
+        "start_ms": 359640,
+        "end_ms": 375820,
+        "text": "Adoption of the DCAT interoperability standard as part of an organisation’s implementation of the FAIR Principles is now way easier than in the early days of DCAT, and so we expect use to ramp up in the coming years through"
+       },
+       {
+        "kind": "speech",
+        "id": "s11.4",
+        "slide_index": 10,
+        "start_ms": 375820,
+        "end_ms": 382840,
+        "text": "all sectors of society, not just academe and government."
+       }
+      ]
+     }
+    ],
+    "must_cover": [],
+    "strength": {
+     "text": "You connect easier adoption of DCAT with expected growth across sectors.",
+     "evidence": [
+      {
+       "kind": "speech",
+       "id": "s11.3",
+       "slide_index": 10,
+       "start_ms": 359640,
+       "end_ms": 375820,
+       "text": "Adoption of the DCAT interoperability standard as part of an organisation’s implementation of the FAIR Principles is now way easier than in the early days of DCAT, and so we expect use to ramp up in the coming years through"
+      },
+      {
+       "kind": "speech",
+       "id": "s11.4",
+       "slide_index": 10,
+       "start_ms": 375820,
+       "end_ms": 382840,
+       "text": "all sectors of society, not just academe and government."
+      }
+     ]
+    },
+    "improvements": [
+     {
+      "criterion": "essential_coverage",
+      "headline": "Key status omitted",
+      "explanation": [
+       "You mention version 3 progress, but not that it is still in development.",
+       "The active GitHub and normative-content guidance are on the slide but were not said."
+      ],
+      "example": "Version 3 is still in development; follow the active GitHub, and treat only the HTML normative sections as normative.",
+      "steps": [
+       "State the version 3 status directly.",
+       "Add the GitHub and normative guidance."
+      ],
+      "over_limit": [
+       "example"
+      ],
+      "problem": "You mention version 3 progress, but not that it is still in development. The active GitHub and normative-content guidance are on the slide but were not said.",
+      "action": "State the version 3 status directly. Add the GitHub and normative guidance.",
+      "evidence": [
+       {
+        "kind": "speech",
+        "id": "s11.1",
+        "slide_index": 10,
+        "start_ms": 330080,
+        "end_ms": 347200,
+        "text": "The working group is moving in line with the W3C mode to shorter development cycles and is making strong progress with the development of version 3."
+       }
+      ],
+      "gain_slide_points": 13.3,
+      "gain_overall_points": 0.8
+     },
+     {
+      "criterion": "explanation_depth",
+      "headline": "Explain the link",
+      "explanation": [
+       "You say adoption is easier, but do not say why.",
+       "The slide presents profiles as a development built on DCAT’s interoperability role."
+      ],
+      "example": "DCAT provides an interoperability foundation, while application profiles and SHACL constraints adapt it for specific communities.",
+      "steps": [
+       "Explain how profiles support specific communities.",
+       "Link that role to interoperability."
+      ],
+      "over_limit": [
+       "example"
+      ],
+      "problem": "You say adoption is easier, but do not say why. The slide presents profiles as a development built on DCAT’s interoperability role.",
+      "action": "Explain how profiles support specific communities. Link that role to interoperability.",
+      "evidence": [
+       {
+        "kind": "speech",
+        "id": "s11.2",
+        "slide_index": 10,
+        "start_ms": 347200,
+        "end_ms": 359640,
+        "text": "User communities are also well on their ways to adopt version 2, and they are open with their application profiles, SHACL constraints, and so on."
+       }
+      ],
+      "gain_slide_points": 11.7,
+      "gain_overall_points": 0.7
+     }
+    ],
+    "score": 42,
+    "level": "emerging"
+   },
+   "11": {
+    "status": "scored",
+    "criteria": [
+     {
+      "id": "essential_coverage",
+      "label": "Essential coverage",
+      "maximum_points": 40,
+      "level": "emerging",
+      "anchor": "Partial meaning with consequential gaps",
+      "points": 13.33,
+      "reason": "The invitation to contribute is clear, but the slide’s plans to update DCAT and investigate new challenges are not communicated.",
+      "next_level": "State that DCAT will be updated for users’ needs and that the group will investigate new data-management and discovery challenges.",
+      "evidence": [
+       {
+        "kind": "speech",
+        "id": "s12.1",
+        "slide_index": 11,
+        "start_ms": 382840,
+        "end_ms": 395040,
+        "text": "You can contribute to the DCAT journey – visit the working group’s GitHub page and see what issues are currently under consideration."
+       }
+      ]
+     },
+     {
+      "id": "explanation_depth",
+      "label": "Explanation depth",
+      "maximum_points": 35,
+      "level": "beginning",
+      "anchor": "Essential meaning remains unexplained",
+      "points": 0.0,
+      "reason": "The invitation gives an action but does not explain the planned work or why it matters.",
+      "next_level": "Briefly explain what the group plans to address, then connect that work to the invitation to contribute.",
+      "evidence": [
+       {
+        "kind": "speech",
+        "id": "s12.1",
+        "slide_index": 11,
+        "start_ms": 382840,
+        "end_ms": 395040,
+        "text": "You can contribute to the DCAT journey – visit the working group’s GitHub page and see what issues are currently under consideration."
+       }
+      ]
+     },
+     {
+      "id": "clarity_relevance",
+      "label": "Clarity and relevance",
+      "maximum_points": 25,
+      "level": "competent",
+      "anchor": "Clear, relevant expression supports understanding",
+      "points": 16.67,
+      "reason": "The concise, relevant invitation clearly directs attendees to the working group’s GitHub page.",
+      "next_level": "Keep the clear invitation, while briefly adding the slide’s plans for DCAT’s future.",
+      "evidence": [
+       {
+        "kind": "speech",
+        "id": "s12.1",
+        "slide_index": 11,
+        "start_ms": 382840,
+        "end_ms": 395040,
+        "text": "You can contribute to the DCAT journey – visit the working group’s GitHub page and see what issues are currently under consideration."
+       }
+      ]
+     }
+    ],
+    "must_cover": [],
+    "strength": {
+     "text": "You give the audience a clear next step: visit the working group’s GitHub page.",
+     "evidence": [
+      {
+       "kind": "speech",
+       "id": "s12.1",
+       "slide_index": 11,
+       "start_ms": 382840,
+       "end_ms": 395040,
+       "text": "You can contribute to the DCAT journey – visit the working group’s GitHub page and see what issues are currently under consideration."
+      }
+     ]
+    },
+    "improvements": [
+     {
+      "criterion": "essential_coverage",
+      "headline": "Add the plans",
+      "explanation": [
+       "You mention contributing, but not regular updates for users’ needs.",
+       "The slide’s investigation of new data-management and discovery challenges was not said."
+      ],
+      "example": "We’ll update DCAT for users’ needs and explore new data-management and discovery challenges.",
+      "steps": [
+       "Name the update plan.",
+       "Include the new challenges under investigation."
+      ],
+      "over_limit": [
+       "explanation.1"
+      ],
+      "problem": "You mention contributing, but not regular updates for users’ needs. The slide’s investigation of new data-management and discovery challenges was not said.",
+      "action": "Name the update plan. Include the new challenges under investigation.",
+      "evidence": [
+       {
+        "kind": "speech",
+        "id": "s12.1",
+        "slide_index": 11,
+        "start_ms": 382840,
+        "end_ms": 395040,
+        "text": "You can contribute to the DCAT journey – visit the working group’s GitHub page and see what issues are currently under consideration."
+       }
+      ],
+      "gain_slide_points": 13.3,
+      "gain_overall_points": 0.8
+     },
+     {
+      "criterion": "explanation_depth",
+      "headline": "Explain the invitation",
+      "explanation": [
+       "You direct attendees to GitHub without explaining what their input could shape.",
+       "The slide connects input to DCAT’s future work, but that link was not said."
+      ],
+      "example": "Your input can help shape these updates and investigations; visit our working group’s GitHub page.",
+      "steps": [
+       "Link contributions to the planned work.",
+       "Then direct attendees to GitHub."
+      ],
+      "over_limit": [],
+      "problem": "You direct attendees to GitHub without explaining what their input could shape. The slide connects input to DCAT’s future work, but that link was not said.",
+      "action": "Link contributions to the planned work. Then direct attendees to GitHub.",
+      "evidence": [
+       {
+        "kind": "speech",
+        "id": "s12.1",
+        "slide_index": 11,
+        "start_ms": 382840,
+        "end_ms": 395040,
+        "text": "You can contribute to the DCAT journey – visit the working group’s GitHub page and see what issues are currently under consideration."
+       }
+      ],
+      "gain_slide_points": 11.7,
+      "gain_overall_points": 0.7
+     }
+    ],
+    "score": 30,
+    "level": "emerging"
+   }
+  },
+  "whole": {
+   "status": "scored",
+   "criteria": [
+    {
+     "id": "structure",
+     "label": "Structure",
+     "maximum_points": 25,
+     "level": "competent",
+     "anchor": "Purpose, organization and takeaway are clear",
+     "points": 16.67,
+     "reason": "The opening states the presentation’s purpose, and the closing gives a concrete way to get involved. The sequence is understandable, though the opening does not preview its organization.",
+     "next_level": "Preview the major sections in the opening, then close by restating the main takeaway before the invitation to contribute.",
+     "evidence": [
+      {
+       "kind": "speech",
+       "id": "s1.2",
+       "slide_index": 0,
+       "start_ms": 20800,
+       "end_ms": 37840,
+       "text": "This presentation will be about the current activities of the working concerning DCAT and will indicate how you can find out more and get involved."
+      },
+      {
+       "kind": "speech",
+       "id": "s12.1",
+       "slide_index": 11,
+       "start_ms": 382840,
+       "end_ms": 395040,
+       "text": "You can contribute to the DCAT journey – visit the working group’s GitHub page and see what issues are currently under consideration."
+      }
+     ]
+    },
+    {
+     "id": "coherence",
+     "label": "Coherence",
+     "maximum_points": 25,
+     "level": "competent",
+     "anchor": "Ideas and transitions form a logical sequence",
+     "points": 16.67,
+     "reason": "The talk moves from DCAT’s purpose and origins through successive versions, adoption, and next steps. The history provides a logical thread, though some transitions between sections could make the connections more explicit.",
+     "next_level": "Add brief signposts that explain how each historical change leads to the next version or current activity.",
+     "evidence": [
+      {
+       "kind": "speech",
+       "id": "s3.1",
+       "slide_index": 2,
+       "start_ms": 78360,
+       "end_ms": 86120,
+       "text": "The history of DCAT starts in the mid-noughties and pre-dates the involvement of W3C and this working group."
+      },
+      {
+       "kind": "speech",
+       "id": "s8.3",
+       "slide_index": 7,
+       "start_ms": 227200,
+       "end_ms": 241400,
+       "text": "When it came time to review the standard the lessons learned from these application profiles were brought into the thinking of the Dataset Exchange Working Group, which had now been chartered to bring DCAT up to date."
+      },
+      {
+       "kind": "speech",
+       "id": "s9.2",
+       "slide_index": 8,
+       "start_ms": 284640,
+       "end_ms": 288680,
+       "text": "DCAT version 2 was published in 2020."
+      },
+      {
+       "kind": "speech",
+       "id": "s11.1",
+       "slide_index": 10,
+       "start_ms": 330080,
+       "end_ms": 347200,
+       "text": "The working group is moving in line with the W3C mode to shorter development cycles and is making strong progress with the development of version 3."
+      }
+     ]
+    },
+    {
+     "id": "audience_suitability",
+     "label": "Audience suitability",
+     "maximum_points": 25,
+     "level": "competent",
+     "anchor": "Context and terminology suit the supplied audience",
+     "points": 16.67,
+     "reason": "The explanation of catalogues, datasets, and distributions gives useful context, and the standards focus suits W3C attendees. Some specialized terms appear without explanation.",
+     "next_level": "Briefly explain specialized terms such as application profiles and SHACL when they first appear.",
+     "evidence": [
+      {
+       "kind": "speech",
+       "id": "s2.1",
+       "slide_index": 1,
+       "start_ms": 37840,
+       "end_ms": 45400,
+       "text": "Whenever we have complex tasks we organized our materials such that we know what we have, and where we can find it."
+      },
+      {
+       "kind": "speech",
+       "id": "s6.1",
+       "slide_index": 5,
+       "start_ms": 154000,
+       "end_ms": 168040,
+       "text": "From the beginning, DCAT was designed recognizing that datasets are, to some extent, abstract notions and that for most practical purposes people interacted with datasets through distributions."
+      },
+      {
+       "kind": "speech",
+       "id": "s8.2",
+       "slide_index": 7,
+       "start_ms": 212440,
+       "end_ms": 227200,
+       "text": "They added to it to create application profiles that were tailored to the specific use cases such as national data catalogues, or other themes such as statistical or geospatial datasets."
+      },
+      {
+       "kind": "speech",
+       "id": "s11.2",
+       "slide_index": 10,
+       "start_ms": 347200,
+       "end_ms": 359640,
+       "text": "User communities are also well on their ways to adopt version 2, and they are open with their application profiles, SHACL constraints, and so on."
+      }
+     ]
+    },
+    {
+     "id": "delivery",
+     "label": "Delivery",
+     "maximum_points": 25,
+     "level": "competent",
+     "anchor": "Continuity and time allocation support understanding",
+     "points": 16.67,
+     "reason": "The speech is continuous and measured, with a comfortable pace and no long within-slide silences. Slide 8 takes longer than several others, but there is no target timing to judge whether that allocation is a problem.",
+     "next_level": "Keep the steady pace and use signposts to help listeners follow the longer, information-dense section on DCAT 2.",
+     "evidence": [
+      {
+       "kind": "speech",
+       "id": "s8.3",
+       "slide_index": 7,
+       "start_ms": 227200,
+       "end_ms": 241400,
+       "text": "When it came time to review the standard the lessons learned from these application profiles were brought into the thinking of the Dataset Exchange Working Group, which had now been chartered to bring DCAT up to date."
+      },
+      {
+       "kind": "measurement",
+       "id": "m:pace",
+       "text": "Speaking rate over speaking time"
+      },
+      {
+       "kind": "measurement",
+       "id": "m:pauses",
+       "text": "Silences of 2 s or more inside a slide"
+      },
+      {
+       "kind": "measurement",
+       "id": "m:slide_timing",
+       "text": "Seconds spent per slide vs suggested allocation"
+      }
+     ]
+    }
+   ],
+   "top_priorities": [
+    {
+     "headline": "Preview the structure",
+     "explanation": [
+      "The opening states the purpose but does not preview the talk’s sequence.",
+      "A roadmap would help listeners track the history, adoption, and next steps."
+     ],
+     "example": "I’ll cover DCAT’s origins, how the model evolved, where it is used, and what comes next.",
+     "steps": [
+      "Add a one-sentence roadmap after the purpose.",
+      "Echo the main takeaway in the closing."
+     ],
+     "over_limit": [],
+     "problem": "The opening states the purpose but does not preview the talk’s sequence. A roadmap would help listeners track the history, adoption, and next steps.",
+     "action": "Add a one-sentence roadmap after the purpose. Echo the main takeaway in the closing.",
+     "title": "Preview the structure",
+     "why": "The opening states the purpose but does not preview the talk’s sequence. A roadmap would help listeners track the history, adoption, and next steps.",
+     "slide_index": 1
+    },
+    {
+     "headline": "Explain key terms",
+     "explanation": [
+      "Slide 8 names application profiles without explaining what they do.",
+      "Slide 11 mentions SHACL constraints without a brief audience-facing gloss."
+     ],
+     "example": "Application profiles tailor DCAT to a specific use case, while SHACL constraints check whether data meets its rules.",
+     "steps": [
+      "Define each term briefly when it first appears.",
+      "Connect each term to its role in interoperability."
+     ],
+     "over_limit": [
+      "example"
+     ],
+     "problem": "Slide 8 names application profiles without explaining what they do. Slide 11 mentions SHACL constraints without a brief audience-facing gloss.",
+     "action": "Define each term briefly when it first appears. Connect each term to its role in interoperability.",
+     "title": "Explain key terms",
+     "why": "Slide 8 names application profiles without explaining what they do. Slide 11 mentions SHACL constraints without a brief audience-facing gloss.",
+     "slide_index": 8
+    }
+   ],
+   "summary": "The rehearsal presents a clear account of DCAT’s purpose, evolution, and current direction, with a logical historical thread and a concrete closing invitation. A short opening roadmap and brief explanations of specialized terms would make the message easier to follow.",
+   "score": 67,
+   "level": "competent"
+  },
+  "scores": {
+   "overall": 59,
+   "overall_level": "competent",
+   "slide_average": 56.4,
+   "whole": 67,
+   "withheld": []
+  }
+ }
+}

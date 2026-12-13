@@ -2,7 +2,7 @@
 // AI-assisted with Claude Code, prompted by Seoyeon (November 15, 2026); see docs/ai-collaboration-prompts.md.
 import { readCoachingJson } from '../../services/storeBudget';
 import { backendFetch } from '../../services/backendFetch';
-import { readStored, removeStored, writeStored } from '../../services/storage';
+import { memoStored, readStored, removeStored, writeStored } from '../../services/storage';
 import { bump } from '../presentations/store';
 import { normalizeApi } from '../transcription/analysisStorage';
 import { parseFeedbackRun, type FeedbackRun, type V3Evidence } from './feedbackRun';
@@ -43,7 +43,8 @@ function saveCapability(api: string, value: boolean) {
   if (changed || first) bump();
 }
 export function readSavedRun(api: string, attemptId: string, contextId: string | null): FeedbackRun | null {
-  try { return parseFeedbackRun(readStored<unknown>(runKey(api, attemptId, contextId))); } catch { return null; }
+  const key = runKey(api, attemptId, contextId);
+  return memoStored(`readSavedRun\u0000${key}`, () => { try { return parseFeedbackRun(readStored<unknown>(key)); } catch { return null; } });
 }
 function save(api: string, attemptId: string, contextId: string | null, body: unknown, order: number, created = false): FeedbackRun | null {
   const run = parseFeedbackRun(body);
@@ -165,11 +166,11 @@ function parseSelectedRun(raw: unknown, selection: SelectedFeedback): FeedbackRu
 }
 
 export function readSelectedFeedback(api: string, selection: SelectedFeedback): FeedbackRun | null {
-  try {
-    return parseSelectedRun(readStored(selectedKey(api, selection)), selection);
-  } catch {
-    return null;
-  }
+  const key = selectedKey(api, selection);
+  // Build 102 speed-up: shared until this record changes (parsing depends on the whole selection, so it is in the key).
+  return memoStored(`readSelectedFeedback\u0000${key}\u0000${JSON.stringify(selection)}`, () => {
+    try { return parseSelectedRun(readStored(key), selection); } catch { return null; }
+  });
 }
 
 /** Dedupe Home/Review requests. Poll an existing job with GET; admit new work only with POST. */

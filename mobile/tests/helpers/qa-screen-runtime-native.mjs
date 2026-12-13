@@ -36,3 +36,9 @@ export const stop=()=>{runtime.speechStops++;return runtime.onSpeechStop?.();},s
 export const FadeOut={duration:()=>undefined};
 
 export const Linking={openURL:async()=>{}},ToastAndroid={show:()=>{}};
+// In-app bug report sheet (Build 102).
+export const TextInput = 'input', Modal = 'modal';
+export const Platform = { OS: 'android', Version: 35, constants: { Manufacturer: 'samsung', Model: 'SM-TEST', Release: '15' }, select: o => o.android ?? o.default };
+
+// Gesture-handler stubs (EdgePull): a detector renders its child; gesture hooks return their config.
+export const GestureDetector='gesture-detector',useNativeGesture=config=>config,usePanGesture=config=>config,State={ACTIVE:4},GestureStateManager={fail:tag=>runtime?.failedGestures?.push(tag),activate:tag=>runtime?.activatedGestures?.push(tag)};

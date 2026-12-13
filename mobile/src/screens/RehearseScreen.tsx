@@ -1,8 +1,8 @@
 import { useDisplayTranslation } from '../features/localization/useDisplayTranslation';
+import { isMicDenied, MIC_DENIED_HELP, showMicDenied } from '../features/recording/micPermission';
 import { displayProfileCues, translatedProfile } from '../features/localization/generatedProse';
 import { useUiText } from '../design/language';
 import { useReportView } from '../design/reportView';
-import { LiveFeedbackPanel } from '../features/recording/LiveFeedbackPanel';
 import { captureVersion, readCapture, subscribeCaptures } from '../features/recording/incremental';
 // OpenAI Codex review routing: docs/ai-collaboration/prompt-logs/seoyeon/iteration-2.md#record-137
 // OpenAI Codex reliability fixes: docs/ai-collaboration/prompt-logs/unattributed/iteration-2.md#record-138
@@ -58,6 +58,7 @@ import { commitTake } from '../features/rehearsal/takes';
 import { useSegmentPlayer } from '../features/rehearsal/useSegmentPlayer';
 import { ensurePages, ensureSlideText } from '../features/presentations/importer';
 import { bump, getDeckState, useStore, visibleDecks } from '../features/presentations/store';
+import { discardAttempt } from '../features/presentations/deletion';
 import { useDeckModel, type DeckModel } from '../features/presentations/useDeckModel';
 import { savedAttempts, type SavedAttempt } from '../features/recording/storage';
 import { useBugReportRecordingGuard } from '../features/recording/bugReportGuard';
@@ -260,11 +261,8 @@ function Rehearse({ model, active }: { model: DeckModel; active: boolean }) {
   const [recoveryId, setRecoveryId] = useState<string | null>(null);
   const [recoveryCursor, setRecoveryCursor] = useState(0);
   const [engineKey, setEngineKey] = useState(0);
-  const [captureId, setCaptureId] = useState<string | null>(null);
-  const [showLiveFeedback, setShowLiveFeedback] = useState(false);
-  const [preferIncremental, setPreferIncremental] = useState(true);
+  const [, setCaptureId] = useState<string | null>(null);
   useSyncExternalStore(subscribeCaptures, captureVersion);
-  const liveCapture = captureId ? readCapture(captureId) : null;
   const [burst, setBurst] = useState<{ total: number; compare: boolean } | null>(null);
   const engine = useRef<CaptureHandle>(null);
   const longFired = useRef(false);
@@ -308,7 +306,7 @@ function Rehearse({ model, active }: { model: DeckModel; active: boolean }) {
   const [refreshCard, setRefreshCard] = useState<
     { status: 'confirm' | 'checking' | 'checked' | 'linked' } | { status: 'failed'; message: string } | null
   >(null);
-  useReportView('rehearse', recoveryId ? 'saved-recording' : showLiveFeedback ? 'live-feedback' : refreshCard ? 'cue-refresh'
+  useReportView('rehearse', recoveryId ? 'saved-recording' : refreshCard ? 'cue-refresh'
     : redoAsk ? 'redo-confirmation' : setupOpen ? 'presentation-settings'
     : cueSheetOpen || fullscreenCues ? 'cue-cards' : pdfRotated ? 'fullscreen' : undefined);
   useEffect(() => {
@@ -483,7 +481,8 @@ function Rehearse({ model, active }: { model: DeckModel; active: boolean }) {
       saveAttempt.current = null;
       hideRing();
       haptic('reject');
-      setError(e instanceof Error ? e.message : 'Could not start recording.');
+      if (isMicDenied(e)) { setError(MIC_DENIED_HELP); showMicDenied(ui); }
+      else setError(e instanceof Error ? e.message : 'Could not start recording.');
       bump();
       setEngineKey(k => k + 1);
       setPhase('idle');
@@ -528,7 +527,6 @@ function Rehearse({ model, active }: { model: DeckModel; active: boolean }) {
       playSound('chime', { whileBusy: true }); haptic('confirm'); silenceNextNavigation();
       setBurst({ total: take.durationMs / 1000, compare: !!compare });
       setPhase('burst');
-      setShowLiveFeedback(false);
       openReview(next.takeNo, next.sel, !!compare, compare ? 'rise' : 'fade', !!readCapture(take.attemptId), true);
     } catch (e) {
       taskFinish(saveAttempt.current, 'failed', reasonOf(e));
@@ -541,6 +539,25 @@ function Rehearse({ model, active }: { model: DeckModel; active: boolean }) {
       setPhase('idle');
     }
   }, [deck, live, model.stats?.coverage, openReview]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // Claude (Anthropic), 2026-12-12 (US-02 AC-02d): Back while recording asks what to do. The recording keeps running
+  // while the question is open, so Keep recording loses nothing; Discard needs a second confirmation.
+  const [leaveAsk, setLeaveAsk] = useState<null | 'ask' | 'discard'>(null);
+  const discardRec = useCallback(async () => {
+    setLeaveAsk(null);
+    if (phaseRef.current !== 'recording') return;
+    setPhase('stopping');
+    let take: { attemptId: string } | null = null;
+    try { take = await engine.current!.stop(); } catch { /* The engine kept the audio as an interrupted take. */ }
+    if (take) await discardAttempt(take.attemptId).catch(() => undefined);
+    taskFinish(saveAttempt.current, 'cancelled', 'cancelled');
+    saveAttempt.current = null;
+    setEngineKey(k => k + 1);
+    hideRing();
+    playSound('tickDown', { whileBusy: true }); haptic('reject');
+    bump();
+    setPhase('idle');
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   const onMeter = useCallback((db: number, ms: number) => {
     const L = live.get(), now = Date.now();
@@ -721,6 +738,7 @@ function Rehearse({ model, active }: { model: DeckModel; active: boolean }) {
     if (pdfRotated || rotationLanding.current) return true;
     if (recoveryId) { closeRecovery(); return true; }
     if (redoAsk) { cancelRedo(); return true; }
+    if (phaseRef.current === 'recording') { setLeaveAsk(ask => ask ? null : 'ask'); return true; }
     if (openingControls || phaseRef.current !== 'idle') return true;
     finishBack(); return true;
   });
@@ -783,7 +801,7 @@ function Rehearse({ model, active }: { model: DeckModel; active: boolean }) {
   const idleHint: Hint = take ? { icon: 'h-hold', text: 'Hold to redo all' } : { icon: 'h-tap', text: 'Tap to record' };
   const homeHint: Hint = { icon: 'h-dn', text: 'Home' };
   const recordingHints: Hint[] = [{ icon: 'h-tap', text: 'Tap to stop' }];
-  if (!singleSlideRedo) recordingHints.push({ icon: 'h-spin', text: 'Swipe slides' });
+  if (!singleSlideRedo) recordingHints.push({ icon: 'h-spin', text: 'Change slide' });
   const hints: Hint[] = phase === 'count' ? [{ icon: 'h-tap', text: 'Tap to cancel' }]
     : starting ? [] : recording ? recordingHints
       : phase === 'burst' ? [{ icon: 'h-tap', text: burst?.compare ? 'Comparing takes' : 'Opening review' }]
@@ -801,7 +819,7 @@ function Rehearse({ model, active }: { model: DeckModel; active: boolean }) {
     openReview(next.takeNo, next.sel, !!compare, 'fade', false, true);
   };
 
-  const captureEngine = <CaptureEngine preferIncremental={preferIncremental} onStarted={setCaptureId} key={engineKey} ref={engine} deck={deck} audience={deck.audience ?? ''} onMeter={onMeter}
+  const captureEngine = <CaptureEngine onStarted={setCaptureId} key={engineKey} ref={engine} deck={deck} audience={deck.audience ?? ''} onMeter={onMeter}
     onInterrupted={bump} onMustStop={() => { void stopRec(); }} />;
 
   const backdrop = rotating && rotation && <Animated.View pointerEvents="none" testID="rotation-backdrop"
@@ -810,7 +828,6 @@ function Rehearse({ model, active }: { model: DeckModel; active: boolean }) {
   // The capture owner stays at the same React position when the visual layout changes.
   return <>
     {captureEngine}
-    {showLiveFeedback && captureId && <LiveFeedbackPanel id={captureId} landscape={pdfRotated} close={() => setShowLiveFeedback(false)} />}
     <View pointerEvents={rotating ? 'none' : 'box-none'} accessibilityElementsHidden={rotating}
       importantForAccessibility={rotating ? 'no-hide-descendants' : 'auto'} style={StyleSheet.absoluteFill}>
     {(showLandscape || preparingLandscape) && <LandscapeRehearse model={model} live={live} slide={cur} phase={phase} glyph={glyph} btnLabel={btnLabel}
@@ -853,12 +870,10 @@ function Rehearse({ model, active }: { model: DeckModel; active: boolean }) {
           </Pressable>
           <Animated.View pointerEvents="box-none" testID="presentation-slide-counter"
             style={[styles.counterWrap, { left: 65, width: 260, height: 32 }, transitioning ? counterMotion : styles.visible]}>
-            <Pressable accessibilityRole="button" accessibilityLabel={ui("Toggle feedback during presentation")}
-              accessibilityHint={ui(preferIncremental ? 'Live feedback selected. Switch to feedback after Stop.' : 'Feedback after Stop selected. Switch to live feedback.')}
-              disabled={phase !== 'idle'} onPress={() => setPreferIncremental(v => !v)} hitSlop={8}
-              style={[StyleSheet.absoluteFill, styles.counterCenter]}>
-              <Txt style={styles.counter}>{`Slide ${cur + 1} of ${n}${phase === 'idle' ? preferIncremental ? ' · Live feedback' : ' · After Stop' : ''}`}</Txt>
-            </Pressable>
+            {/* Build 102 (John, 2026-12-12): live feedback is the only mode; the Live / After Stop toggle is gone. */}
+            <View pointerEvents="none" style={[StyleSheet.absoluteFill, styles.counterCenter]}>
+              <Txt style={styles.counter}>{`Slide ${cur + 1} of ${n}`}</Txt>
+            </View>
           </Animated.View>
           <TickStrip n={n} cur={cur} disabled={navigationFrozen} onPick={i => goSlide(i, 'jump')} />
           <Animated.View pointerEvents="box-none" testID="presentation-timer"
@@ -868,9 +883,10 @@ function Rehearse({ model, active }: { model: DeckModel; active: boolean }) {
           <RoundButton glyph="h-landscape"
             label="Open full-screen landscape player" caption="Rotate" android_disableSound onPress={() => rotate()} style={{ left: 49 }} />
           <View pointerEvents="box-none" style={[styles.rightControlLayer, portraitFrame.compact && { top: 621 }]}>
-            <RoundButton glyph="h-review-bars" label={recording && liveCapture ? 'Feedback so far' : state.compare ? 'Compare takes' : 'Review overall feedback'} caption={recording && liveCapture ? 'Feedback' : state.compare ? 'Compare' : 'Review'}
-              disabled={recording ? !liveCapture : !run || phase !== 'idle'}
-              onPress={() => recording && liveCapture ? setShowLiveFeedback(true) : run && (state.compare ? openReview(state.takes,cur,true,'rise') : openOverallReview(cur))}
+            <RoundButton glyph="h-review-bars" label={state.compare ? 'Compare takes' : 'Review overall feedback'} caption={state.compare ? 'Compare' : 'Review'}
+              // Build 143 (John): no live "Feedback so far" panel; Review is simply off while recording (slides are still graded in the background).
+              disabled={recording || !run || phase !== 'idle'}
+              onPress={() => run && (state.compare ? openReview(state.takes,cur,true,'rise') : openOverallReview(cur))}
               style={{ left: 0, top: 0 }} />
           </View>
           <RecordRing progress={ringP} visible={ringV} style={styles.recordSpacing} />
@@ -923,6 +939,14 @@ function Rehearse({ model, active }: { model: DeckModel; active: boolean }) {
       {redoAsk && <Dialog placement="sheet" title={redoAsk==='all'?'Redo all slides?':`Redo slide ${cur+1}?`}
         body={redoAsk==='all'?'Your current take stays, so you can compare and keep either one.':'Your old take stays, so you can compare.'}
         confirm={redoAsk==='all'?'Redo all':`Redo slide ${cur+1}`} onConfirm={confirmRedo} onCancel={cancelRedo} />}
+      {leaveAsk === 'ask' && phase === 'recording' && <Dialog title="Stop recording?" icon="i-mic"
+        body="Your recording is still running. Stop and save it, keep recording, or discard it."
+        confirm="Stop and save" cancel="Keep recording" tone="neutral"
+        onConfirm={() => { setLeaveAsk(null); void stopRec(); }} onCancel={() => setLeaveAsk(null)}
+        extra={{ label: 'Discard', onPress: () => setLeaveAsk('discard') }} />}
+      {leaveAsk === 'discard' && phase === 'recording' && <Dialog title="Discard this recording?"
+        body="The audio of this take will be deleted from this phone. This can't be undone."
+        confirm="Discard recording" cancel="Keep recording" onConfirm={() => { void discardRec(); }} onCancel={() => setLeaveAsk(null)} />}
       {cueRetryAsk && <Dialog title="Retry AI cues?" body="The previous provider request has an uncertain outcome. Retrying may incur another charge."
         confirm="Retry" onConfirm={() => { const captured = cueRetryAsk; setCueRetryAsk(null); void profiles.recover(true, captured); }} onCancel={() => setCueRetryAsk(null)} />}
       {phase === 'burst' && <Confetti />}
@@ -931,7 +955,7 @@ function Rehearse({ model, active }: { model: DeckModel; active: boolean }) {
       {active&&setupOpen&&setupHintVisible&&<Animated.View pointerEvents="none" style={[StyleSheet.absoluteFill, !setupOnArrival && setupHintMotion]}>
         <PresentationSetupHint />
       </Animated.View>}
-      {footer.visible&&(!pdfRotated||portraitLanding)&&(!setupOpen||active)&&!redoAsk&&!cueRetryAsk&&!refreshCard&&!recoveryId&&!showLiveFeedback&&!cueSheetOpen&&
+      {footer.visible&&(!pdfRotated||portraitLanding)&&(!setupOpen||active)&&!redoAsk&&!cueRetryAsk&&!refreshCard&&!recoveryId&&!cueSheetOpen&&
         <Animated.View pointerEvents="none" accessibilityElementsHidden={setupOpen} importantForAccessibility={setupOpen ? 'no-hide-descendants' : 'auto'}
           style={[StyleSheet.absoluteFill, active ? rehearsalHintMotion : footer.style]}>
           <HintRow hints={hints} />

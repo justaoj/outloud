@@ -5,12 +5,14 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Pressable, ScrollView, View } from 'react-native';
 import Animated, { Easing, cancelAnimation, runOnJS, useAnimatedStyle, useReducedMotion, useSharedValue, withTiming } from 'react-native-reanimated';
 import { PanView } from '../../design/PanView';
+import { EdgePull, type Edges } from '../../design/EdgePull';
 import { Txt, useFrame } from '../../design/frame';
 import { createThemedStyles, useTheme } from '../../design/theme';
 import { C, F } from '../../design/tokens';
 import { cueState, type CueCategory, type ProfileState } from './slideProfiles';
 import { useFeatureOpen } from '../../services/useFeatureOpen';
 import { playSound } from '../../design/feedback';
+import { BACK_T } from '../../domain/gestures';
 
 type RecoveryAction = 'refresh' | 'generate' | 'retry' | 'confirm';
 type Props = {
@@ -34,6 +36,8 @@ export function CueGuidancePanel({ state, slide, error, busy, requesting = busy,
   const sheet = opening?.category;
   const [dismissing, setDismissing] = useState(false);
   const closing = useRef<number | null>(null);
+  // Build 142 (John): a downward drag at the top of the cue list closes the sheet like a drag on its header.
+  const listEdges = useSharedValue<Edges>({ on: true, top: true, bottom: false });
   const nextClose = useRef(0);
   const sheetY = useSharedValue(SHEET_TRAVEL);
   const reducedMotion = useReducedMotion();
@@ -94,6 +98,8 @@ export function CueGuidancePanel({ state, slide, error, busy, requesting = busy,
     sheetY.set(withTiming(0, { duration: 220, easing: Easing.out(Easing.cubic) }));
     frame.edgeDim?.level.set(withTiming(1, { duration: 220, easing: Easing.out(Easing.cubic) }));
   };
+  const sheetDrag = (dyPx: number) => { if (closing.current !== null) return; const y = Math.max(0, Math.min(SHEET_TRAVEL, dyPx / frame.s)); sheetY.set(y); frame.edgeDim?.level.set(reducedMotion ? 1 : 1 - y / SHEET_TRAVEL); };
+
   const openSheet = (category: CueCategory) => {
     closing.current = null;
     cancelAnimation(sheetY);
@@ -130,13 +136,16 @@ export function CueGuidancePanel({ state, slide, error, busy, requesting = busy,
       <Pressable accessibilityLabel={ui("Close cue sheet")} onPress={closeSheet} style={styles.scrim} />
       <PanView style={[styles.sheet, { backgroundColor: c.dialog, borderColor: c.line }, !reducedMotion && sheetMotion]}
         onMoveShould={(_e, g) => closing.current === null && g.dy > 8 && g.dy > Math.abs(g.dx)}
-        onMove={(_e, g) => { if (closing.current !== null) return; const y = Math.max(0, Math.min(SHEET_TRAVEL, g.dy / frame.s)); sheetY.set(y); frame.edgeDim?.level.set(reducedMotion ? 1 : 1 - y / SHEET_TRAVEL); }}
-        onRelease={(_e, g) => { if (g.dy > 90) closeSheet(); else settleSheet(); }}
+        onMove={(_e, g) => sheetDrag(g.dy)}
+        onRelease={(_e, g) => { if (g.dy > BACK_T) closeSheet(); else settleSheet(); }}
         onTerminate={settleSheet}>
         <View style={[styles.handle, { backgroundColor: c.muted2 }]} />
         <View style={styles.sheetHeader}><Txt style={[styles.sheetTitle, { color: sheet === 'must_cover' ? c.accent : c.text }]}>{labels[sheet]}</Txt>
           <Txt numberOfLines={1} style={styles.context}>Slide {slide + 1}</Txt></View>
-        <ScrollView style={styles.sheetScroll} contentContainerStyle={styles.sheetItems}>
+        <EdgePull edges={listEdges} slop={12 * frame.s} onMove={sheetDrag} style={styles.sheetScroll}
+          onEnd={(dy, _vy, canceled) => { if (closing.current !== null) return; if (!canceled && dy > BACK_T) closeSheet(); else settleSheet(); }}>
+        <ScrollView contentContainerStyle={styles.sheetItems} scrollEventThrottle={16}
+          onScroll={event => listEdges.set({ on: true, top: event.nativeEvent.contentOffset.y <= 1, bottom: false })}>
           {!!sheetStatus && <Txt style={styles.status}>{sheetStatus}</Txt>}
           {action && <Pressable accessibilityRole="button" accessibilityLabel={ui(actionLabel!)} disabled={busy}
             onPress={() => onRecover(action)} style={styles.recovery}>
@@ -150,6 +159,7 @@ export function CueGuidancePanel({ state, slide, error, busy, requesting = busy,
           ))
             : !sheetStatus && <Txt style={styles.status}>Cues are not available yet. Try again when the server is reachable.</Txt>}
         </ScrollView>
+        </EdgePull>
       </PanView>
       {/* OpenAI Codex, 2026-11-20: the sheet gesture caption stays anchored during drag. */}
       {!dismissing && <Txt pointerEvents="none" style={styles.closeHint}>↓ Swipe down to close</Txt>}

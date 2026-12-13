@@ -18,7 +18,7 @@ services:
       - redis_data:/data
   api:
     <<: *store-backend
-    command: gunicorn config.wsgi:application --bind 0.0.0.0:8000 --workers 1 --threads 2 --timeout 180 --error-logfile -
+    command: gunicorn config.wsgi:application --bind 0.0.0.0:8000 --workers 1 --threads 2 --timeout 180 --limit-request-line 0 --error-logfile -
     mem_limit: 480m
     cpus: 0.65
   worker:

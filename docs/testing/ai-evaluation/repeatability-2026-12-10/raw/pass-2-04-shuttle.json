@@ -1,0 +1,654 @@
+{
+ "case": "04-shuttle",
+ "title": "A later campus shuttle",
+ "pass": 2,
+ "seconds": 5.4,
+ "usage": {
+  "input_tokens": 7481,
+  "output_tokens": 2687,
+  "calls": 4
+ },
+ "scores": {
+  "overall": 64,
+  "overall_level": "competent",
+  "slide_average": 62.2,
+  "whole": 67,
+  "withheld": []
+ },
+ "result": {
+  "slides": {
+   "0": {
+    "status": "scored",
+    "criteria": [
+     {
+      "id": "essential_coverage",
+      "label": "Essential coverage",
+      "maximum_points": 40,
+      "level": "emerging",
+      "anchor": "Partial meaning with consequential gaps",
+      "points": 13.33,
+      "reason": "You explain the current departure and trial days, but leave out the proposed 22:15 departure time.",
+      "next_level": "State the proposed 22:15 departure as well as the current 21:30 departure and trial days.",
+      "evidence": [
+       {
+        "kind": "speech",
+        "id": "s1.1",
+        "slide_index": 0,
+        "start_ms": 700,
+        "end_ms": 2961,
+        "text": "Our last shuttle leaves at nine thirty."
+       },
+       {
+        "kind": "speech",
+        "id": "s1.3",
+        "slide_index": 0,
+        "start_ms": 9900,
+        "end_ms": 17100,
+        "text": "We would start with Tuesdays and Thursdays and see whether the later departure solves a problem students actually have."
+       }
+      ]
+     },
+     {
+      "id": "explanation_depth",
+      "label": "Explanation depth",
+      "maximum_points": 35,
+      "level": "competent",
+      "anchor": "Suitable explanations or examples establish meaning",
+      "points": 23.33,
+      "reason": "You connect the later trip to students still being in labs and explain that the trial will test whether it solves a real problem.",
+      "next_level": "Explain briefly what you would learn from the trial to show how it will guide the proposal.",
+      "evidence": [
+       {
+        "kind": "speech",
+        "id": "s1.2",
+        "slide_index": 0,
+        "start_ms": 2961,
+        "end_ms": 9100,
+        "text": "Some students are still in labs when it goes, so I am proposing a later trip on two evenings."
+       },
+       {
+        "kind": "speech",
+        "id": "s1.3",
+        "slide_index": 0,
+        "start_ms": 9900,
+        "end_ms": 17100,
+        "text": "We would start with Tuesdays and Thursdays and see whether the later departure solves a problem students actually have."
+       }
+      ]
+     },
+     {
+      "id": "clarity_relevance",
+      "label": "Clarity and relevance",
+      "maximum_points": 25,
+      "level": "competent",
+      "anchor": "Clear, relevant expression supports understanding",
+      "points": 16.67,
+      "reason": "The short, relevant explanation is easy to follow, though “a later trip” does not give the specific proposed time.",
+      "next_level": "Use the exact proposed departure time so the key change is immediately clear.",
+      "evidence": [
+       {
+        "kind": "speech",
+        "id": "s1.2",
+        "slide_index": 0,
+        "start_ms": 2961,
+        "end_ms": 9100,
+        "text": "Some students are still in labs when it goes, so I am proposing a later trip on two evenings."
+       }
+      ]
+     }
+    ],
+    "must_cover": [],
+    "strength": {
+     "text": "You give a clear reason for testing a later trip: students may still be in labs when the current shuttle leaves.",
+     "evidence": [
+      {
+       "kind": "speech",
+       "id": "s1.2",
+       "slide_index": 0,
+       "start_ms": 2961,
+       "end_ms": 9100,
+       "text": "Some students are still in labs when it goes, so I am proposing a later trip on two evenings."
+      }
+     ]
+    },
+    "improvements": [
+     {
+      "criterion": "essential_coverage",
+      "headline": "Name the new time",
+      "explanation": [
+       "The slide proposes 22:15, but you only say “a later trip.”"
+      ],
+      "example": "The last shuttle leaves at 21:30; we propose testing a 22:15 departure.",
+      "steps": [
+       "State the proposed departure time.",
+       "Keep the Tuesday and Thursday trial days."
+      ],
+      "over_limit": [],
+      "problem": "The slide proposes 22:15, but you only say “a later trip.”",
+      "action": "State the proposed departure time. Keep the Tuesday and Thursday trial days.",
+      "evidence": [
+       {
+        "kind": "speech",
+        "id": "s1.2",
+        "slide_index": 0,
+        "start_ms": 2961,
+        "end_ms": 9100,
+        "text": "Some students are still in labs when it goes, so I am proposing a later trip on two evenings."
+       }
+      ],
+      "gain_slide_points": 13.3,
+      "gain_overall_points": 3.1
+     }
+    ],
+    "score": 53,
+    "level": "competent"
+   },
+   "1": {
+    "status": "scored",
+    "criteria": [
+     {
+      "id": "essential_coverage",
+      "label": "Essential coverage",
+      "maximum_points": 40,
+      "level": "competent",
+      "anchor": "Essential meaning communicated appropriately",
+      "points": 26.67,
+      "reason": "You communicated all three key ideas: 44 responses, 28 riders missing the last shuttle, and a one-week survey.",
+      "next_level": "Prioritize what the 28 responses mean for the committee, while making clear that the one-week sample is limited.",
+      "evidence": [
+       {
+        "kind": "speech",
+        "id": "s2.1",
+        "slide_index": 1,
+        "start_ms": 18300,
+        "end_ms": 21100,
+        "text": "We got forty four responses in one week."
+       },
+       {
+        "kind": "speech",
+        "id": "s2.2",
+        "slide_index": 1,
+        "start_ms": 21100,
+        "end_ms": 25300,
+        "text": "Twenty eight said they had missed the last shuttle at least once."
+       }
+      ]
+     },
+     {
+      "id": "explanation_depth",
+      "label": "Explanation depth",
+      "maximum_points": 35,
+      "level": "competent",
+      "anchor": "Suitable explanations or examples establish meaning",
+      "points": 23.33,
+      "reason": "You explain that the survey cannot show likely ride frequency and frame the count as a reason to test the service.",
+      "next_level": "Connect the one-week collection period to how cautiously the committee should interpret the responses.",
+      "evidence": [
+       {
+        "kind": "speech",
+        "id": "s2.3",
+        "slide_index": 1,
+        "start_ms": 31400,
+        "end_ms": 37800,
+        "text": "The survey cannot tell us how often they would ride, so the count is a reason to test the service."
+       }
+      ]
+     },
+     {
+      "id": "clarity_relevance",
+      "label": "Clarity and relevance",
+      "maximum_points": 25,
+      "level": "competent",
+      "anchor": "Clear, relevant expression supports understanding",
+      "points": 16.67,
+      "reason": "The three sentences are concise and relevant, moving from the response count to its limitation and use.",
+      "next_level": "Make the sample limitation more precise by saying what the single week does—and does not—tell the committee.",
+      "evidence": [
+       {
+        "kind": "speech",
+        "id": "s2.1",
+        "slide_index": 1,
+        "start_ms": 18300,
+        "end_ms": 21100,
+        "text": "We got forty four responses in one week."
+       },
+       {
+        "kind": "speech",
+        "id": "s2.2",
+        "slide_index": 1,
+        "start_ms": 21100,
+        "end_ms": 25300,
+        "text": "Twenty eight said they had missed the last shuttle at least once."
+       },
+       {
+        "kind": "speech",
+        "id": "s2.3",
+        "slide_index": 1,
+        "start_ms": 31400,
+        "end_ms": 37800,
+        "text": "The survey cannot tell us how often they would ride, so the count is a reason to test the service."
+       }
+      ]
+     }
+    ],
+    "must_cover": [],
+    "strength": {
+     "text": "You avoid treating the survey count as a forecast and explain why it supports testing the service.",
+     "evidence": [
+      {
+       "kind": "speech",
+       "id": "s2.3",
+       "slide_index": 1,
+       "start_ms": 31400,
+       "end_ms": 37800,
+       "text": "The survey cannot tell us how often they would ride, so the count is a reason to test the service."
+      }
+     ]
+    },
+    "improvements": [
+     {
+      "criterion": "explanation_depth",
+      "headline": "Explain the week limit",
+      "explanation": [
+       "You note the survey lasted one week, but do not explain what that limits.",
+       "The slide identifies the one-week response period as context for the results."
+      ],
+      "example": "Because responses came from one week, we should treat them as a signal, not a full picture.",
+      "steps": [
+       "Explain how the short collection period limits the results.",
+       "Connect that limit to testing the shuttle."
+      ],
+      "over_limit": [
+       "example"
+      ],
+      "problem": "You note the survey lasted one week, but do not explain what that limits. The slide identifies the one-week response period as context for the results.",
+      "action": "Explain how the short collection period limits the results. Connect that limit to testing the shuttle.",
+      "evidence": [
+       {
+        "kind": "speech",
+        "id": "s2.1",
+        "slide_index": 1,
+        "start_ms": 18300,
+        "end_ms": 21100,
+        "text": "We got forty four responses in one week."
+       }
+      ],
+      "gain_slide_points": 11.7,
+      "gain_overall_points": 2.7
+     }
+    ],
+    "score": 67,
+    "level": "competent"
+   },
+   "2": {
+    "status": "scored",
+    "criteria": [
+     {
+      "id": "essential_coverage",
+      "label": "Essential coverage",
+      "maximum_points": 40,
+      "level": "competent",
+      "anchor": "Essential meaning communicated appropriately",
+      "points": 26.67,
+      "reason": "You cover the three trial measures and link the four-week results to a decision, though the cost measure lacks the per-additional-trip detail.",
+      "next_level": "Name operating cost per additional trip explicitly, then prioritize how each measure will inform the four-week decision.",
+      "evidence": [
+       {
+        "kind": "speech",
+        "id": "s3.1",
+        "slide_index": 2,
+        "start_ms": 38900,
+        "end_ms": 48300,
+        "text": "For each trip count boardings record operating cost compare both days check for unusually quiet weeks and report back after four weeks so we can decide whether to keep the later departure or move it to different evenings."
+       }
+      ]
+     },
+     {
+      "id": "explanation_depth",
+      "label": "Explanation depth",
+      "maximum_points": 35,
+      "level": "competent",
+      "anchor": "Suitable explanations or examples establish meaning",
+      "points": 23.33,
+      "reason": "You explain how the results will guide whether to keep the later departure or change its evenings, and defer a longer commitment until usage is known.",
+      "next_level": "Make the connection between each measure and the decision explicit, especially how boardings and cost will shape the choice.",
+      "evidence": [
+       {
+        "kind": "speech",
+        "id": "s3.1",
+        "slide_index": 2,
+        "start_ms": 38900,
+        "end_ms": 48300,
+        "text": "For each trip count boardings record operating cost compare both days check for unusually quiet weeks and report back after four weeks so we can decide whether to keep the later departure or move it to different evenings."
+       },
+       {
+        "kind": "speech",
+        "id": "s3.3",
+        "slide_index": 2,
+        "start_ms": 53469,
+        "end_ms": 57800,
+        "text": "We can make a longer commitment once we see who uses it."
+       }
+      ]
+     },
+     {
+      "id": "clarity_relevance",
+      "label": "Clarity and relevance",
+      "maximum_points": 25,
+      "level": "competent",
+      "anchor": "Clear, relevant expression supports understanding",
+      "points": 16.67,
+      "reason": "The content stays relevant and the decision is understandable, but the first sentence bundles several actions and “both days” is unclear.",
+      "next_level": "Break the first sentence into shorter steps and clarify what “both days” refers to.",
+      "evidence": [
+       {
+        "kind": "speech",
+        "id": "s3.1",
+        "slide_index": 2,
+        "start_ms": 38900,
+        "end_ms": 48300,
+        "text": "For each trip count boardings record operating cost compare both days check for unusually quiet weeks and report back after four weeks so we can decide whether to keep the later departure or move it to different evenings."
+       },
+       {
+        "kind": "speech",
+        "id": "s3.2",
+        "slide_index": 2,
+        "start_ms": 49500,
+        "end_ms": 53469,
+        "text": "The decision today is whether to run that four week test."
+       }
+      ]
+     }
+    ],
+    "must_cover": [],
+    "strength": {
+     "text": "You connect the four-week review to a concrete choice about the later departure.",
+     "evidence": [
+      {
+       "kind": "speech",
+       "id": "s3.1",
+       "slide_index": 2,
+       "start_ms": 38900,
+       "end_ms": 48300,
+       "text": "For each trip count boardings record operating cost compare both days check for unusually quiet weeks and report back after four weeks so we can decide whether to keep the later departure or move it to different evenings."
+      }
+     ]
+    },
+    "improvements": [
+     {
+      "criterion": "essential_coverage",
+      "headline": "Specify trip cost",
+      "explanation": [
+       "You mention operating cost, but not cost per additional trip.",
+       "That distinction is part of the slide’s trial measures."
+      ],
+      "example": "We’ll track boardings on each late departure and the cost of each additional trip.",
+      "steps": [
+       "State the cost measure precisely.",
+       "Name boardings for each late departure."
+      ],
+      "over_limit": [],
+      "problem": "You mention operating cost, but not cost per additional trip. That distinction is part of the slide’s trial measures.",
+      "action": "State the cost measure precisely. Name boardings for each late departure.",
+      "evidence": [
+       {
+        "kind": "speech",
+        "id": "s3.1",
+        "slide_index": 2,
+        "start_ms": 38900,
+        "end_ms": 48300,
+        "text": "For each trip count boardings record operating cost compare both days check for unusually quiet weeks and report back after four weeks so we can decide whether to keep the later departure or move it to different evenings."
+       }
+      ],
+      "gain_slide_points": 13.3,
+      "gain_overall_points": 3.1
+     },
+     {
+      "criterion": "clarity_relevance",
+      "headline": "Split the long sentence",
+      "explanation": [
+       "The first sentence strings together several actions without clear breaks.",
+       "“Compare both days” does not make clear which days you mean."
+      ],
+      "example": "We’ll count boardings and record the cost for each additional trip. After four weeks, we’ll review the results.",
+      "steps": [
+       "Break the actions into shorter sentences.",
+       "Clarify what “both days” means."
+      ],
+      "over_limit": [
+       "example"
+      ],
+      "problem": "The first sentence strings together several actions without clear breaks. “Compare both days” does not make clear which days you mean.",
+      "action": "Break the actions into shorter sentences. Clarify what “both days” means.",
+      "evidence": [
+       {
+        "kind": "speech",
+        "id": "s3.1",
+        "slide_index": 2,
+        "start_ms": 38900,
+        "end_ms": 48300,
+        "text": "For each trip count boardings record operating cost compare both days check for unusually quiet weeks and report back after four weeks so we can decide whether to keep the later departure or move it to different evenings."
+       }
+      ],
+      "gain_slide_points": 8.3,
+      "gain_overall_points": 1.9
+     }
+    ],
+    "score": 67,
+    "level": "competent"
+   }
+  },
+  "whole": {
+   "status": "scored",
+   "criteria": [
+    {
+     "id": "structure",
+     "label": "Structure",
+     "maximum_points": 25,
+     "level": "advanced",
+     "anchor": "Opening and conclusion form an effective framework",
+     "points": 25.0,
+     "reason": "The opening frames the shuttle problem and proposal, and the closing returns to the decision and limits commitment to a trial.",
+     "next_level": "",
+     "evidence": [
+      {
+       "kind": "speech",
+       "id": "s1.1",
+       "slide_index": 0,
+       "start_ms": 700,
+       "end_ms": 2961,
+       "text": "Our last shuttle leaves at nine thirty."
+      },
+      {
+       "kind": "speech",
+       "id": "s1.2",
+       "slide_index": 0,
+       "start_ms": 2961,
+       "end_ms": 9100,
+       "text": "Some students are still in labs when it goes, so I am proposing a later trip on two evenings."
+      },
+      {
+       "kind": "speech",
+       "id": "s3.2",
+       "slide_index": 2,
+       "start_ms": 49500,
+       "end_ms": 53469,
+       "text": "The decision today is whether to run that four week test."
+      },
+      {
+       "kind": "speech",
+       "id": "s3.3",
+       "slide_index": 2,
+       "start_ms": 53469,
+       "end_ms": 57800,
+       "text": "We can make a longer commitment once we see who uses it."
+      }
+     ]
+    },
+    {
+     "id": "coherence",
+     "label": "Coherence",
+     "maximum_points": 25,
+     "level": "competent",
+     "anchor": "Ideas and transitions form a logical sequence",
+     "points": 16.67,
+     "reason": "The talk moves logically from the proposal to survey evidence and then to a trial and decision, though the final slide's list is difficult to follow.",
+     "next_level": "Break the trial plan into distinct measures and connect them clearly to the decision.",
+     "evidence": [
+      {
+       "kind": "speech",
+       "id": "s1.3",
+       "slide_index": 0,
+       "start_ms": 9900,
+       "end_ms": 17100,
+       "text": "We would start with Tuesdays and Thursdays and see whether the later departure solves a problem students actually have."
+      },
+      {
+       "kind": "speech",
+       "id": "s2.3",
+       "slide_index": 1,
+       "start_ms": 31400,
+       "end_ms": 37800,
+       "text": "The survey cannot tell us how often they would ride, so the count is a reason to test the service."
+      },
+      {
+       "kind": "speech",
+       "id": "s3.1",
+       "slide_index": 2,
+       "start_ms": 38900,
+       "end_ms": 48300,
+       "text": "For each trip count boardings record operating cost compare both days check for unusually quiet weeks and report back after four weeks so we can decide whether to keep the later departure or move it to different evenings."
+      },
+      {
+       "kind": "speech",
+       "id": "s3.2",
+       "slide_index": 2,
+       "start_ms": 49500,
+       "end_ms": 53469,
+       "text": "The decision today is whether to run that four week test."
+      }
+     ]
+    },
+    {
+     "id": "audience_suitability",
+     "label": "Audience suitability",
+     "maximum_points": 25,
+     "level": "competent",
+     "anchor": "Context and terminology suit the supplied audience",
+     "points": 16.67,
+     "reason": "The proposal is framed for a committee decision, and the speaker explains why the survey supports testing rather than predicting ridership.",
+     "next_level": "Make the trial's reporting plan easier for committee members to follow.",
+     "evidence": [
+      {
+       "kind": "speech",
+       "id": "s1.2",
+       "slide_index": 0,
+       "start_ms": 2961,
+       "end_ms": 9100,
+       "text": "Some students are still in labs when it goes, so I am proposing a later trip on two evenings."
+      },
+      {
+       "kind": "speech",
+       "id": "s2.3",
+       "slide_index": 1,
+       "start_ms": 31400,
+       "end_ms": 37800,
+       "text": "The survey cannot tell us how often they would ride, so the count is a reason to test the service."
+      },
+      {
+       "kind": "speech",
+       "id": "s3.2",
+       "slide_index": 2,
+       "start_ms": 49500,
+       "end_ms": 53469,
+       "text": "The decision today is whether to run that four week test."
+      }
+     ]
+    },
+    {
+     "id": "delivery",
+     "label": "Delivery",
+     "maximum_points": 25,
+     "level": "emerging",
+     "anchor": "Supported disruptions sometimes impede understanding",
+     "points": 8.33,
+     "reason": "The talk fits the time, but the rapid, unpunctuated list on slide 3 makes the trial measures harder to process.",
+     "next_level": "Slow the slide 3 list and separate each measure with a brief pause.",
+     "evidence": [
+      {
+       "kind": "speech",
+       "id": "s3.1",
+       "slide_index": 2,
+       "start_ms": 38900,
+       "end_ms": 48300,
+       "text": "For each trip count boardings record operating cost compare both days check for unusually quiet weeks and report back after four weeks so we can decide whether to keep the later departure or move it to different evenings."
+      },
+      {
+       "kind": "measurement",
+       "id": "m:pace",
+       "text": "Speaking rate over speaking time"
+      },
+      {
+       "kind": "measurement",
+       "id": "m:time",
+       "text": "Total time vs required time (seconds)"
+      },
+      {
+       "kind": "measurement",
+       "id": "m:pauses",
+       "text": "Silences of 2 s or more inside a slide"
+      }
+     ]
+    }
+   ],
+   "top_priorities": [
+    {
+     "headline": "Break up the list",
+     "explanation": [
+      "Slide 3 packs several trial tasks into one long sentence.",
+      "The fast pace makes the measures harder to distinguish."
+     ],
+     "example": "For each trip, we’ll count boardings and record the operating cost.",
+     "steps": [
+      "Separate the measures into short phrases.",
+      "Pause briefly between each task."
+     ],
+     "over_limit": [],
+     "problem": "Slide 3 packs several trial tasks into one long sentence. The fast pace makes the measures harder to distinguish.",
+     "action": "Separate the measures into short phrases. Pause briefly between each task.",
+     "title": "Break up the list",
+     "why": "Slide 3 packs several trial tasks into one long sentence. The fast pace makes the measures harder to distinguish.",
+     "slide_index": 2
+    },
+    {
+     "headline": "Clarify the test",
+     "explanation": [
+      "Slide 3 names a four-week test but compresses what happens afterward.",
+      "Make the reporting step and decision point easy to hear."
+     ],
+     "example": "After four weeks, we’ll report the results and decide whether to continue.",
+     "steps": [
+      "State when the report comes back.",
+      "Link the results to the committee's decision."
+     ],
+     "over_limit": [],
+     "problem": "Slide 3 names a four-week test but compresses what happens afterward. Make the reporting step and decision point easy to hear.",
+     "action": "State when the report comes back. Link the results to the committee's decision.",
+     "title": "Clarify the test",
+     "why": "Slide 3 names a four-week test but compresses what happens afterward. Make the reporting step and decision point easy to hear.",
+     "slide_index": 2
+    }
+   ],
+   "summary": "The rehearsal gives a clear proposal, a careful reason to test it, and a defined decision point. The main improvement is making the final slide's measures easier to process by breaking up the fast, crowded list.",
+   "score": 67,
+   "level": "competent"
+  },
+  "scores": {
+   "overall": 64,
+   "overall_level": "competent",
+   "slide_average": 62.2,
+   "whole": 67,
+   "withheld": []
+  }
+ }
+}

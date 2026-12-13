@@ -123,3 +123,17 @@ test('revised feedback is received before completed segment state can expose an 
   assert.equal(received,true);assert.equal(readCapture(id).remote.segments[0].status,'completed');
  } finally { delete globalThis.captureFeedbackReceived; }
 });
+// Claude (Opus 5.5), 2026-12-12: a slide whose audio the server failed to transcribe stops waiting.
+test('a failed transcription marks only its slide transcription_failed instead of waiting forever',()=>{
+ const m=manifest([segment(0,0,0,1000),segment(1,1,1000,2000)],true),id=setup(m);
+ writeStored(`capture-outbox:v1:${id}`,{...readCapture(id),remote:{...status(id),segments:[{sequence:0,status:'failed'},{sequence:1,status:'transcribing'}]}});
+ const old={status:'running',slides:[{slide_index:0,status:'pending',score:null},{slide_index:1,status:'pending',score:null}]};
+ const visible=captureFeedback(readCapture(id),old);
+ assert.deepEqual(visible.slides.map(s=>s.reason),['transcription_failed','awaiting_segments']);
+});
+test('a segment refused by the daily audio limit says so instead of offering a retry',()=>{
+ const m=manifest([segment(0,0,0,1000)],true),id=setup(m);
+ writeStored(`capture-outbox:v1:${id}`,{...readCapture(id),remote:{...status(id),segments:[{sequence:0,status:'failed',error:{code:'daily_audio_limit',message:'limit'}}]}});
+ const visible=captureFeedback(readCapture(id),{status:'running',slides:[{slide_index:0,status:'pending',score:null}]});
+ assert.equal(visible.slides[0].reason,'daily_audio_limit');
+});

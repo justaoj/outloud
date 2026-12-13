@@ -5,7 +5,7 @@ import Animated, { runOnJS, useAnimatedStyle, useSharedValue, withTiming } from 
 import { Enter, Txt, useFrame } from '../design/frame';
 import { Glyph, UIIcon } from '../design/icons';
 import { EASE_SCREEN, F, FRAME_H, FRAME_W, PRESENTATION_TITLE } from '../design/tokens';
-import { BACK_FADE_Y, REVIEW_PAGE_SWIPE } from '../domain/gestures';
+import { BACK_FADE_Y, qaPullProgress, REVIEW_PAGE_SWIPE, PAGE_OPEN_MS } from '../domain/gestures';
 import { useTheme } from '../design/theme';
 import { HintRow, PageSurface } from '../design/ui';
 import { useTileEntrance } from '../design/motion';
@@ -19,6 +19,7 @@ import { runAttemptIds } from '../domain/run';
 import { useBack, useShell } from './shared';
 import { usePageFooter } from './pageFooter';
 import { PanView } from '../design/PanView';
+import { EdgePull, type Edges } from '../design/EdgePull';
 import { haptic, navigationSoundNow, playSound } from '../design/feedback';
 
 const TILE_ROW_HEIGHT = 46;
@@ -39,6 +40,10 @@ export function OverviewScreen({active=true}:{active?:boolean}) {
   const fadeY=useSharedValue(0);
   const footer=usePageFooter(active,fadeY,nav.from==='rehearse'?'rehearse':'home');
   const leaving=useRef(false);
+  // Build 145 (John): pulling Q&A up fades these hints out by halfway, so they never overlap the Q&A page coming in.
+  const qaHintFade=useSharedValue(0);
+  const qaHintStyle=useAnimatedStyle(()=>({opacity:Math.max(0,1-2*qaHintFade.value)}));
+  useEffect(()=>{if(active)qaHintFade.set(0);},[active,qaHintFade]);
   const dragDirection=useRef<'up' | 'down' | null>(null);
   const [peek, setPeek] = useState<SlidePeek | null>(null);
   if (!active && peek) setPeek(null);
@@ -53,6 +58,8 @@ export function OverviewScreen({active=true}:{active?:boolean}) {
   const [summaryHeight, setSummaryHeight] = useState(SUMMARY_MAX_HEIGHT);
   const [summaryContentHeight, setSummaryContentHeight] = useState(0);
   const summaryOffset = useRef(0);
+  const panDriving = useRef(false);
+  const summaryEdges = useSharedValue<Edges>({ on: false, top: true, bottom: false }), gridEdges = useSharedValue<Edges>({ on: false, top: true, bottom: false });
   const grid = useRef<{ top: number | null; offset: number }>({ top: null, offset: 0 });
   const scrollSummary = summaryContentHeight > summaryHeight + 1;
   const swipeFade=useAnimatedStyle(()=>({opacity:Math.max(0,1-Math.max(0,fadeY.value)/BACK_FADE_Y)}));
@@ -63,7 +70,17 @@ export function OverviewScreen({active=true}:{active?:boolean}) {
   const toBack=()=>nav.from==='rehearse'
     ? go('rehearse',{deckId:nav.deckId,slide:nav.sel,sel:nav.sel})
     : go('home');
-  useBack(active,()=>{if(peekTouch.current)closePeek();else if(!leaving.current)toBack();return true;});
+  // Build 102: the system Back gesture fades out like a downward swipe instead of cutting.
+  useBack(active,()=>{if(peekTouch.current)closePeek();else if(!leaving.current){leaving.current=true;navigationSoundNow('close',{swipe:false});
+    fadeY.set(withTiming(BACK_FADE_Y,{duration:REVIEW_PAGE_SWIPE.exitMs,easing:EASE_SCREEN},done=>{if(done)runOnJS(toBack)();}));}return true;});
+  // Keep the EdgePull state in step with the boxes' sizes (scrolling updates it from onScroll).
+  const deckSlides = model?.n ?? 0;
+  useEffect(() => {
+    const rows = Math.ceil(deckSlides / 7), full = rows * TILE_ROW_HEIGHT + Math.max(0, rows - 1) * TILE_ROW_GAP;
+    const so = summaryOffset.current, go_ = grid.current.offset;
+    summaryEdges.set({ on: active && summaryContentHeight > summaryHeight + 1, top: so <= 1, bottom: so + summaryHeight >= summaryContentHeight - 1 });
+    gridEdges.set({ on: active && !peek && full > gridHeight + 1, top: go_ <= 1, bottom: go_ + gridHeight >= full - 1 });
+  }, [active, deckSlides, gridEdges, gridHeight, peek, summaryContentHeight, summaryEdges, summaryHeight]);
   if(!model||!run)return null;
   const total=model.total,target=model.targetSum;
   const recordedAt = new Date(run.createdAt);
@@ -76,8 +93,8 @@ export function OverviewScreen({active=true}:{active?:boolean}) {
   const scoreStatus=score.status==='Combined recordings'?'Overall score unavailable':score.status;
   const scoringSelection = runAttemptIds(run).length > 1 &&
     ['Scoring selected takes…', 'Transcript pending', 'Transcript changes pending', 'Settings sync pending', 'Overall score sync pending'].includes(scoreStatus);
-  // Long statuses ("Record the whole presentation…") go on the line below, not in the 58 px number slot.
-  const status=score.score===null?(stale?'Updating…':scoreStatus.length>14?'—':scoreStatus):`${score.score}%`;
+  // Long statuses ("Record the whole presentation…") and the updating state go on the line below, not in the 58 px number slot.
+  const status=score.score===null?(stale||scoreStatus.length>14?'—':scoreStatus):`${score.score}%`;
   const critical=scores.items.filter(item=>item.level==='beginning'||item.level==='emerging').length;
   const hasSlideScores=scores.items.some(item=>item.score!==null);
   const tiles=Array.from({length:model.n},(_,i)=>scores.items[i]);
@@ -108,55 +125,80 @@ export function OverviewScreen({active=true}:{active?:boolean}) {
   const openFeedback=()=>go('feedback',{deckId:model.deck.id,sel:nav.sel,from:'full'});
   // OpenAI Codex, 2026-11-19: Listen Back returns to this screen, regardless of how Full Review was opened.
   const openListen=()=>go('listen',{deckId:model.deck.id,sel:nav.sel,from:'full'});
+  // Build 147 (John): Q&A needs the whole presentation recorded, so it is not offered (hint or pull) before that.
   const openQA=()=>go('qa',{deckId:model.deck.id,sel:nav.sel,from:'full'});
-  const resetSwipe=()=>fadeY.set(withTiming(0,{duration:REVIEW_PAGE_SWIPE.resetMs,easing:EASE_SCREEN}));
+  // Build 147 (John): a tap on the Q&A hint fades these hints out first, as a pull does, then opens Q&A.
+  const tapQA=()=>{if(leaving.current)return;leaving.current=true;qaHintFade.set(withTiming(1,{duration:120,easing:EASE_SCREEN},done=>{if(done)runOnJS(openQA)();}));};
+  const resetSwipe=()=>{fadeY.set(withTiming(0,{duration:REVIEW_PAGE_SWIPE.resetMs,easing:EASE_SCREEN}));qaHintFade.set(withTiming(0,{duration:REVIEW_PAGE_SWIPE.resetMs,easing:EASE_SCREEN}));};
   const fromRehearsal = nav.from === 'rehearse';
   const sharedTitleEntry = fromRehearsal || nav.from === 'wait';
+  const pageMove = (g: { dx: number; dy: number }) => {
+    const direction = dragDirection.current ??= g.dy < 0 ? 'up' : 'down';
+    if (direction === 'up') {
+      qaPull?.update({ deckId: model.deck.id, sel: nav.sel, from: 'full' }, -g.dy/frame.s, frame.compact ? 760 : FRAME_H);
+      if (qaPull) qaHintFade.set(qaPullProgress(-g.dy/frame.s, frame.compact ? 760 : FRAME_H));
+    } else fadeY.set(Math.min(BACK_FADE_Y, Math.max(0, g.dy/frame.s)));
+  };
+  const pageRelease = (g: { dy: number; vy: number }) => {
+    if (leaving.current) return;
+    const distance=g.dy/frame.s;
+    const direction=dragDirection.current ?? (distance < 0 ? 'up' : 'down');
+    dragDirection.current=null;
+    if (direction === 'up') {
+      if (qaPull) {
+        const opens = qaPull.release(-distance, -g.vy/frame.s);
+        qaHintFade.set(withTiming(opens ? 1 : 0, { duration: REVIEW_PAGE_SWIPE.resetMs, easing: EASE_SCREEN }));
+      }
+      else if (distance < -REVIEW_PAGE_SWIPE.distance) { leaving.current=true; openQA(); }
+    } else if (distance > REVIEW_PAGE_SWIPE.distance) {
+      leaving.current=true;
+      navigationSoundNow('close');
+      fadeY.set(withTiming(BACK_FADE_Y,{duration:REVIEW_PAGE_SWIPE.exitMs,easing:EASE_SCREEN},done=>{if(done)runOnJS(toBack)();}));
+    } else resetSwipe();
+  };
+  // Build 140 (John): a swipe that starts inside a scrolling box changes page when the box rests on that edge (top for a
+  // swipe down, bottom for a swipe up). Android's scroll view keeps such a touch natively, so the box's EdgePull takes it.
+  const setEdges = (box: 'summary' | 'grid') => {
+    const [o, h, full, on] = box === 'summary' ? [summaryOffset.current, summaryHeight, summaryContentHeight, scrollSummary] : [grid.current.offset, gridHeight, gridContentHeight, scrollGrid && !peek];
+    (box === 'summary' ? summaryEdges : gridEdges).set({ on: on && active, top: o <= 1, bottom: o + h >= full - 1 });
+  };
+  const pullMove = (dy: number) => {
+    if (leaving.current || panDriving.current) return;
+    if (dragDirection.current === null && qaPull?.busy()) return;
+    pageMove({ dx: 0, dy });
+  };
+  const pullEnd = (dy: number, vy: number, canceled: boolean) => {
+    if (leaving.current || panDriving.current) return;
+    if (canceled) { dragDirection.current = null; qaPull?.cancel(false); resetSwipe(); return; }
+    pageRelease({ dy, vy });
+  };
   const shouldNavigate = (e: GestureResponderEvent, g: PanResponderGestureState) => {
     if (!active || leaving.current || qaPull?.busy() || peekTouch.current || Math.abs(g.dy) <= 12 || Math.abs(g.dy) <= Math.abs(g.dx)) return false;
     const x = (e.nativeEvent.pageX - g.dx - frame.left) / frame.s;
     const y = (e.nativeEvent.pageY - g.dy - frame.top) / frame.s - CONTENT_TOP;
     if (x < CONTENT_INSET || x >= FRAME_W - CONTENT_INSET) return true;
-    const atEdge = (offset: number, height: number, fullHeight: number) =>
-      g.dy > 0 ? offset <= 1 : offset + height >= fullHeight - 1;
-    if (scrollSummary && y >= 0 && y < summaryHeight) return atEdge(summaryOffset.current, summaryHeight, summaryContentHeight);
-    const { top, offset } = grid.current;
-    if (scrollGrid && top !== null && y >= top && y < top + gridHeight) return atEdge(offset, gridHeight, gridContentHeight);
+    // Inside a scrolling box the box's EdgePull decides (the scroll view keeps the touch on Android).
+    if (scrollSummary && y >= 0 && y < summaryHeight) return false;
+    const { top } = grid.current;
+    if (scrollGrid && top !== null && y >= top && y < top + gridHeight) return false;
     return true;
   };
-  return <><Enter kind={active?nav.nav:null} duration={REVIEW_PAGE_SWIPE.enterMs} scaleIn={!sharedTitleEntry}><PanView style={[StyleSheet.absoluteFill,swipeFade]}
+  return <><Enter kind={active?nav.nav:null} duration={PAGE_OPEN_MS} scaleIn={!sharedTitleEntry}><PanView style={[StyleSheet.absoluteFill,swipeFade]}
     onTouchStart={event => { if (event.nativeEvent.touches.length > 1) closePeek(); }}
     onTouchMove={movePeek} onTouchEnd={releasePeek} onTouchCancel={closePeek}
     onMoveShouldCapture={shouldNavigate}
     onMoveShould={shouldNavigate}
-    onGrant={()=>{dragDirection.current=null;}}
-    onMove={(_e,g)=>{
-      const direction = dragDirection.current ??= g.dy < 0 ? 'up' : 'down';
-      if (direction === 'up') {
-        qaPull?.update({ deckId: model.deck.id, sel: nav.sel, from: 'full' }, -g.dy/frame.s, frame.compact ? 760 : FRAME_H);
-      } else fadeY.set(Math.min(BACK_FADE_Y, Math.max(0, g.dy/frame.s)));
-    }}
-    onRelease={(_e,g)=>{
-      if (leaving.current) return;
-      const distance=g.dy/frame.s;
-      const direction=dragDirection.current ?? (distance < 0 ? 'up' : 'down');
-      dragDirection.current=null;
-      if (direction === 'up') {
-        if (qaPull) qaPull.release(-distance, -g.vy/frame.s);
-        else if (distance < -REVIEW_PAGE_SWIPE.distance) { leaving.current=true; openQA(); }
-      } else if (distance > REVIEW_PAGE_SWIPE.distance) {
-        leaving.current=true;
-        navigationSoundNow('close');
-        fadeY.set(withTiming(BACK_FADE_Y,{duration:REVIEW_PAGE_SWIPE.exitMs,easing:EASE_SCREEN},done=>{if(done)runOnJS(toBack)();}));
-      } else resetSwipe();
-    }}
-    onTerminate={event=>{dragDirection.current=null;qaPull?.cancel(!!event?.nativeEvent?.touches?.length);if(!leaving.current)resetSwipe();}}>
+    onGrant={()=>{dragDirection.current=null;panDriving.current=true;}}
+    onMove={(_e,g)=>pageMove(g)}
+    onRelease={(_e,g)=>{panDriving.current=false;pageRelease(g);}}
+    onTerminate={event=>{panDriving.current=false;dragDirection.current=null;qaPull?.cancel(!!event?.nativeEvent?.touches?.length);if(!leaving.current)resetSwipe();}}>
     <PageSurface hue={model.deck.hue}/>
     <View style={styles.content}>
+    <EdgePull testID="overall-review-summary-pull" edges={summaryEdges} slop={12 * frame.s} onMove={pullMove} onEnd={pullEnd} style={styles.summaryBox}>
     <ScrollView testID="overall-review-summary" style={styles.summary} scrollEnabled={scrollSummary}
       onLayout={event => setSummaryHeight(event.nativeEvent.layout.height)}
       onContentSizeChange={(_width, height) => setSummaryContentHeight(height)}
-      onScroll={event => { summaryOffset.current = event.nativeEvent.contentOffset.y; }} scrollEventThrottle={16}
+      onScroll={event => { summaryOffset.current = event.nativeEvent.contentOffset.y; setEdges('summary'); }} scrollEventThrottle={16}
       showsVerticalScrollIndicator={scrollSummary} bounces={false} nestedScrollEnabled>
     <View style={styles.header}>
       <Txt testID="overall-review-title" verbatim maxFontSizeMultiplier={sharedTitleEntry ? 1.1 : 0}
@@ -173,6 +215,7 @@ export function OverviewScreen({active=true}:{active?:boolean}) {
         <Txt maxFontSizeMultiplier={0} style={[styles.grade,{color:c.accent}]}>{v3.busy?'Requesting…':v3.outdated?'From before your latest changes · Tap to update':'No AI feedback yet · Tap to request'}</Txt></Pressable>
       :<Txt maxFontSizeMultiplier={0} style={[styles.grade,{color:c.secondary}]}>{stale?'Updating saved score…':score.score===null?scoreStatus:scoreLevelLabel(score.level)}</Txt>}</View>
     </ScrollView>
+    </EdgePull>
     <View style={styles.stats}>
       <Stat value={hasSlideScores?String(critical):'—'} label="critical"
         indicator={hasSlideScores ? (critical ? 'warning' : 'check') : undefined} />
@@ -180,9 +223,10 @@ export function OverviewScreen({active=true}:{active?:boolean}) {
       <Stat value={wpm==null?'—':String(wpm)} label="words per minute" />
     </View>
     <View style={styles.slideHeader}><Txt style={[styles.section,{color:c.text}]}>Slides</Txt><Txt style={[styles.help,{color:c.secondary}]}>Tap to review · Hold to peek</Txt></View>
-      <ScrollView testID="overall-review-slides" style={styles.tiles} contentContainerStyle={styles.tileContent} scrollEnabled={scrollGrid && !peek}
-        onLayout={event => { grid.current.top = event.nativeEvent.layout.y; setGridHeight(event.nativeEvent.layout.height); }}
-        onScroll={event => { grid.current.offset = event.nativeEvent.contentOffset.y; }} scrollEventThrottle={16}
+      <EdgePull testID="overall-review-slides-pull" edges={gridEdges} slop={12 * frame.s} onMove={pullMove} onEnd={pullEnd} style={styles.tiles}
+        onLayout={event => { grid.current.top = event.nativeEvent.layout.y; setGridHeight(event.nativeEvent.layout.height); }}>
+      <ScrollView testID="overall-review-slides" style={styles.tilesScroll} contentContainerStyle={styles.tileContent} scrollEnabled={scrollGrid && !peek}
+        onScroll={event => { grid.current.offset = event.nativeEvent.contentOffset.y; setEdges('grid'); }} scrollEventThrottle={16}
         showsVerticalScrollIndicator={scrollGrid} bounces={false} nestedScrollEnabled>
       {/* OpenAI Codex, 2026-11-21: keep slide number above its score and fit seven tiles per row. */}
       {Array.from({length:rowCount},(_,row)=><View key={row} style={styles.tileRow}>{tiles.slice(row*7,row*7+7).map((_,i)=>{
@@ -206,7 +250,6 @@ export function OverviewScreen({active=true}:{active?:boolean}) {
           children: <>
             <Txt style={[styles.tileNumber,{color:score?.score!=null?c.gradeOnFill:c.secondary}]}>{slideIndex+1}</Txt>
             {score?.score!=null&&<Txt style={[styles.tileScore,{color:c.gradeOnFill}]}>{score.score}</Txt>}
-            {score?.level==='beginning'&&<Txt style={[styles.tileWarning,{color:c.gradeOnFill}]}>!</Txt>}
           </>,
         };
         return row === 0 && !fromRehearsal
@@ -214,6 +257,7 @@ export function OverviewScreen({active=true}:{active?:boolean}) {
           : <Pressable key={slideIndex} {...tileProps} />;
       })}</View>)}
     </ScrollView>
+    </EdgePull>
     <ReviewDoor title="Feedback" icon="feedback" onPress={openFeedback}
       subtitle={v3 ? `${v3.aggregate.improvements} way${v3.aggregate.improvements===1?'':'s'} to raise your score`
         : `${feedback.aggregate.findings} verified point${feedback.aggregate.findings===1?'':'s'}`} />
@@ -225,8 +269,10 @@ export function OverviewScreen({active=true}:{active?:boolean}) {
       color={tiles[peek.slide]?.score != null ? scoreLevelColor(tiles[peek.slide].level, c) : c.surface} />}
   </PanView></Enter>
   {/* OpenAI Codex, 2026-11-20: review content fades without moving its gesture cues. */}
-  {footer.visible&&<Animated.View pointerEvents={active ? 'box-none' : 'none'} style={[StyleSheet.absoluteFill,footer.style]}>
-    <HintRow hints={[{icon:'h-up',text:'Audience Q&A',nudge:'up',onPress:openQA},{icon:'h-dn',text:nav.from==='rehearse'?'Slide preview':'Home',nudge:'down'}]}/>
+  {footer.visible&&<Animated.View pointerEvents="box-none" style={[StyleSheet.absoluteFill,qaHintStyle]}>
+    <Animated.View pointerEvents={active ? 'box-none' : 'none'} style={[StyleSheet.absoluteFill,footer.style]}>
+      <HintRow hints={[{icon:'h-up' as const,text:'Q&A',nudge:'up' as const,onPress:tapQA},{icon:'h-dn',text:nav.from==='rehearse'?'Slide preview':'Home',nudge:'down'}]}/>
+    </Animated.View>
   </Animated.View>}
   </>;
 }
@@ -280,7 +326,8 @@ function Stat({value,label,wide=false,indicator}:{value:string;label:string;wide
   return <View style={[styles.stat,wide&&styles.wideStat]}>
     <View style={styles.statNumber}>
       {indicator && <UIIcon name={indicator==='warning'?'i-warn':'i-check'} size={16} color={indicator==='warning'?c.bad:c.good} />}
-      <Txt style={[styles.statValue,{color:c.text}]}>{value}</Txt>
+      {/* John (2026-12-12): a long value (e.g. 12:34 / 10:00) shrinks to fit one line instead of wrapping below. */}
+      <Txt numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.5} style={[styles.statValue,{color:c.text}]}>{value}</Txt>
     </View>
     <Txt style={[styles.statLabel,{color:c.secondary}]}>{label}</Txt>
   </View>;
@@ -288,7 +335,8 @@ function Stat({value,label,wide=false,indicator}:{value:string;label:string;wide
 const styles=StyleSheet.create({
   // OpenAI Codex, 2026-11-24: let translations and larger text use space above the scrollable slide grid.
   content: { position:'absolute',top:CONTENT_TOP,bottom:68,left:CONTENT_INSET,right:CONTENT_INSET },
-  summary: { flexGrow:0,maxHeight:SUMMARY_MAX_HEIGHT },
+  summaryBox: { flexGrow:0,flexShrink:1,maxHeight:SUMMARY_MAX_HEIGHT },
+  summary: { flexGrow:0,flexShrink:1,maxHeight:SUMMARY_MAX_HEIGHT },
   header: { marginHorizontal:PRESENTATION_TITLE.inset-CONTENT_INSET,alignItems:'center' },
   title: { ...PRESENTATION_TITLE.text,textAlign:'center' },
   recordedDate: { marginTop:4,fontFamily:F.medium,fontSize:13,lineHeight:17,textAlign:'center' },
@@ -300,19 +348,20 @@ const styles=StyleSheet.create({
   stats: { marginTop:18,flexDirection:'row',gap:8 },
   stat: { flex:1,minWidth:0,alignItems:'center',gap:5 },
   wideStat: { flex:1.45 },
-  statNumber: { flexDirection:'row',alignItems:'center',justifyContent:'center',gap:4 },
-  statValue: { fontFamily:F.display,fontSize:24,lineHeight:29,fontVariant:['tabular-nums'],textAlign:'center' },
+  statNumber: { flexDirection:'row',alignItems:'center',justifyContent:'center',gap:4,maxWidth:'100%' },
+  statValue: { flexShrink:1,fontFamily:F.display,fontSize:24,lineHeight:29,fontVariant:['tabular-nums'],textAlign:'center' },
   statLabel: { fontFamily:F.medium,fontSize:13.5,textAlign:'center' },
   slideHeader: { marginTop:34,flexDirection:'row',justifyContent:'space-between',alignItems:'center' },
   section: { fontFamily:F.bold,fontSize:15 },
   help: { fontFamily:F.medium,fontSize:13.5 },
   tiles: { marginTop:10,flex:1,minHeight:TILE_ROW_HEIGHT,maxHeight:TILE_GRID_HEIGHT },
+  tilesScroll: { flex:1 },
   tileContent: { gap:TILE_ROW_GAP },
   tileRow: { height:TILE_ROW_HEIGHT,flexDirection:'row',gap:6 },
   tile:{position:'relative',width:43,height:TILE_ROW_HEIGHT,borderRadius:16,alignItems:'center',justifyContent:'center'},
   tileNumber:{fontFamily:F.bold,fontSize:14,lineHeight:17},
   tileScore:{fontFamily:F.semibold,fontSize:11.5,lineHeight:14},
-  tileWarning:{position:'absolute',top:2,right:3,fontFamily:F.bold,fontSize:12},
+
   door: { marginTop:10,minHeight:62,borderWidth:1,borderRadius:24,paddingHorizontal:14,paddingVertical:8,flexDirection:'row',alignItems:'center',gap:12 },
   doorText: { flex:1,minWidth:0,gap:4 },
   doorTitle: { fontFamily:F.semibold,fontSize:15 },

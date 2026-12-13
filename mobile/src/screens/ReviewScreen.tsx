@@ -8,22 +8,23 @@ import { PagerDot } from '../design/motion';
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { Pressable, ScrollView, StyleSheet, View, type GestureResponderEvent, type LayoutChangeEvent, type PanResponderGestureState, type TextProps } from 'react-native';
 import Animated, { runOnJS, useAnimatedStyle, useReducedMotion, useSharedValue, withTiming } from 'react-native-reanimated';
+import { GestureDetector, GestureStateManager, State, useNativeGesture, usePanGesture } from 'react-native-gesture-handler';
 import { Enter, Txt, useFrame } from '../design/frame';
 import { Glyph } from '../design/icons';
 import { PanView } from '../design/PanView';
-import { EASE_SCREEN, F, FRAME_H, FRAME_W } from '../design/tokens';
+import { EASE_SCREEN, F, FRAME_W } from '../design/tokens';
 import { useTheme } from '../design/theme';
 import { useUiText } from '../design/language';
 import { HintRow, PageSurface } from '../design/ui';
 import { MiniSlide } from '../design/SlideCard';
 import { fmt } from '../domain/format';
-import { BACK_FADE_Y, REVIEW_PAGE_SWIPE } from '../domain/gestures';
+import { BACK_FADE_Y, PAGE_FLICK, PAGE_TURN, REVIEW_PAGE_SWIPE, PAGE_OPEN_MS } from '../domain/gestures';
 import { compactFeedbackRows } from '../features/feedback/compactFeedbackRows';
 import { slideText } from '../domain/lines';
 import { covers, fillerTotal } from '../domain/words';
 import { slideTimingLabel } from '../domain/slides';
 import { useSegmentPlayer } from '../features/rehearsal/useSegmentPlayer';
-import { audioOf } from '../features/rehearsal/analysis';
+import { audioOf, retryWorker } from '../features/rehearsal/analysis';
 import { useDeckModel, type DeckModel } from '../features/presentations/useDeckModel';
 import type { ScoreDisplay } from '../features/feedback/PresentationScorePanel';
 // Claude Code, prompted by Seoyeon (2026-11-15): feedback v3 in Review; see docs/ai-feedback-reimplementation.md.
@@ -41,7 +42,13 @@ import { navigationSoundNow, pageTick } from '../design/feedback';
 const CONTENT_TOP=46;
 const CONTENT_INSET=24;
 const REVIEW_WIDTH=FRAME_W-2*CONTENT_INSET;
+// Pages sit a gap apart and slide in from the screen edge, like photos in a gallery.
+const PAGE_GAP=24;
+const PAGE_STRIDE=REVIEW_WIDTH+PAGE_GAP;
 const ISSUE_SWIPE_MS=220;
+const EDGE_RESISTANCE=0.35;
+// Build 140 (John): a flick must be quicker and longer before it turns the page or leaves the slide.
+const SLIDE_EXIT_X=REVIEW_WIDTH/3;
 const EMPTY_SCORE:ScoreDisplay={score:null,level:null,status:'Not graded',state:null,result:null,target:null};
 type ScrollMeasurements=Map<number,{height:number;y:number}>;
 
@@ -53,8 +60,15 @@ export function ReviewScreen({active=true}:{active?:boolean}) {
  const feedback=useRunFeedbackStatus(model,active&&!runScores.v3,runScores.v3?undefined:s);
  const initialX=nav.swipeFrom===undefined||s===nav.swipeFrom?0:s>nav.swipeFrom?SWIPE_ENTRY_X:-SWIPE_ENTRY_X;
  // Selection/source changes reset playback and feedback details together.
- return <ReviewContent key={JSON.stringify([nav.deckId,s,model?.state.run?.parts[s]])} model={model} s={s} active={active} initialX={initialX}
-  runScores={runScores} item={feedback.items[s]}/>;
+ return <>
+  {/* Build 102 (John): every slide's thumbnail is decoded up front (same size as the review's), so swiping to another
+      slide shows it at once instead of loading it. Drawn under the review's opaque page. */}
+  {model&&<View pointerEvents="none" style={styles.preload} importantForAccessibility="no-hide-descendants" accessibilityElementsHidden>
+   {model.deck.pages.map((pg,i)=>pg?<MiniSlide key={i} hue={model.deck.hue} page={pg} title="" width={128} height={72} radius={12}/>:null)}
+  </View>}
+  <ReviewContent key={JSON.stringify([nav.deckId,s,model?.state.run?.parts[s]])} model={model} s={s} active={active} initialX={initialX}
+   runScores={runScores} item={feedback.items[s]}/>
+ </>;
 }
 function ReviewContent({model,s,active,initialX,runScores,item}:{model:DeckModel|null;s:number;active:boolean;initialX:number;
  runScores:ReturnType<typeof useRunScores>;item:ReturnType<typeof useRunFeedbackStatus>['items'][number]|undefined}) {
@@ -77,97 +91,113 @@ function ReviewContent({model,s,active,initialX,runScores,item}:{model:DeckModel
  const recorded=!!model?.state.run?.parts[s]?.segments.some(segment=>segment.endMs>segment.startMs);
  const scores=runScores.scores,scoreItem=scores.items[s]??EMPTY_SCORE;
  const player=useSegmentPlayer(),stopPlayback=player.stop;
- const dy=useSharedValue(0),backExiting=useRef(false);
+ const dy=useSharedValue(0),backExiting=useRef(false),leaveX=useSharedValue(0);
  const backDestination=nav.from==='full'?'full':'rehearse';
  const hasBackUnderlay=footerHandoff?.underlay?.screen===backDestination;
  const footer=usePageFooter(active,dy,backDestination);
  const swipe=useHorizontalSwipeMotion({slideOnly:true,initialX,active});
  const slideX=swipe.x;
  const trackMotion=useAnimatedStyle(()=>({opacity:1,transform:[{translateX:trackX.value+slideX.value}]}));
- useEffect(()=>{if(!active){dragStart.current=null;leavingSlide.current=false;backExiting.current=false;trackX.set(-issueIndex*REVIEW_WIDTH);if(dy.get()>0)dy.set(0);stopPlayback();}},[active,dy,issueIndex,stopPlayback,trackX]);
+ useEffect(()=>{if(!active){dragStart.current=null;leavingSlide.current=false;backExiting.current=false;trackX.set(-issueIndex*PAGE_STRIDE);if(dy.get()>0)dy.set(0);stopPlayback();}},[active,dy,issueIndex,stopPlayback,trackX]);
+ // Stay slid away while the next page covers this one; show again when this page is active again.
+ useEffect(()=>{if(active)leaveX.set(0);},[active,leaveX]);
  useEffect(()=>()=>stopPlayback(),[stopPlayback]);
  const toBack=useCallback(()=>{
   leavingSlide.current=false;swipe.cancel();stopPlayback();
   if(backDestination==='full')go('full',{deckId:nav.deckId,sel:s});
   else go('rehearse',{deckId:nav.deckId,slide:s,sel:s});
  },[backDestination,go,nav.deckId,s,stopPlayback,swipe]);
- const toQA=useCallback(()=>{leavingSlide.current=false;swipe.cancel();stopPlayback();go('qa',{nav:'fade',deckId:nav.deckId,sel:s,from:'review'});},[go,nav.deckId,s,stopPlayback,swipe]);
- const toFull=useCallback(()=>{leavingSlide.current=false;swipe.cancel();stopPlayback();go('full',nav.from==='full'?{deckId:nav.deckId,sel:s}:{deckId:nav.deckId,sel:s,from:'rehearse'});},[go,nav.deckId,nav.from,s,stopPlayback,swipe]);
- useBack(active,()=>{if(!backExiting.current)toBack();return true;});
+ // Build 102: the system Back gesture fades the page out like a downward swipe instead of cutting.
+ useBack(active,()=>{if(backExiting.current||leavingSlide.current)return true;
+  if(reducedMotion){toBack();return true;}
+  backExiting.current=true;navigationSoundNow('close',{swipe:false});
+  dy.set(withTiming(BACK_FADE_Y,{duration:REVIEW_PAGE_SWIPE.exitMs,easing:EASE_SCREEN},done=>{if(done)runOnJS(toBack)();}));
+  return true;});
  const panAxis=useRef<'x'|'up'|'down'|null>(null);
+ const panDriving=useRef(false);
  const resetSwipe=()=>dy.set(withTiming(0,{duration:REVIEW_PAGE_SWIPE.resetMs,easing:EASE_SCREEN}));
  const shouldNavigate=(e:GestureResponderEvent,g:PanResponderGestureState)=>{
   if(!active||backExiting.current||leavingSlide.current||qaPull?.busy())return false;
   if(Math.abs(g.dx)>16&&Math.abs(g.dx)>Math.abs(g.dy))return true;
   if(Math.abs(g.dy)<=8||Math.abs(g.dy)<=Math.abs(g.dx))return false;
+  // Build 139 (John): Q&A covers the whole talk, so it opens from Overall Review only; an upward swipe here just scrolls.
+  if(g.dy<0)return false;
   const {top,height}=viewport;
-  const {height:content,y}=pageScroll.get(page)??{height:0,y:0};
+  const {height:content}=pageScroll.get(page)??{height:0,y:0};
   const gestureStartX=(e.nativeEvent.pageX-g.dx-frame.left)/frame.s;
   const gestureStartY=(e.nativeEvent.pageY-g.dy-frame.top)/frame.s;
   if(gestureStartX<CONTENT_INSET||gestureStartX>=FRAME_W-CONTENT_INSET||
    gestureStartY<top||gestureStartY>=top+height||content<=height+1)return true;
   // An outward swipe at either edge still navigates. Inside the scroll range the review can be read.
-  return g.dy>0?y<=1:y+height>=content-1;
+  // Inside a scrolling card the card's own pull (ReviewPage) takes a downward drag at the top; Android's scroll view keeps
+  // the touch, so a responder here would never be granted.
+  return false;
  };
  const pan={
   onMoveShouldCapture:shouldNavigate,
   onMoveShould:shouldNavigate,
-  onGrant:()=>{panAxis.current=null;dragStart.current=null;},
+  onGrant:()=>{panAxis.current=null;dragStart.current=null;panDriving.current=true;},
   // Keep the original direction even if the finger reverses before release.
   onMove:(_e:GestureResponderEvent,g:PanResponderGestureState)=>{
    if(leavingSlide.current)return;
    const axis = panAxis.current ??= Math.abs(g.dx)>Math.abs(g.dy) ? 'x' : g.dy<0 ? 'up' : 'down';
    const distance = g.dy/frame.s;
    if(axis==='x'){
-    if(!reducedMotion){const start=dragStart.current??=trackX.get();trackX.set(start+Math.max(-150,Math.min(150,g.dx/frame.s)));}
+    if(!reducedMotion){
+     // Pages follow the finger; past the first or last page the drag meets resistance before it changes slide.
+     // Build 150 (John: twitchy swipes): the drag is picked up ~16 pt in, so the track starts from there, not the full slop.
+     const start=dragStart.current??=trackX.get()-g.dx/frame.s,next=start+g.dx/frame.s,last=-(pageCount-1)*PAGE_STRIDE;
+     trackX.set(next>0?next*EDGE_RESISTANCE:next<last?last+(next-last)*EDGE_RESISTANCE:next);
+    }
     dy.set(0);return;
    }
    settleIssue(page);
-   if(axis==='up'&&qaPull)qaPull.update({deckId:nav.deckId,sel:s,from:'review'},-distance,frame.compact?760:FRAME_H);
-   else dy.set(Math.max(-BACK_FADE_Y,Math.min(BACK_FADE_Y,axis==='down'?Math.max(0,distance):Math.min(0,distance))));
+   if(axis==='down')dy.set(Math.min(BACK_FADE_Y,Math.max(0,distance)));
   },
   onRelease:(_e:GestureResponderEvent,g:PanResponderGestureState)=>{
+   panDriving.current=false;
    if(leavingSlide.current)return;
    const axis=panAxis.current??(Math.abs(g.dx)>Math.abs(g.dy)?'x':g.dy<0?'up':'down');
    panAxis.current=null;
    const sideways=axis==='x';
-   if(sideways&&Math.abs(g.dx/frame.s)>48){
-    const direction=g.dx<0?1:-1;dy.set(0);
-    const target=page+direction;
-    if(target>=0&&target<pageCount){pageTick();changePage(target);}
-    else {
-     const next=s+direction;
-     if(next>=0&&next<n){
-      leavingSlide.current=true;
-      const rest=-page*REVIEW_WIDTH;
-      slideX.set(trackX.get()-rest);
-      trackX.set(rest);
-      pageTick();
-      swipe.exitTo(-direction*390,()=>{stopPlayback();go('review',{deckId:nav.deckId,sel:next,swipeFrom:s});});
-     }else if(next>=n)toFull();else settleIssue(page);
-    }
+   const dx=g.dx/frame.s,flick=Math.abs(g.vx)>=PAGE_FLICK.velocity&&Math.sign(g.vx)===Math.sign(dx)&&Math.abs(dx)>=PAGE_FLICK.minX;
+   const direction=dx<0?1:-1,target=page+direction,inside=target>=0&&target<pageCount;
+   // A page turns past a third of the width or on a flick. Leaving the slide needs the full drag or a flick.
+   if(sideways&&(flick||Math.abs(dx)>(inside?PAGE_TURN:SLIDE_EXIT_X))){
+    dy.set(0);
+    if(inside){pageTick();changePage(target);}
+    else leaveSlide(direction);
     return;
    }
-   if(axis==='up'&&qaPull){
-    if(qaPull.release(-g.dy/frame.s,-g.vy/frame.s))stopPlayback();
-   }else if(dy.get()>REVIEW_PAGE_SWIPE.distance){
+   if(axis==='down'&&dy.get()>REVIEW_PAGE_SWIPE.distance){
     backExiting.current=true;
     navigationSoundNow('close');
     dy.set(withTiming(BACK_FADE_Y,{duration:REVIEW_PAGE_SWIPE.exitMs,easing:EASE_SCREEN},done=>{if(done)runOnJS(toBack)();}));
-   }else if(dy.get() < -REVIEW_PAGE_SWIPE.distance){
-    backExiting.current=true;
-    resetSwipe();
-    toQA();
    }else resetSwipe();
    settleIssue(page);
   },
-  onTerminate:(event:GestureResponderEvent)=>{panAxis.current=null;qaPull?.cancel(!!event?.nativeEvent?.touches?.length);if(!leavingSlide.current)settleIssue(page);if(!backExiting.current)resetSwipe();},
+  onTerminate:(event:GestureResponderEvent)=>{panDriving.current=false;panAxis.current=null;qaPull?.cancel(!!event?.nativeEvent?.touches?.length);if(!leavingSlide.current)settleIssue(page);if(!backExiting.current)resetSwipe();},
  };
- const pageFade=useAnimatedStyle(()=>({opacity:hasBackUnderlay?1-Math.max(0,dy.value)/BACK_FADE_Y:1}));
+ // Build 139 (John): a downward drag that starts inside a scrolled-to-top card goes back like a drag outside it. The card's
+ // gesture-handler pull (ReviewPage) holds the scroll view until it knows the direction, then drives this page's back swipe.
+ const noTouch={} as GestureResponderEvent;
+ const pullMove=(dyPx:number)=>{
+  if(panDriving.current||backExiting.current||leavingSlide.current)return;
+  panAxis.current='down';
+  pan.onMove(noTouch,{dx:0,dy:dyPx,vx:0,vy:0} as PanResponderGestureState);
+ };
+ const pullEnd=(dyPx:number,vy:number,canceled:boolean)=>{
+  if(panDriving.current||backExiting.current||leavingSlide.current)return;
+  if(canceled){panAxis.current=null;resetSwipe();return;}
+  panAxis.current='down';
+  pan.onRelease(noTouch,{dx:0,dy:dyPx,vx:0,vy} as PanResponderGestureState);
+ };
+ // Build 102 (John): leaving the last slide for Overall Review fades this page out (leaveX 0→1), like the other page changes.
+ const pageFade=useAnimatedStyle(()=>({opacity:hasBackUnderlay?(1-Math.max(0,dy.value)/BACK_FADE_Y)*(1-leaveX.value):1}));
  const contentMotion=useAnimatedStyle(()=>({
   // An upward pull gives feedback while keeping the surface opaque under Q&A.
   transform:[{translateY:reducedMotion?0:Math.min(0,dy.value)*0.18}],
-  opacity:hasBackUnderlay?1:1-Math.max(0,dy.value)/BACK_FADE_Y,
+  opacity:hasBackUnderlay?1:(1-Math.max(0,dy.value)/BACK_FADE_Y)*(1-leaveX.value),
  }));
  const deck=model?.deck,run=model?.state.run;
  const slideTitle=deck?.slides[s]?.title?.trim();
@@ -192,7 +222,7 @@ function ReviewContent({model,s,active,initialX,runScores,item}:{model:DeckModel
     headline:f.observation,explanation:[],example:'',steps:f.suggestion?[f.suggestion]:[]})))]:[];
  const pageCount=issueItems.length+1;
  // v3 states with no coaching card. A slide the server could not grade never reads "Nothing to fix".
- const v3Empty:[string,string]|null=!v3||!v3Item?null:v3Slide?.status==='not_applicable'?['Reviewed with the whole presentation',CODE_REASON_TEXT[v3Slide.reason??'']??'']
+ const v3Empty:[string,string]|null=!v3||!v3Item?null:v3Slide?.status==='not_applicable'?[v3Slide.reason==='opening_slide_unspoken'?'Opening not graded yet':v3Slide.reason==='closing_slide_unspoken'?'Ending not graded yet':'Reviewed with the whole presentation',CODE_REASON_TEXT[v3Slide.reason??'']??'']
   :v3Slide?.status==='insufficient_evidence'?['Too little to judge',`The AI could not grade slide ${s+1} from what was said. Record it again with a fuller explanation.`]
   :v3Slide?.status==='not_recorded'?['Not recorded in this take',CODE_REASON_TEXT.slide_not_visited]
   :!v3Item.settled?canRequest?['Feedback in progress…','Slide feedback appears here as soon as it is ready.']:['Online feedback unavailable','']
@@ -204,18 +234,31 @@ function ReviewContent({model,s,active,initialX,runScores,item}:{model:DeckModel
  useLayoutEffect(()=>{
   if(previousPageCount.current!==pageCount){
    dragStart.current=null;
-   trackX.set(-page*REVIEW_WIDTH);
+   trackX.set(-page*PAGE_STRIDE);
   }
   previousPageCount.current=pageCount;
  },[page,pageCount,trackX]);
  const settleIssue=(index:number)=>{
   dragStart.current=null;
-  const rest=-index*REVIEW_WIDTH;
+  const rest=-index*PAGE_STRIDE;
   trackX.set(reducedMotion?rest:withTiming(rest,{duration:ISSUE_SWIPE_MS,easing:EASE_SCREEN}));
+ };
+ const leaveSlide=(direction:1|-1)=>{
+  if(!active||leavingSlide.current||backExiting.current)return;
+  const next=s+direction;
+  if(next>=0&&next<n){
+   leavingSlide.current=true;
+   const rest=-page*PAGE_STRIDE;
+   slideX.set(trackX.get()-rest);
+   trackX.set(rest);
+   pageTick();
+   swipe.exitTo(-direction*390,()=>{stopPlayback();go('review',{deckId:nav.deckId,sel:next,swipeFrom:s});});
+  // Build 102 (John): past the last slide the page springs back; Overall Review is a swipe down (or the hint) away.
+  }else settleIssue(page);
  };
  const changePage=(target:number)=>{
   if(!active||leavingSlide.current||target<0||target>=pageCount||target===page)return;
-  if(Math.abs(target-page)>1){dragStart.current=null;trackX.set(-target*REVIEW_WIDTH);}
+  if(Math.abs(target-page)>1){dragStart.current=null;trackX.set(-target*PAGE_STRIDE);}
   else settleIssue(target);
   setIssueIndex(target);
  };
@@ -239,12 +282,13 @@ function ReviewContent({model,s,active,initialX,runScores,item}:{model:DeckModel
  const status=v3&&v3Item?(v3Item.score!==null?`Slide score ${v3Item.score} · ${levelLabel(v3Item.level)}`:v3Item.status):item?.label??'Not analyzed';
  const emptyTitle=insufficient?'Too little speech to review':v3Empty?v3Empty[0]:legacyStatus??'Nothing to fix on this slide';
  const emptyBody=insufficient?`Record slide ${s+1} again to get feedback based on your delivery.`:v3Empty?v3Empty[1]:legacyStatus?'The status and recovery options are below.':'';
+ const needsTranscript=v3Slide?.reason==='transcription_failed'&&!!v3Item?.attemptId;
  const needsRetry=canRequest&&!!v3Item&&(v3Slide?.status==='failed'||v3Item.status==='Feedback failed');
  const needsUpdate=canRequest&&!!v3Item?.outdated;
  const needsRequest=canRequest&&v3Item?.status==='Not graded'&&recorded;
  const legacyRecovery=!v3&&recorded&&!!part&&(!item?.assessed||!scoreStrength);
  const timeColor=timingLabel==='Over time'?c.warn:c.secondary;
- return <><Enter kind={active?nav.nav:null} duration={REVIEW_PAGE_SWIPE.enterMs}><PanView style={[StyleSheet.absoluteFill,pageFade]} {...pan}>
+ return <><Enter kind={active?nav.nav:null} duration={PAGE_OPEN_MS}><PanView style={[StyleSheet.absoluteFill,pageFade]} {...pan}>
   <PageSurface hue={deck.hue}/>
   <Animated.View style={[StyleSheet.absoluteFill,contentMotion]}>
    <View style={[styles.content,{height:boxBottom-CONTENT_TOP}]}>
@@ -267,16 +311,19 @@ function ReviewContent({model,s,active,initialX,runScores,item}:{model:DeckModel
     <Pressable accessibilityRole="button" accessibilityLabel={ui(slidePlaying?'Pause slide audio':`Play slide ${s+1} audio`)} disabled={!slideAudioUri||!recorded} onPress={playSlide} style={[styles.play,{backgroundColor:c.surface,borderColor:c.hair}]}><Glyph name={slidePlaying?'p-pause':'p-play'} size={18} color={c.text}/></Pressable>
    </View>
    <Animated.View onLayout={onPageLayout} style={styles.box}>
-    <Animated.View style={[StyleSheet.absoluteFill,trackMotion]}>
-     {issueItems.map((issue,index)=><ReviewPage key={index} index={index} selected={index===page} viewportHeight={viewport.height} measurements={pageScroll}>
+    {/* Build 102: the track spans every page. Android only delivers touches inside a view's own bounds, so an
+        absoluteFill track moved left by the page offset never received touches on page 2 onward (no scrolling there). */}
+    <Animated.View style={[styles.track,{width:PAGE_STRIDE*(issueItems.length+1)},trackMotion]}>
+     {issueItems.map((issue,index)=><ReviewPage key={index} index={index} selected={index===page} measurements={pageScroll} viewport={viewport.height} onPull={pullMove} onPullEnd={pullEnd}>
       <ReviewCard issue={issue} meta={`${v3Item?.outdated?ui('OUTDATED')+' · ':''}${ui(issue.category).toUpperCase()}`} count={ui(`${index+1} of ${issueItems.length}`)}/>
      </ReviewPage>)}
-     <ReviewPage key="summary" index={issueItems.length} selected={page===issueItems.length} viewportHeight={viewport.height} measurements={pageScroll}>
-     {!recorded?<View style={[styles.card,{padding:20,borderColor:c.hair,backgroundColor:c.surface04}]}>
+     <ReviewPage key="summary" index={issueItems.length} selected={page===issueItems.length} measurements={pageScroll} viewport={viewport.height} onPull={pullMove} onPullEnd={pullEnd}>
+     {!recorded?<View style={[styles.card,{padding:18,borderRadius:22,borderColor:c.hair,backgroundColor:c.surface06}]}>
       <ReviewText style={[styles.headline,{color:c.text,fontSize:22,lineHeight:28}]}>Not recorded</ReviewText>
-     </View>:<SlideSummary status={status} empty={issueItems.length?null:[emptyTitle,emptyBody]} notices={[v3?.notice??'',v3Slide?.reason?CODE_REASON_TEXT[v3Slide.reason]??v3Slide.reason:'',v3Item?.outdated?'These results are from before your latest transcript or settings changes.':''].filter(Boolean)}
+     </View>:<SlideSummary status={status} empty={issueItems.length?null:[emptyTitle,emptyBody]} notices={[v3?.notice??'',v3Slide?.reason?CODE_REASON_TEXT[v3Slide.reason]??'':'',v3Item?.outdated?'These results are from before your latest transcript or settings changes.':''].filter(Boolean)}
         strength={scoreStrength} mustCover={mustCover} criteria={v3Slide?.criteria??[]}
-        actions={needsRetry||needsUpdate||needsRequest?<>
+        actions={needsTranscript||needsRetry||needsUpdate||needsRequest?<>
+         {needsTranscript&&<Action label="Try again" onPress={()=>retryWorker(v3Item!.attemptId!)}/>}
          {needsRetry&&<Action label={v3!.busy?'Retrying…':'Retry feedback'} disabled={v3!.busy} onPress={()=>void v3!.retry()}/>}
          {needsUpdate&&<Action label={v3!.busy?'Updating…':'Update feedback'} disabled={v3!.busy} onPress={()=>void v3!.update()}/>}
          {needsRequest&&<Action label={v3!.busy?'Requesting…':'Get AI feedback'} disabled={v3!.busy} onPress={()=>void v3!.update()}/>}
@@ -294,30 +341,59 @@ function ReviewContent({model,s,active,initialX,runScores,item}:{model:DeckModel
  </PanView></Enter>
  {/* OpenAI Codex, 2026-11-20: issue navigation moves content while the footer stays in place. */}
  {footer.visible&&<Animated.View pointerEvents={active ? 'box-none' : 'none'} style={[StyleSheet.absoluteFill,footer.style]}>
-  <HintRow hints={[{icon:'h-spin',text:'Next review'},{icon:'h-up',text:'Q&A',nudge:'up',onPress:toQA},{icon:'h-dn',text:backDestination==='full'?'Overall Review':'Slide preview',nudge:'down'}]}/>
+  {/* Build 102 (John): one "Next" label for both the next point and the next slide, so the bar keeps its width and does
+      not shift when a swipe moves to another slide. */}
+  <HintRow hints={[...(page<pageCount-1||s<n-1?[{icon:'h-spin' as const,text:'Next'}]:[]),{icon:'h-dn',text:backDestination==='full'?'Overall Review':'Slide preview',nudge:'down'}]}/>
  </Animated.View>}
  </>;
 }
 
-function ReviewPage({index,selected,viewportHeight,measurements,children}:{index:number;selected:boolean;viewportHeight:number;
- measurements:ScrollMeasurements;children:ReactNode}) {
+function ReviewPage({index,selected,measurements,viewport,onPull,onPullEnd,children}:{index:number;selected:boolean;
+ measurements:ScrollMeasurements;viewport:number;onPull:(dy:number)=>void;onPullEnd:(dy:number,vy:number,canceled:boolean)=>void;children:ReactNode}) {
  const ref=useRef<ScrollView>(null);
  const [height,setHeight]=useState(0);
+ // Build 102 (John): a page keeps where it was scrolled to when you swipe away and back.
  const offset=useRef(0);
- useLayoutEffect(()=>{
-  if(selected&&offset.current>0){offset.current=0;ref.current?.scrollTo({y:0,animated:false});}
- },[selected]);
  useLayoutEffect(()=>{
   measurements.set(index,{height,y:offset.current});
   return ()=>{measurements.delete(index);};
  },[height,index,measurements,selected]);
- return <View testID={`slide-review-page-${index}`} style={[styles.reviewPage,{left:index*REVIEW_WIDTH}]} pointerEvents={selected?'auto':'none'}
+ // Build 139 (John): at the top of a card that scrolls, a downward drag leaves the slide like it does outside the card.
+ // The pull decides within 12 pt: down from the top takes the drag, anything else hands it to the scroll view.
+ const scrollY=useSharedValue(0),pullable=useSharedValue(false),origin=useSharedValue<number|null>(null),start=useSharedValue<{x:number;y:number}|null>(null);
+ useEffect(()=>{pullable.set(selected&&height>viewport+1&&viewport>0);},[height,pullable,selected,viewport]);
+ const {s}=useFrame();
+ const nativeScroll=useNativeGesture({});
+ const pull=usePanGesture({
+  block:nativeScroll,
+  manualActivation:true,
+  maxPointers:1,
+  onTouchesDown:event=>{
+   const touch=event.allTouches[0];
+   if(!touch||event.allTouches.length!==1||!pullable.value||scrollY.value>1){GestureStateManager.fail(event.handlerTag);return;}
+   start.value={x:touch.absoluteX,y:touch.absoluteY};
+  },
+  onTouchesMove:event=>{
+   const from=start.value,touch=event.allTouches[0];
+   if(!from||!touch||event.state===State.ACTIVE)return;
+   const dx=Math.abs(touch.absoluteX-from.x),dy=touch.absoluteY-from.y;
+   if(Math.max(dx,Math.abs(dy))<=12*s)return;
+   if(dy>dx){origin.value=from.y;GestureStateManager.activate(event.handlerTag);}
+   else GestureStateManager.fail(event.handlerTag);
+  },
+  onUpdate:event=>{if(origin.value!==null)runOnJS(onPull)(event.absoluteY-origin.value);},
+  onDeactivate:event=>{if(origin.value!==null)runOnJS(onPullEnd)(event.absoluteY-origin.value,event.velocityY/1000,!!event.canceled);},
+  onFinalize:()=>{origin.value=null;start.value=null;},
+ });
+ return <GestureDetector gesture={pull}><View collapsable={false} testID={`slide-review-page-${index}`} style={[styles.reviewPage,{left:index*PAGE_STRIDE}]} pointerEvents={selected?'auto':'none'}
   importantForAccessibility={selected?'auto':'no-hide-descendants'}>
-  <ScrollView ref={ref} style={styles.reviewScroll} scrollEnabled={selected&&viewportHeight>0&&height>viewportHeight+1}
+  <GestureDetector gesture={nativeScroll}>
+  <ScrollView ref={ref} style={styles.reviewScroll} contentContainerStyle={styles.reviewScrollContent} scrollEnabled={selected}
    onContentSizeChange={(_width,contentHeight)=>setHeight(contentHeight)} removeClippedSubviews={false}
-   onScroll={e=>{offset.current=e.nativeEvent.contentOffset.y;measurements.set(index,{height,y:offset.current});}}
+   onScroll={e=>{offset.current=e.nativeEvent.contentOffset.y;scrollY.set(offset.current);measurements.set(index,{height,y:offset.current});}}
    scrollEventThrottle={16} overScrollMode="never">{children}</ScrollView>
- </View>;
+  </GestureDetector>
+ </View></GestureDetector>;
 }
 
 function ReviewText(props:TextProps&{verbatim?:boolean}) {
@@ -335,7 +411,7 @@ function ReviewCard({issue,meta,count}:{issue:ReviewIssue;meta:string;count:stri
  const kicker=(text:string,color:string)=><ReviewText style={[styles.kicker,{color,fontSize:12.5,lineHeight:16}]}>{text}</ReviewText>;
  return <View style={[styles.card,{padding:18,borderRadius:22,borderColor:c.hair,backgroundColor:c.surface06}]}>
   <View style={[styles.cardTop,{gap:8}]}>{kicker(`${meta} · ${count.toUpperCase()}`,c.secondary)}
-   {!!issue.gain&&<ReviewText numberOfLines={1} style={[styles.gain,{color:c.accent,backgroundColor:c.accentSoft}]}>{`+${issue.gain} pts`}</ReviewText>}</View>
+   {!!issue.gain&&<View style={[styles.gain,{backgroundColor:c.accentSoft}]}><ReviewText numberOfLines={1} style={[styles.gainText,{color:c.accent}]}>{`+${issue.gain} pts`}</ReviewText></View>}</View>
   <ReviewText verbatim style={[styles.headline,{color:c.text,marginTop:8,fontSize:22,lineHeight:28}]}>{issue.headline}</ReviewText>
   {!!issue.explanation.length&&<View style={{marginTop:8}}><Bullets items={issue.explanation} color={c.secondary} dot={c.tertiary} size={15} line={21}/></View>}
   {!!issue.quote&&<View style={[styles.said,{borderRadius:16,marginTop:14,padding:12,paddingHorizontal:14,backgroundColor:c.surface08}]}>{kicker('YOU SAID',c.tertiary)}
@@ -354,10 +430,11 @@ function SlideSummary({status,empty,notices,strength,mustCover,criteria,actions,
  const {c}=useTheme(),ui=useUiText();
  const kicker=(text:string,color:string)=><ReviewText style={[styles.kicker,{color,fontSize:12.5,lineHeight:16}]}>{text}</ReviewText>;
  const body=(text:string,color:string)=><ReviewText verbatim style={[styles.bodyText,{color,fontSize:15,lineHeight:21}]}>{text}</ReviewText>;
- const block={padding:20,borderRadius:22,borderWidth:1,borderColor:c.hair,backgroundColor:c.surface04,gap:10};
+ // Build 102: the whole summary is one card, like the issue pages; its sections are quieter panels inside it.
+ const block={padding:14,borderRadius:16,borderWidth:1,borderColor:c.hair,backgroundColor:c.surface04,gap:10};
  const hasFeedback=!!strength||mustCover.length>0||criteria.length>0;
  const hasRecovery=!!children||notices.length>0||!!actions;
- return <View style={{gap:16}}>
+ return <View style={[styles.card,{padding:18,borderRadius:22,borderColor:c.hair,backgroundColor:c.surface06,gap:14}]}>
   {/* OpenAI Codex, 2026-11-21: replace the former status/action card with a concise summary title. */}
   <ReviewText style={[styles.summaryTitle,{color:c.text,fontSize:22,lineHeight:28}]}>Overall per-slide feedback</ReviewText>
   {!!strength&&<View style={[block,{borderColor:c.good}]}>{kicker('WHAT WORKED',c.good)}{body(strength,c.body)}</View>}
@@ -390,14 +467,17 @@ function Action({label,onPress,disabled=false,primary=false}:{label:string;onPre
   <ReviewText style={[styles.actionText,{fontSize:15,color:primary?c.onAccent:c.text}]}>{label}</ReviewText></Pressable>;
 }
 const styles=StyleSheet.create({
+ preload:{position:'absolute',left:0,top:0,width:128,height:72,opacity:0.01},
  content:{position:'absolute',left:CONTENT_INSET,right:CONTENT_INSET,top:CONTENT_TOP},
  slideRow:{marginTop:5,minHeight:76,flexDirection:'row',alignItems:'center',gap:12},
  thumb:{width:128,height:72,borderRadius:12,overflow:'hidden'},facts:{flex:1,minWidth:0},fact:{fontFamily:F.semibold,fontSize:14,lineHeight:20,fontVariant:['tabular-nums']},
  play:{width:44,height:44,borderRadius:22,borderWidth:1,alignItems:'center',justifyContent:'center'},
- box:{flex:1,minHeight:0,marginTop:14,overflow:'hidden'},reviewPage:{position:'absolute',top:0,bottom:0,width:REVIEW_WIDTH},reviewScroll:{flex:1},
+ box:{flex:1,minHeight:0,marginTop:14,marginHorizontal:-CONTENT_INSET,overflow:'hidden'},reviewPage:{position:'absolute',top:0,bottom:0,width:REVIEW_WIDTH},reviewScroll:{flex:1},track:{position:'absolute',top:0,bottom:0,left:CONTENT_INSET},reviewScrollContent:{paddingBottom:16},
  card:{borderRadius:22,borderWidth:1},cardTop:{flexDirection:'row',alignItems:'center',justifyContent:'space-between',gap:8},
  kicker:{flexShrink:1,fontFamily:F.bold,letterSpacing:1.1},
- gain:{flexShrink:0,fontFamily:F.bold,fontSize:13,lineHeight:18,includeFontPadding:false,textAlign:'center',borderRadius:999,paddingHorizontal:9,paddingVertical:2,overflow:'hidden'},
+ // Build 142 (John): the pill is a View so Android's font padding cannot clip the text inside it.
+ gain:{flexShrink:0,borderRadius:999,paddingHorizontal:9,paddingVertical:3,alignItems:'center',justifyContent:'center'},
+ gainText:{fontFamily:F.bold,fontSize:13,includeFontPadding:false,textAlignVertical:'center',textAlign:'center'},
  headline:{fontFamily:F.display,letterSpacing:-0.2},bullet:{flexDirection:'row',alignItems:'flex-start',gap:10},bulletDot:{width:5,height:5,borderRadius:3},
  bulletText:{flex:1,minWidth:0,fontFamily:F.medium},said:{borderRadius:16},quote:{fontFamily:F.medium},try:{borderRadius:16,borderWidth:1.5},
  example:{fontFamily:F.semibold},split:{height:1,opacity:0.35},status:{fontFamily:F.semibold},bodyText:{fontFamily:F.medium},

@@ -14,10 +14,10 @@ import {initialQaEnabled} from './automatic';
 import {recoverLocalQuestions,saveHistoricalQuestions} from './store';
 import {markNewWording} from '../localization/firstWording';
 import type {DeckModel} from '../presentations/useDeckModel';
-import {qaScope,qaAnchor,qaOutdated,parseQaState,qaActive,QaResponseError,type QaState} from './state';
+import {qaScope,qaMissingSlide,qaUsable,qaAnchor,qaOutdated,parseQaState,qaActive,QaResponseError,type QaState} from './state';
 class QaRequestError extends Error {
  constructor(readonly status:number, submitting=false, code?:string) {
-  super(code==='no_speech'?'A selected recording has no speech. Record that slide again before generating questions.'
+  super(code==='no_speech'||code==='presentation_incomplete'?'Record more than half the slides to get audience questions.'
    :code==='missing_transcript'||code==='invalid_transcript'||code==='invalid_alignment'
    ?'The server could not use the selected transcript. Review your recordings before generating questions.'
    :code==='missing_audience'?'Presentation audience is missing. Edit presentation time and audience to add it.'
@@ -35,7 +35,7 @@ export function useDurableQa(model:DeckModel,automatic=false,visible=true){
  const deckId=model.deck.id,runId=model.state.run?.id;
  const dirty=requirementsDirty(model.deck.id,API_URL);
  const scope=qaScope(model.state.run??{parts:[]},requirements.contextId),scopeJson=String(JSON.stringify(scope)),id=String(qaAnchor(scope)??'');
- const noSpeech=scope.slides.some(slide=>model.stages?.get(slide.attempt_id)==='no_speech');
+ const noSpeech=qaMissingSlide(model.state.run,model.stages,model.transcripts)>=0;
  const identity=JSON.stringify([api(),id,scope]),key=`qa-state:v2:${identity}`;
  const initialKey=`qa-initial:v2:${JSON.stringify([api(),model.deck.id,scope.slides])}`;
  const raw=readStored<QaState>(key);
@@ -83,7 +83,10 @@ export function useDurableQa(model:DeckModel,automatic=false,visible=true){
   finally{locks.delete(key);message(notice);}
   return false;
  },[visible,deckId,id,key,message,request,runId,scopeJson]);
- useEffect(()=>{void refresh();const sub=AppState.addEventListener('change',s=>{if(s==='active')void refresh();});return()=>sub.remove();},[refresh]);
+ // Build 102 (John): finished, current questions saved on the phone open without asking the server again.
+ const settled=!!raw&&qaUsable(raw)&&!raw.stale&&!outdated;
+ const settledRef=useRef(settled);useLayoutEffect(()=>{settledRef.current=settled;},[settled]);
+ useEffect(()=>{if(!settledRef.current)void refresh();const sub=AppState.addEventListener('change',s=>{if(s==='active'&&!settledRef.current)void refresh();});return()=>sub.remove();},[refresh]);
  const eligible=visible&&!dirty&&!noSpeech&&automatic&&!!id&&!!requirements.audience.trim()&&!!requirements.deckId&&model.transcribed&&!model.state.compare&&scope.slides.some(s=>initialQaEnabled(API_URL,s.attempt_id));
  const active=qaActive(raw)||eligible&&!readStored(initialKey)&&readStored<number>(`${key}:uncertain`)===null&&(!raw||raw.state==='absent');
  useEffect(()=>{if(!visible||!active)return;const timer=setInterval(()=>void refresh(),4000);return()=>clearInterval(timer);},[visible,active,refresh]);
@@ -97,7 +100,7 @@ export function useDurableQa(model:DeckModel,automatic=false,visible=true){
    bump();
    if(requirementsDirty(model.deck.id,API_URL))throw new Error('Synchronize presentation choices before updating Q&A.');
    if(model.state.compare)throw new Error('Choose Keep or Overwrite before updating Q&A.');
-   if(noSpeech)throw new Error('A selected recording has no speech. Record that slide again before generating questions.');
+   if(noSpeech)throw new Error('Record more than half the slides to get audience questions.');
    if(!model.transcribed)throw new Error('Wait for the selected recordings to finish transcription.');
    if(!requirements.audience.trim())throw new Error('Presentation audience is missing. Edit presentation time and audience to add it.');
    const revisions:Record<string,number>={};

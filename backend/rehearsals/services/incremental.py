@@ -258,6 +258,7 @@ def transcribe_segment(pk):
         else:
             # shortcut: no boundary overlap; add it only if phone tests show meaningful speech loss.
             with transcription.prepare_request(part.audio.path) as prepared:
+                transcription.check_daily_audio(part.capture.attempt.deck.installation_id, part.end_ms - part.start_ms)
                 receipt = {'token': str(token), 'submitted_at': timezone.now().isoformat(), 'outcome': 'submitted', 'options': prepared.options}
                 part.receipts = [*part.receipts, receipt]
                 _part_write(pk, token, receipts=part.receipts)
@@ -434,7 +435,8 @@ def assess_part(pk):
         language = (job.payload.get('presentation') or {}).get('language', 'en')
         part = (pipeline.normalize_whole(result.data, sentences, job.capture.attempt.deck.page_count, job.evidence['measurements'], language)
                 if job.slide_index == -1 else pipeline.normalize_slide(
-                    result.data, sentences, language, supplied_points=job.payload['slide']['must_cover']))
+                    result.data, sentences, language, supplied_points=job.payload['slide']['must_cover'],
+                    role=pipeline.slide_role(job.payload)))
         if job.slide_index != -1:
             part['measurements'] = job.payload['measurements']
         saved = CaptureAssessment.objects.filter(pk=pk, claim_token=token, status='running').update(

@@ -1,4 +1,5 @@
 import { useReportView } from '../design/reportView';
+import { isMicDenied, MIC_DENIED_HELP, showMicDenied } from '../features/recording/micPermission';
 import { TypingDots } from '../design/motion';
 import { displayTranslations, useDisplayTranslation } from '../features/localization/useDisplayTranslation';
 import { firstWordingPending, markNewWording } from '../features/localization/firstWording';
@@ -20,9 +21,9 @@ import * as Speech from 'expo-speech';
 import { haptic, navigationSoundNow, pageTick, playSound } from '../design/feedback';
 import Animated, { Easing, cancelAnimation, runOnJS, useAnimatedStyle, useSharedValue, withTiming, type SharedValue } from 'react-native-reanimated';
 import { Enter, Txt, useFrame } from '../design/frame';
-import { reportRightClearance } from '../design/reportLayout';
 import { Glyph, UIIcon } from '../design/icons';
 import { PanView } from '../design/PanView';
+import { EdgePull, type Edges } from '../design/EdgePull';
 import { MiniSlide } from '../design/SlideCard';
 import { C, EASE_SCREEN, F, TONE } from '../design/tokens';
 import { createThemedStyles, useTheme } from '../design/theme';
@@ -30,19 +31,20 @@ import { Dialog, HintRow, IDLE_WAVE, PageSurface, RecordButton, RecordRing, Wave
 import type { IconKey } from '../domain/analysis';
 import { AUDIENCES } from '../domain/presentationRequirements';
 import { fmt, quote } from '../domain/format';
-import { BACK_FADE_Y, BACK_T, REVIEW_PAGE_SWIPE } from '../domain/gestures';
+import { BACK_FADE_Y, BACK_T, pageTurn, PAGE_FLICK, REVIEW_PAGE_SWIPE, PAGE_OPEN_MS } from '../domain/gestures';
 import { randomUUID } from 'expo-crypto';
 import { API_URL } from '../services/api';
 import { useBugReportRecordingGuard } from '../features/recording/bugReportGuard';
 import { readReview } from '../features/transcription/reviewStorage';
 import { useDurableQa } from '../features/qa/useDurableQa';
-import { qaActive,qaHistoryJobs,qaScreenKey,qaUsable } from '../features/qa/state';
+import { qaActive,qaHistoryJobs,qaMissingSlide,qaProgress,qaScreenKey,qaUsable } from '../features/qa/state';
 import { saveAnalysisConsent } from '../features/transcription/analysisStorage';
 import { AnswerRecorder, type AnswerHandle } from '../features/qa/AnswerRecorder';
 import { reviewDurableAnswer, QaError, type QaResult } from '../features/qa/client';
 import { answerKey, readQaV2, readQaHistory, savedForSelectedRun, saveQaV2, saveAnswerAttempt, type QaSet, type StoredAnswer } from '../features/qa/store';
 import { useSegmentPlayer } from '../features/rehearsal/useSegmentPlayer';
 import { useDeckModel, type DeckModel } from '../features/presentations/useDeckModel';
+import { usePageFooter } from './pageFooter';
 import { useBack, useShell } from './shared';
 import { SWIPE_ENTRY_X, useHorizontalSwipeMotion } from './swipeMotion';
 import { featureUsed, reasonOf, taskFinish, taskStart } from '../services/telemetry';
@@ -71,7 +73,7 @@ export function QAScreen({ active = true, previewing = false }: { active?: boole
   const model = useDeckModel(nav.deckId);
   if (!model?.state.run) return null;
   // OpenAI Codex, 2026-11-25: animate the route once, even as the question batch changes.
-  return <Enter kind={active?nav.nav:null} duration={REVIEW_PAGE_SWIPE.enterMs}>
+  return <Enter kind={active?nav.nav:null} duration={PAGE_OPEN_MS}>
     <QABound key={model.state.run.id} model={model} active={active} previewing={previewing} />
   </Enter>;
 }
@@ -87,24 +89,18 @@ function QABound({model,active,previewing}:{model:DeckModel;active:boolean;previ
     text=>text('questions.0.question',first.question));
   useDisplayTranslation(!!waiting, scope => waiting && scope('questions', String(batch!.job_id))('questions.0.question', first!.question));
   const qa=waiting&&source.state?{...source,state:{...source.state,state:'preparing',result:null}}:source;
-  // Keep an explicit history choice on the same batch when a status refresh changes the list.
-  const [selection,setSelection]=useState<string|null>();
+  // Build 102 (John): no history button. Saved questions for this same rehearsal still show while new ones can't load.
   const history=qaHistoryJobs(readQaHistory(API_URL,model.deck.id),qa.state).filter(saved=>saved.questions.length);
-  const archiveKey=(saved:QaSet)=>saved.jobId===undefined?'legacy':String(saved.jobId);
-  const archived=selection===undefined
-    ? (!qaUsable(qa.state)&&!qaActive(qa.state)?savedForSelectedRun(history,model.state.run!.id,
-      qa.scope??{context_id:qa.requirements.contextId??null,slides:[]},qa.requirements.audience):null)??null
-    : history.find(saved=>archiveKey(saved)===selection)??null;
-  const nextHistory=()=>{
-    const next=history[archived?history.indexOf(archived)+1:0];
-    setSelection(next?archiveKey(next):null);
-  };
+  const archived=(!qaUsable(qa.state)&&!qaActive(qa.state)?savedForSelectedRun(history,model.state.run!.id,
+    qa.scope??{context_id:qa.requirements.contextId??null,slides:[]},qa.requirements.audience):null)??null;
   return <QA key={archived?`saved-${archived.jobId??'legacy'}`:qaScreenKey(qa.state)} model={model} qa={qa}
-    archived={archived} historyAvailable={!!history.length} onHistory={nextHistory}
+    archived={archived}
     active={active} previewing={previewing} pageDy={pageDy} pageClosingRef={pageClosingRef}/>;
 }
-function QA({ model,qa,archived,historyAvailable,onHistory,active,previewing,pageDy,pageClosingRef }: {
-  model: DeckModel;qa:ReturnType<typeof useDurableQa>;archived:QaSet|null;historyAvailable:boolean;onHistory:()=>void;
+const hasSpeech = (text?: string) => /[\p{L}\p{N}]/u.test((text ?? '').replace(/\((?:silence|inaudible|no speech)[^)]*\)|\[[^\]]*\]/giu, ''));
+const noSpeechTake = (a?: StoredAnswer) => a?.status === 'done' && !!a.result && (a.result.verdict === 'too_short' || !hasSpeech(a.result.transcript.text));
+function QA({ model,qa,archived,active,previewing,pageDy,pageClosingRef }: {
+  model: DeckModel;qa:ReturnType<typeof useDurableQa>;archived:QaSet|null;
   active:boolean;previewing:boolean;pageDy:SharedValue<number>;pageClosingRef:RefObject<boolean>;
 }) {
   const ui = useUiText();
@@ -136,7 +132,17 @@ function QA({ model,qa,archived,historyAvailable,onHistory,active,previewing,pag
   useEffect(()=>{const active=submissions.current;return()=>{active.forEach(c=>c.abort());active.clear();};},[]);
   const [position, setI] = useState(0);
   const [part, setPart] = useState<0 | 1>(0);
-  const [questionViewKey, setQuestionViewKey] = useState<string | null>(null);
+  // Build 147 (John): Q&A opens on the question even when it is already answered ('*' = every question shows itself);
+  // the review appears right after answering, or from the answer card.
+  const [questionViewKey, setQuestionViewKey] = useState<string | null>('*');
+  const [fresh, setFresh] = useState<ReadonlySet<string>>(() => new Set());
+  // Leaving Q&A ends the visit: it reopens on the question, and no-speech takes stop counting.
+  // Reset during render when `active` turns false (React's pattern for state derived from a prop change).
+  const [wasActive, setWasActive] = useState(active);
+  if (wasActive !== active) {
+    setWasActive(active);
+    if (!active) { setFresh(f => f.size ? new Set() : f); setQuestionViewKey('*'); }
+  }
   const [subpage, setSubpage] = useState<'followup' | 'transcript' | null>(null);
   const [followupReveal, setFollowupReveal] = useState(false);
   const [count, setCount] = useState(0);
@@ -157,6 +163,12 @@ function QA({ model,qa,archived,historyAvailable,onHistory,active,previewing,pag
   const reviewScrollY = useRef(0);
   const chatScrollY = useRef(0);
   const transcriptScrollY = useRef(0);
+  // Build 142 (John): Android's scroll views keep a touch that starts inside them, so each box carries an EdgePull that
+  // hands a downward drag at its top to this page's swipe (see design/EdgePull.tsx).
+  const transcriptEdges = useSharedValue<Edges>({ on: true, top: true, bottom: false });
+  const reviewEdges = useSharedValue<Edges>({ on: true, top: true, bottom: false });
+  const chatEdges = useSharedValue<Edges>({ on: true, top: true, bottom: false });
+  const [chatAtEnd, setChatAtEnd] = useState(true);
   const backExiting = useRef(false);
   const player = useSegmentPlayer();
   useLayoutEffect(() => () => {
@@ -178,7 +190,10 @@ function QA({ model,qa,archived,historyAvailable,onHistory,active,previewing,pag
   const answerWaiting=active&&savedAnswer?.status==='done'&&savedAnswer.result&&savedAnswer.id&&jobId&&
     firstWordingPending(API_URL,{kind:'answer',resource_id:savedAnswer.id},'evaluation',getAppLanguage(),displayTranslations,
       text=>translatedAnswer(savedAnswer.result!,(p,s)=>text(p,s,sourceLanguage(savedAnswer.result!.transcript.text)),i,part));
-  const ans = answerWaiting ? {...savedAnswer!,status:'judging' as const} : savedAnswer;
+  // Build 148 (John): a take with no speech (silent or too short) counts as an answer only on the visit it was
+  // recorded; reopened later, the question shows just the record prompt, with no review, hint or answer card.
+  const hiddenTake = !fresh.has(key) && noSpeechTake(savedAnswer);
+  const ans = hiddenTake ? undefined : answerWaiting ? {...savedAnswer!,status:'judging' as const} : savedAnswer;
   const original = qs[i];
   const localId = archived?.runId ?? run.id;
   const questionDisplay = useDisplayTranslation(active, scope => {
@@ -206,11 +221,11 @@ function QA({ model,qa,archived,historyAvailable,onHistory,active,previewing,pag
     ? questionNumber + ' · ' + audienceLabel + (!archived && deck.requirementsDefault ? ' ' + ui('(default)') : '')
     : (qaActive(qa.state) ? ui('Writing audience questions…') + ' · ' : '') + (audienceLabel || ui('Audience not set'));
   const sourcesPending=!model.transcribed;
-  const noSpeechSlide=run.parts.findIndex(part=>!!part&&model.stages.get(part.attemptId)==='no_speech');
+  // Build 102 (John): like the overall score, Q&A needs the whole presentation recorded.
+  const noSpeechSlide=qaMissingSlide(run,model.stages,model.transcripts), recorded=qaProgress(run,model.stages,model.transcripts);
   const generationAction=qa.state?.stale?'Update questions':qa.state?.feedback_revision?'Retry questions':'Generate questions';
   const serviceUnavailable=qa.state?.availability?.state==='disabled'||qa.state?.availability?.state==='unavailable';
-  const recoverySlide=run.parts.findIndex(part=>!!part&&!model.transcripts.has(part.attemptId)&&model.stages.get(part.attemptId)!=='no_speech');
-  const readinessMessage=noSpeechSlide>=0?'A selected recording has no speech. Record that slide again before generating questions.':qa.requirementsDirty?'Presentation choices are saved on this phone. Synchronize them before preparing questions.':sourcesPending?'Finish uploading and transcribing the selected recordings before preparing audience questions.':'';
+  const readinessMessage=noSpeechSlide>=0?`Audience questions open once more than half the slides are recorded. ${recorded.done} of ${recorded.total} slides recorded so far.`:qa.requirementsDirty?'Presentation choices are saved on this phone. Synchronize them before preparing questions.':sourcesPending?'Finish uploading and transcribing the selected recordings before preparing audience questions.':'';
   const generating=qa.operation==='generate';
   const statusMessage=generating?'Preparing to generate questions…':load.message||readinessMessage||qa.notice||
     (qa.state?.stale?'Questions outdated. Update using the selected recordings.'
@@ -220,13 +235,13 @@ function QA({ model,qa,archived,historyAvailable,onHistory,active,previewing,pag
       :qa.state?.state==='failed'?'Question generation failed. Your recordings are preserved.'
       :serviceUnavailable?'Q&A is unavailable on this server.'
       :statusChecked?'Status checked. No questions are ready yet.':'Audience questions are not ready.');
-  const phase: 'ask' | 'rec' | 'review' = rec ? 'rec' : ans && questionViewKey !== key ? 'review' : 'ask';
+  const phase: 'ask' | 'rec' | 'review' = rec ? 'rec' : ans && questionViewKey !== key && questionViewKey !== '*' ? 'review' : 'ask';
   // OpenAI Codex, Iteration 5: keep problem reporting available on answer feedback.
   useReportView('qa', subpage === 'transcript' ? 'transcript' : subpage === 'followup'
     ? (phase === 'review' ? 'follow-up-feedback' : 'follow-up')
     : phase === 'review' ? 'answer-feedback' : Q ? 'question' : undefined);
   const last = i === qs.length - 1;
-  const answerTop = (frame.compact ? 607 : 674) - 26 - ANSWER_HEIGHT;
+  const answerTop = (frame.compact ? 608 : 674) - 26 - ANSWER_HEIGHT;
   const layout = { answerTop, chatHeight: answerTop - 12 - CHAT_TOP };
   // OpenAI Codex, Iteration 4 (2026-11-21): keep the result's bottom gap to Record equal to Record's gap to the footer.
   const resultScrollBottom = frame.compact ? 66 : 0;
@@ -247,7 +262,8 @@ function QA({ model,qa,archived,historyAvailable,onHistory,active,previewing,pag
   useEffect(() => { if (!previewing) { autoSpoken.current = null; return () => { Speech.stop(); }; } }, [language, previewing]);
   useEffect(() => { if (!active && !previewing) { Speech.stop(); player.stop(); } }, [active, player, previewing]);
   useEffect(() => {
-    if (!active || archived || !Q || !questionReady || count || startingCapture.current || rec || phase === 'review') return;
+    // An answered question is not read aloud again when Q&A reopens on it.
+    if (!active || archived || !Q || !questionReady || count || startingCapture.current || rec || phase === 'review' || ans) return;
     const identity = `${jobId}:${Q.id}:${part}:${language}`;
     if (autoSpoken.current === identity) return;
     autoSpoken.current = identity;
@@ -316,7 +332,8 @@ function QA({ model,qa,archived,historyAvailable,onHistory,active,previewing,pag
       ringP.set(0); ringV.set(1);
     } catch (e) {
       ringV.set(withTiming(0));
-      setLoad({ kind: 'error', message: e instanceof Error ? e.message : 'Could not start recording.' });
+      if (isMicDenied(e)) showMicDenied(ui);
+      setLoad({ kind: 'error', message: isMicDenied(e) ? MIC_DENIED_HELP : e instanceof Error ? e.message : 'Could not start recording.' });
       setRecKey(k => k + 1);
     } finally { startingCapture.current = false; setCount(0); }
   };
@@ -325,7 +342,7 @@ function QA({ model,qa,archived,historyAvailable,onHistory,active,previewing,pag
     const k = key, qi = i, p = part;
     try {
       const { uri, durationMs } = await recorder.current.stop();
-      setQuestionViewKey(null); setRec(false); ringV.set(withTiming(0, { duration: 200 })); setRecKey(x => x + 1);
+      setFresh(f => new Set(f).add(k)); setQuestionViewKey(null); setRec(false); ringV.set(withTiming(0, { duration: 200 })); setRecKey(x => x + 1);
       playSound('chime', { whileBusy: true }); haptic('confirm');
       const a: StoredAnswer = { id:randomUUID(),questionId:Q?.id,questionJobId:jobId,audioUri: uri, durationMs, status: 'judging', at: new Date().toISOString() };
       // Persist the new identity before any network request; retain previous attempts separately.
@@ -381,6 +398,9 @@ function QA({ model,qa,archived,historyAvailable,onHistory,active,previewing,pag
       select();
     }
   };
+  // Build 102 (John): closing Q&A hands its hint bar to the page beneath while it fades, so that page's hints are
+  // already there when Q&A is gone (they used to appear only after the fade).
+  const footer = usePageFooter(active && !previewing, pageDy, nav.from === 'full' ? 'full' : 'review');
   const back = useCallback(() => {
     if (rec || count) return;
     questionSwipe.cancel();
@@ -423,6 +443,7 @@ function QA({ model,qa,archived,historyAvailable,onHistory,active,previewing,pag
     stopSpeak(); player.stop();
     transcriptDy.set(BACK_FADE_Y);
     transcriptScrollY.current = 0;
+    transcriptEdges.set({ on: true, top: true, bottom: false });
     setSubpage('transcript');
   };
   useEffect(() => {
@@ -436,6 +457,7 @@ function QA({ model,qa,archived,historyAvailable,onHistory,active,previewing,pag
       if (finished) runOnJS(finishTranscript)();
     }));
   };
+  const openReview = () => { stopSpeak(); player.stop(); setQuestionViewKey(null); };
   const showQuestion = () => {
     // OpenAI Codex, Iteration 2 (2026-11-21): the result fades over its own question, then reveals the saved transcript.
     stopSpeak(); player.stop();
@@ -451,13 +473,14 @@ function QA({ model,qa,archived,historyAvailable,onHistory,active,previewing,pag
     }));
   };
   useEffect(() => { if (phase !== 'review') resultDy.set(0); }, [phase, resultDy]);
-  useEffect(() => { reviewScrollY.current = 0; }, [i, part]);
-  useEffect(() => { chatScrollY.current = 0; }, [i, part, language, Q?.question, Q?.follow_up]);
-  const g = useRef<'x' | 'y' | null>(null);
+  useEffect(() => { reviewScrollY.current = 0; reviewEdges.set({ ...reviewEdges.get(), top: true }); }, [i, part, reviewEdges]);
+  useEffect(() => { chatScrollY.current = 0; chatEdges.set({ ...chatEdges.get(), top: true }); }, [i, part, language, Q?.question, Q?.follow_up, chatEdges]);
+  const g = useRef<'x' | 'y' | 'up' | null>(null);
   const busy = rec || !!count;
   const gestureThreshold = 14 * frame.s;
   const shouldCaptureDown = (e: GestureResponderEvent, gs: PanResponderGestureState) => {
-    if (busy || backExiting.current || pageClosingRef.current ||
+    // Build 142 (John): closing the answer transcript never touches a running recording, so it works while recording.
+    if ((busy && subpage !== 'transcript') || backExiting.current || pageClosingRef.current ||
         gs.dy < gestureThreshold || gs.dy < 1.25 * Math.abs(gs.dx)) return false;
     const y = (e.nativeEvent.pageY - frame.top) / frame.s;
     if (subpage === 'transcript') {
@@ -471,9 +494,18 @@ function QA({ model,qa,archived,historyAvailable,onHistory,active,previewing,pag
     return true;
   };
   const shouldHandleSwipe = (e: GestureResponderEvent, gs: PanResponderGestureState) => {
-    if (busy || backExiting.current || pageClosingRef.current) return false;
+    if ((busy && subpage !== 'transcript') || backExiting.current || pageClosingRef.current) return false;
     if (Q && subpage !== 'transcript' && Math.abs(gs.dx) >= gestureThreshold && Math.abs(gs.dx) >= 1.25 * Math.abs(gs.dy)) {
       g.current = 'x';
+      return true;
+    }
+    // Build 147 (John): on an answered question, a swipe up opens its review (outside the scrolling chat).
+    // Build 151 (John: it took 2-3 tries): judged from where the finger STARTED, and from inside the chat too once the
+    // chat rests at its end.
+    if (phase === 'ask' && ans && !subpage && -gs.dy >= gestureThreshold && -gs.dy >= 1.25 * Math.abs(gs.dx)) {
+      const y = (e.nativeEvent.pageY - gs.dy - frame.top) / frame.s;
+      if (y > CHAT_TOP && y < layout.answerTop && !chatAtEnd) return false;
+      g.current = 'up';
       return true;
     }
     return shouldCaptureDown(e, gs);
@@ -485,6 +517,7 @@ function QA({ model,qa,archived,historyAvailable,onHistory,active,previewing,pag
     onGrant: () => { if (g.current === 'y') questionSwipe.cancel(); },
     onReject: () => { g.current = null; },
     onMove: (_e: GestureResponderEvent, gs: PanResponderGestureState) => {
+      if (g.current === 'up') return;
       if (g.current === 'x') {
         const x = gs.dx / frame.s;
         pageDy.set(0); dy.set(0); resultDy.set(0);
@@ -496,7 +529,8 @@ function QA({ model,qa,archived,historyAvailable,onHistory,active,previewing,pag
     },
     onRelease: (_e: GestureResponderEvent,gs: PanResponderGestureState) => {
       if (pageClosingRef.current) return;
-      if (g.current === 'x') { if (Math.abs(gs.dx / frame.s) > 60) goQ(gs.dx < 0 ? 1 : -1); else questionSwipe.settle(); }
+      if (g.current === 'up') { if (reviewSwipeOpens(-gs.dy / frame.s, -gs.vy / frame.s)) openReview(); }
+      else if (g.current === 'x') { const step = pageTurn(gs.dx / frame.s, gs.vx / frame.s); if (step) goQ(step); else questionSwipe.settle(); }
       else if (subpage === 'transcript' && transcriptDy.get() > BACK_T) closeTranscript();
       else if (subpage === 'transcript') transcriptDy.set(withTiming(0, { duration: REVIEW_PAGE_SWIPE.resetMs, easing: EASE_SCREEN }));
       else if (phase === 'review' && resultDy.get() > BACK_T) returnToQuestion();
@@ -526,12 +560,39 @@ function QA({ model,qa,archived,historyAvailable,onHistory,active,previewing,pag
       g.current = null;
     },
   };
+  const upToReview = phase === 'ask' && !!ans && !subpage && chatAtEnd;
+  useEffect(() => { chatEdges.set({ ...chatEdges.get(), bottom: upToReview }); }, [chatEdges, upToReview]);
+  useEffect(() => {
+    reviewEdges.set({ ...reviewEdges.get(), on: !busy });
+    chatEdges.set({ ...chatEdges.get(), on: !busy });
+  }, [busy, chatEdges, reviewEdges]);
+  const noTouch = {} as GestureResponderEvent;
+  const pullMove = (dyPx: number) => {
+    if ((busy && subpage !== 'transcript') || backExiting.current || pageClosingRef.current) return;
+    if (g.current === 'up' || (dyPx < 0 && phase === 'ask' && ans && !subpage)) { g.current = 'up'; return; }
+    g.current = 'y';
+    pan.onMove(noTouch, { dx: 0, dy: dyPx } as PanResponderGestureState);
+  };
+  const pullEnd = (dyPx: number, vy: number, canceled: boolean) => {
+    if (g.current === 'up') { g.current = null; if (!canceled && reviewSwipeOpens(-dyPx / frame.s, -vy / frame.s)) openReview(); return; }
+    if (backExiting.current || pageClosingRef.current || g.current !== 'y') return;
+    if (canceled) { pan.onTerminate(); return; }
+    pan.onRelease(noTouch, { dx: 0, dy: dyPx, vy } as PanResponderGestureState);
+  };
   useBack(active, () => {
+    if (subpage === 'transcript' && !pageClosingRef.current && !backExiting.current) { closeTranscript(); return true; }
     if (busy || pageClosingRef.current || backExiting.current) return true;
     if (subpage === 'transcript') closeTranscript();
     else if (phase === 'review') returnToQuestion();
     else if (subpage === 'followup') returnFromFollowup();
-    else back();
+    else {
+      // Build 102: the system Back gesture fades the page out like a downward swipe instead of cutting.
+      pageClosingRef.current = true;
+      navigationSoundNow('close', { swipe: false });
+      pageDy.set(withTiming(BACK_FADE_Y, { duration: REVIEW_PAGE_SWIPE.exitMs, easing: EASE_SCREEN }, finished => {
+        if (finished) runOnJS(back)();
+      }));
+    }
     return true;
   });
   const screen = useAnimatedStyle(() => ({
@@ -543,17 +604,21 @@ function QA({ model,qa,archived,historyAvailable,onHistory,active,previewing,pag
   useEffect(() => () => { cancelAnimation(ringP); }, [ringP]);
 
   // ── View ──────────────────────────────────────────────────────────────────
-  // Fixed regions: panel 112–164, chat from 180, the answer space ends 26 above the record button (674; compact 607).
+  // Fixed regions: panel 112–164, chat from 180, the answer space ends 26 above the record button (674; compact 608).
   const hearing = (k: string) => hear === language + ':' + k;
   const glyph: RecordGlyph = count ? (count as 3 | 2 | 1) : rec ? 'stop' : ans ? 'redo' : 'mic';
   const btnLabel = archived?'Saved Q&A · playback only':count ? `Starting in ${count}. Tap to cancel` : rec ? 'Stop answering' : ans ? (part ? 'Answer the follow-up again' : 'Answer the question again') : (part ? 'Answer the follow-up' : 'Answer the question');
   const hints: Hint[] = subpage === 'transcript' ? [{ icon: 'h-dn', text: 'Answer review', nudge: 'down', onPress: active ? closeTranscript : undefined }]
     : count ? [{ icon: 'h-tap', text: 'Tap to cancel' }] : rec ? [{ icon: 'h-tap', text: 'Tap when done' }]
-    : [...(!Q||last ? [] : [{ icon: 'h-spin' as const, text: 'Next', onPress: active ? () => goQ(1, false) : undefined }]), { icon: 'h-dn', text: phase === 'review' ? 'Question' : subpage === 'followup' ? 'Answer review' : 'Back', nudge: 'down', onPress: !active ? undefined : phase === 'review' ? returnToQuestion : subpage === 'followup' ? returnFromFollowup : () => { if (!pageClosingRef.current) back(); } }];
-  const result = answerWaiting ? undefined : displayedAnswer.value;
-  const transcriptPreview = savedAnswer?.result?.transcript.text.trim();
-  const short = result?.verdict === 'too_short';
-  const verdict = !result ? null : short ? { text: 'Too short', tone: TONE.plain, icon: 'i-clock' as IconKey }
+    : [...(phase === 'ask' && ans && !subpage ? [{ icon: 'h-up' as const, text: 'Answer review', nudge: 'up' as const, onPress: active ? openReview : undefined }] : []),
+      ...(!Q||last ? [] : [{ icon: 'h-spin' as const, text: 'Next', onPress: active ? () => goQ(1, false) : undefined }]), { icon: 'h-dn', text: phase === 'review' ? 'Question' : subpage === 'followup' ? 'Answer review' : nav.from === 'full' ? 'Overall Review' : 'Slide feedback', nudge: 'down', onPress: !active ? undefined : phase === 'review' ? returnToQuestion : subpage === 'followup' ? returnFromFollowup : () => { if (!pageClosingRef.current) back(); } }];
+  const result = answerWaiting || hiddenTake ? undefined : displayedAnswer.value;
+  const transcriptPreview = hiddenTake ? undefined : savedAnswer?.result?.transcript.text.trim();
+  // Build 142 (John): an answer with no words heard gets no coaching; it only asks for the answer again.
+  const silent = !!result && result.verdict !== 'too_short' && !hasSpeech(transcriptPreview);
+  const short = result?.verdict === 'too_short' || silent;
+  const verdict = !result ? null : silent ? { text: 'No answer heard', tone: TONE.plain, icon: 'i-clock' as IconKey }
+    : short ? { text: 'Too short', tone: TONE.plain, icon: 'i-clock' as IconKey }
     : result.verdict === 'answered' ? { text: 'Answered', tone: TONE.good, icon: 'i-check' as IconKey } : { text: 'Partly answered', tone: TONE.warn, icon: 'i-flag' as IconKey };
 
   return (
@@ -568,10 +633,6 @@ function QA({ model,qa,archived,historyAvailable,onHistory,active,previewing,pag
             <Txt style={styles.title}>{subpage === 'followup' ? 'Follow-up' : archived?"Saved Q&A":"Audience Q&A"}</Txt>
             <Txt verbatim numberOfLines={1} style={styles.label}>{subpage === 'followup' && Q ? presenterHeader : questionHeader}</Txt>
           </View>
-          {historyAvailable&&<Pressable accessibilityRole="button" accessibilityLabel={ui(archived?'Next saved Q&A or return to current questions':'View saved Q&A')}
-            disabled={rec||!!count} onPress={()=>{stopSpeak();player.stop();onHistory();}} style={[styles.historyButton,{right:reportRightClearance(frame.s)}]}>
-            <UIIcon name="i-replay" size={24} color={c.secondary} />
-          </Pressable>}
           {Q && <>
             <View style={styles.panel} pointerEvents="none">
               {qs.slice(0,3).map((question,qi)=>{
@@ -588,8 +649,9 @@ function QA({ model,qa,archived,historyAvailable,onHistory,active,previewing,pag
             <Animated.View style={[styles.stage, slideStyle]}>
               <View style={StyleSheet.absoluteFill} pointerEvents={phase==='review'?'none':'auto'} importantForAccessibility={phase==='review'?'no-hide-descendants':'auto'}>
               <View style={[styles.chat,{top:CHAT_TOP,height:layout.chatHeight}]}>
+                <EdgePull edges={chatEdges} slop={12*frame.s} onMove={pullMove} onEnd={pullEnd}>
                 <FitBox key={JSON.stringify([jobId,i,part,language,Q.question,part?Q.follow_up:''])} height={layout.chatHeight}
-                  onScrollY={y=>{chatScrollY.current=y;}}>
+                  onScrollY={y=>{chatScrollY.current=y;chatEdges.set({...chatEdges.get(),top:y<=1});}} onEnd={setChatAtEnd}>
                   <ChatQuestion name={panelist(i)} slideNumber={Q.slide_index+1} slideTitle={deck.slides[Q.slide_index]?.title??''}
                     slide={(w,h)=><MiniSlide hue={deck.hue} page={deck.pages[Q.slide_index]} title={deck.slides[Q.slide_index]?.title ?? ''} width={w} height={h} radius={10} />}
                     question={quote(Q.question)} followUp={part===1?quote(Q.follow_up):null} recording={rec} countdown={!!count} speechReady={questionReady}
@@ -598,22 +660,24 @@ function QA({ model,qa,archived,historyAvailable,onHistory,active,previewing,pag
                     followLabel={ui((hearing('f' + i) ? 'Stop the follow-up: ' : 'Hear the follow-up: ') + Q.follow_up)}
                     onFollow={()=>{if(!rec)speak(Q.follow_up,'f'+i);}} playing={hearing(part===1?'f'+i:'q'+i)} last={last}/>
                 </FitBox>
+                </EdgePull>
               </View>
               <Pressable accessibilityRole={ans&&!rec?'button':undefined} accessibilityLabel={ans&&!rec?ui('View answer review'):undefined} disabled={!ans||rec}
-                onPress={()=>{stopSpeak();player.stop();setQuestionViewKey(null);}}
+                onPress={openReview}
                 style={[styles.answerSpace,{top:layout.answerTop,height:ANSWER_HEIGHT,borderColor:rec?c.accent:c.tertiary,borderStyle:rec?'solid':'dashed',backgroundColor:rec?c.surface06:'transparent'}]}>
                 {/* OpenAI Codex, Iteration 2 (2026-11-21): preview the saved transcript in the fixed answer space. */}
                 <View style={styles.answerHead}><UIIcon name="i-mic" size={18} color={rec?c.text:c.secondary}/>
                   <Txt style={[styles.answerTitle,{color:rec?c.text:c.secondary}]}>{rec?`Your answer · ${fmt(elapsed)}`:'Your answer'}</Txt></View>
                 {rec?<><Waveform bars={wave} live /><Txt numberOfLines={2} style={[styles.answerNote,{color:c.secondary}]}>Listening… your words are written out when you stop.</Txt></>
                   :<Txt verbatim={!!transcriptPreview && !count} numberOfLines={3} ellipsizeMode="tail" style={[styles.answerNote,{color:transcriptPreview?c.text:c.tertiary}]}>
-                    {count?'Get ready to answer…':transcriptPreview|| (ans ? ans.status==='judging'?'Transcribing your answer…':'Transcript unavailable. Tap to see the answer review.' : 'Tap the mic and answer out loud. Your words are written out when you stop.')}
+                    {count?'Get ready to answer…':transcriptPreview|| (ans ? ans.status==='judging'?'Transcribing your answer…':(result?'No speech was heard in this answer. Tap to see the answer review.':'Transcript unavailable. Tap to see the answer review.') : 'Tap the mic and answer out loud. Your words are written out when you stop.')}
                   </Txt>}
               </Pressable>
               </View>
               {phase==='review'&&<Animated.View style={[styles.resultOverlay,{backgroundColor:c.bg},resultFade]}>
-              <ScrollView style={[styles.reviewLayout,{bottom:resultScrollBottom}]} contentContainerStyle={styles.reviewContent} showsVerticalScrollIndicator={false}
-                onScroll={event=>{reviewScrollY.current=event.nativeEvent.contentOffset.y;}} scrollEventThrottle={16}>
+              <EdgePull edges={reviewEdges} slop={12*frame.s} onMove={pullMove} onEnd={pullEnd} style={[styles.reviewLayout,{bottom:resultScrollBottom}]}>
+              <ScrollView style={styles.fill} contentContainerStyle={styles.reviewContent} showsVerticalScrollIndicator={false}
+                onScroll={event=>{reviewScrollY.current=event.nativeEvent.contentOffset.y;reviewEdges.set({...reviewEdges.get(),top:reviewScrollY.current<=1});}} scrollEventThrottle={16}>
                 <View style={styles.reviewVerdict}>
                   <Txt style={[styles.reviewVerdictText,{color:short?c.tertiary:verdict?.tone.fg??c.secondary}]}>{verdict?.text??(ans?.status==='judging'?'Reviewing answer':'Answer saved')}</Txt>
                   <View style={styles.reviewBar}>{(['Missed','Partly','Answered'] as const).map(label=>{
@@ -623,7 +687,9 @@ function QA({ model,qa,archived,historyAvailable,onHistory,active,previewing,pag
                   <View style={styles.verdictBarLabels}>{(['Missed','Partly','Answered'] as const).map(label=><Txt key={label} style={[styles.verdictBarLabel,{color:c.tertiary}]}>{label}</Txt>)}</View>
                 </View>
                 {ans&&<Pressable accessibilityRole="button" accessibilityLabel={ui("Play your recorded answer")} onPress={playAnswer} style={[styles.playChip,styles.reviewPlay]}><Glyph name={player.playingKey==='a'+key?'p-pause':'p-play'} size={15}/><Txt style={styles.playText}>{'Your answer · '+fmt(ans.durationMs/1000)}</Txt></Pressable>}
-                <View style={styles.nextTime}><Txt style={[styles.over,{color:c.tertiary}]}>NEXT TIME</Txt><Txt verbatim={!!result?.clarify && !short} style={styles.nextTimeText}>{short?'Answer for at least 8 seconds.':result?.clarify||'Keep the answer clear and tied to the question.'}</Txt></View>
+                {/* Build 145 (John): NEXT TIME only for a reviewed answer, with its own advice; no generic filler while it is
+                    still being reviewed, after a failed review, or when the review gave no advice. */}
+                {(silent||short||!!result?.clarify)&&<View style={styles.nextTime}><Txt style={[styles.over,{color:c.tertiary}]}>NEXT TIME</Txt><Txt verbatim={!!result?.clarify && !short} style={styles.nextTimeText}>{silent?'We didn’t hear an answer. Record it again and speak clearly.':short?'Answer for at least 8 seconds.':result?.clarify}</Txt></View>}
                 {ans?.status==='judging'&&<Row icon="i-wave" k="Answer review" t="Transcribing and reviewing your answer…"/>}
                 {active && part === 1 && ans?.status === 'judging' && <TypingDots color={c.accent} bubble={c.accentSoft} />}
                 {ans?.status==='error'&&!archived&&<Pressable accessibilityRole="button" onPress={()=>void judge(key,i,part,ans)}><Row icon="i-flag" k="Couldn’t review this answer" t={(ans.error||'')+' Tap to try again.'}/></Pressable>}
@@ -635,10 +701,11 @@ function QA({ model,qa,archived,historyAvailable,onHistory,active,previewing,pag
                   </Pressable>
                   <Pressable accessibilityRole="button" accessibilityLabel={ui('Open answer transcript')} disabled={!result}
                     onPress={openTranscript} style={[styles.detailAction,{borderColor:c.hair,backgroundColor:c.surface06},!result&&styles.detailDisabled]}>
-                    <UIIcon name="i-text" size={19} color={c.secondary}/><Txt style={styles.detailLabel}>Transcript</Txt><UIIcon name="i-arrow" size={15} color={c.secondary}/>
+                    <UIIcon name="i-text" size={19} color={c.secondary}/><Txt style={styles.detailLabel}>Answer transcript</Txt><UIIcon name="i-arrow" size={15} color={c.secondary}/>
                   </Pressable>
                 </View>
               </ScrollView>
+              </EdgePull>
               </Animated.View>}
             </Animated.View>
           </>}
@@ -650,7 +717,6 @@ function QA({ model,qa,archived,historyAvailable,onHistory,active,previewing,pag
                 : <UIIcon name={load.kind === 'error' ? 'i-flag' : 'i-bubble'} size={44} />}
               <Txt accessibilityLiveRegion="polite" style={styles.statusText}>{statusMessage}</Txt>
               {(!currentAudience.trim() || qa.requirementsDirty) && <Pressable accessibilityRole="button" accessibilityLabel={ui("Edit presentation time and audience")} onPress={() => { stopSpeak(); player.stop(); go('rehearse', { deckId: deck.id, editRequirements: true }); }} style={styles.retry}><Txt style={styles.retryText}>Edit time and audience</Txt></Pressable>}
-              {(sourcesPending||noSpeechSlide>=0) && <Pressable accessibilityRole="button" accessibilityLabel={ui("Review selected recordings")} onPress={() => { stopSpeak(); player.stop(); go('review', { nav: null, deckId: deck.id, sel: noSpeechSlide>=0 ? noSpeechSlide : recoverySlide >= 0 ? recoverySlide : run.sel ?? nav.sel }); }} style={styles.retry}><Txt style={styles.retryText}>Review selected recordings</Txt></Pressable>}
               {!sourcesPending&&noSpeechSlide<0&&!qa.requirementsDirty&&!serviceUnavailable&&!qaActive(qa.state)&&!!currentAudience.trim()&&
                 <Pressable accessibilityRole="button" accessibilityLabel={ui(generationAction)} accessibilityState={{busy:generating}}
                   disabled={!active||qa.busy} onPress={regenerate}
@@ -672,11 +738,12 @@ function QA({ model,qa,archived,historyAvailable,onHistory,active,previewing,pag
           </View>
           {subpage==='transcript'&&<Animated.View style={[StyleSheet.absoluteFill,{backgroundColor:c.bg},transcriptFade]}>
             <View style={styles.transcriptHeader}>
-              <Txt style={styles.title}>Transcript</Txt>
+              <Txt style={styles.title}>Answer transcript</Txt>
               <Txt verbatim style={styles.label}>{Q ? presenterHeader : ui('Your answer')}</Txt>
             </View>
-            <ScrollView style={[styles.transcriptScroll,frame.compact&&{bottom:60}]} contentContainerStyle={styles.transcriptContent}
-              showsVerticalScrollIndicator={false} onScroll={event=>{transcriptScrollY.current=event.nativeEvent.contentOffset.y;}} scrollEventThrottle={16}>
+            <EdgePull edges={transcriptEdges} slop={12*frame.s} onMove={pullMove} onEnd={pullEnd} style={[styles.transcriptScroll,frame.compact&&{bottom:60}]}>
+            <ScrollView style={styles.fill} contentContainerStyle={styles.transcriptContent}
+              showsVerticalScrollIndicator={false} onScroll={event=>{transcriptScrollY.current=event.nativeEvent.contentOffset.y;transcriptEdges.set({...transcriptEdges.get(),top:transcriptScrollY.current<=1});}} scrollEventThrottle={16}>
               <Txt style={[styles.over,{color:c.tertiary}]}>{part===1?'FOLLOW-UP QUESTION':'QUESTION'}</Txt>
               <Txt verbatim style={styles.transcriptQuestion}>{Q ? quote(part===1?Q.follow_up:Q.question) : ''}</Txt>
               {ans&&<Pressable accessibilityRole="button" accessibilityLabel={ui('Play your recorded answer')} onPress={playAnswer} style={[styles.playChip,styles.reviewPlay]}>
@@ -687,6 +754,7 @@ function QA({ model,qa,archived,historyAvailable,onHistory,active,previewing,pag
               {!!result?.did && !short && <Row icon="i-check" k={language === 'ko' ? '잘한 점' : 'What you covered'} t={result.did} verbatim />}
               {!!result?.evidence && !short && <Row icon="i-bubble" k={language === 'ko' ? '답변 근거' : 'Answer evidence'} t={result.evidence} verbatim />}
             </ScrollView>
+            </EdgePull>
           </Animated.View>}
         </Animated.View>
       </PanView>
@@ -698,8 +766,12 @@ function QA({ model,qa,archived,historyAvailable,onHistory,active,previewing,pag
         confirm="Retry" onConfirm={()=>{if(answerAsk){const a=answerAsk;setAnswerAsk(null);void judge(a.k,a.qi,a.p,a.a,true);}else void qa.confirm();}}
         onCancel={()=>{setAnswerAsk(null);qa.cancel();}}/>}
     {/* OpenAI Codex, 2026-11-20: Q&A cards move independently of their gesture cues. */}
-    {(active||previewing)&&!answerConsent&&!qa.ask&&!answerAsk&&
-      <HintRow hints={hints} />}
+    {/* Build 145: no Q&A hints during the pull preview; Overall Review's fade out instead, so only one bar shows. */}
+    {active&&!previewing&&!answerConsent&&!qa.ask&&!answerAsk&&
+      // Build 145 (John): the bar fades out as Q&A is dragged away, so it never overlaps the hints fading in beneath.
+      <Animated.View pointerEvents="box-none" style={[StyleSheet.absoluteFill, active && !previewing ? footer.style : null]}>
+        <HintRow hints={hints} swapFade />
+      </Animated.View>}
     </>
   );
 }
@@ -707,10 +779,16 @@ function QA({ model,qa,archived,historyAvailable,onHistory,active,previewing,pag
 const CHAT_TOP = 180, ANSWER_HEIGHT = 132, MIN_FIT = 0.72;
 // OpenAI Codex, 2026-11-21, Iteration 2: remeasure after shrinking so a long question scrolls only at the 72% floor.
 const Fit = createContext(1);
-function FitBox({ height, onScrollY, children }: { height: number; onScrollY: (y: number) => void; children: ReactNode }) {
+/** A swipe up from an answered question opens its review: past BACK_T, or a quick flick (as page turns). */
+function reviewSwipeOpens(distance: number, velocity: number) {
+  return distance > BACK_T || (velocity >= PAGE_FLICK.velocity && distance >= PAGE_FLICK.minX);
+}
+function FitBox({ height, onScrollY, onEnd, children }: { height: number; onScrollY: (y: number) => void; onEnd?: (atEnd: boolean) => void; children: ReactNode }) {
   const [fit, setFit] = useState({ scale: 1, overflow: false });
+  // Build 151: whether the box rests at its end (always, when nothing scrolls), so a swipe up there can open the review.
+  useEffect(() => { onEnd?.(!fit.overflow); }, [fit.overflow, onEnd]);
   return <ScrollView style={{ height }} scrollEnabled={fit.overflow} showsVerticalScrollIndicator={fit.overflow} bounces={false} overScrollMode="never"
-    onScroll={event=>onScrollY(event.nativeEvent.contentOffset.y)} scrollEventThrottle={16}>
+    onScroll={event=>{const n=event.nativeEvent;onScrollY(n.contentOffset.y);if(n.layoutMeasurement&&n.contentSize)onEnd?.(n.contentOffset.y+n.layoutMeasurement.height>=n.contentSize.height-1);}} scrollEventThrottle={16}>
     <View onLayout={e => {
       const h = e.nativeEvent.layout.height;
       if (h > height + 1 && fit.scale > MIN_FIT) {
@@ -751,7 +829,7 @@ function ChatQuestion({ name, slideNumber, slideTitle, slide, question, followUp
         {slide(z(112), z(63))}
         <Txt verbatim numberOfLines={2} style={[styles.attachText, { color: c.tertiary, fontSize: z(13.5), lineHeight: z(18) }]}>{ui('Slide ' + slideNumber) + (slideTitle ? ' · ' + slideTitle : '')}</Txt>
       </View>
-      {last && !recording && <Txt style={[styles.attachText, { color: c.tertiary, fontSize: z(13.5), lineHeight: z(18) }]}>Last question · swipe down for your review</Txt>}
+      {last && !recording && <Txt style={[styles.attachText, { color: c.tertiary, fontSize: z(13.5), lineHeight: z(18) }]}>Last question</Txt>}
     </View>
   </View>;
 }
@@ -802,6 +880,7 @@ const styles = createThemedStyles({
   askBubble:{top:196,borderWidth:1,borderRadius:22,padding:16},
   answerBubble:{position:'absolute',left:16,right:16,top:520,height:100,borderWidth:1,borderRadius:20,paddingHorizontal:16,paddingVertical:14,justifyContent:'center',gap:8},
   answerPlaceholderText:{fontFamily:F.medium,fontSize:15,lineHeight:21},
+  fill: { flex: 1 },
   reviewLayout: { position: 'absolute', left: 24, right: 24, top: 0, bottom: 0 },
   reviewContent: { flexGrow: 1, justifyContent: 'space-between', gap: 16, paddingBottom: 12 },
   reviewVerdict: { gap: 12 },

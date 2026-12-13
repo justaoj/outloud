@@ -10,7 +10,7 @@ const {ListenBackScreen:LegacyListenBackScreen}=await import('../src/screens/Ful
 const {OverviewScreen}=await import('../src/screens/OverviewScreen.tsx');
 const {WaitScreen}=await import('../src/screens/WaitScreen.tsx');
 const {ListenBackKaraokeScreen}=await import('../src/screens/ListenBackKaraokeScreen.tsx');
-const {FeedbackScreen,regions}=await import('../src/screens/FeedbackScreen.tsx');
+const {FeedbackScreen,regions,fitLines}=await import('../src/screens/FeedbackScreen.tsx');
 const {HomeFeedbackStats}=await import('../src/screens/HomeFeedbackStats.tsx');
 globalThis.IS_REACT_ACT_ENVIRONMENT=true;
 const nextFrame=installAnimationFrames();
@@ -58,7 +58,7 @@ test('Overall Review peeks at a recorded slide and opens it only on an upward re
 });
 
 test('the Q&A footer on both Review pages is tappable without a pull', async () => {
- for (const [Screen,label,from] of [[OverviewScreen,'Audience Q&A','full'],[ReviewScreen,'Q&A','review']]) {
+ for (const [Screen,label,from] of [[OverviewScreen,'Q&A','full']]) {
   setup();
   await render(Screen,{},async r=>{
    const entry=button(r,label);
@@ -110,7 +110,8 @@ test('Review renders its score badge, three slide facts and selected-slide playb
  assert.equal(badge(r).findByType('text').props.children,'—');assert.match(text(r),/Slide 1 of 3/);
  assert.equal(r.root.findAllByType('mini-slide').length,1);
  assert.match(text(r),/0:02 of 1:00 planned/);assert.match(text(r),/— fillers/);
- assert.equal(r.root.findByType('scroll').props.scrollEnabled,false);
+ // Build 102: the shown feedback page is always scrollable; short content simply does not move.
+ assert.equal(r.root.findByType('scroll').props.scrollEnabled,true);
  assert.ok(button(r,'Play slide 1 audio'));
  await act(async()=>runtime.back());assert.deepEqual(runtime.routes.at(-1),['rehearse',{deckId:'deck',slide:0,sel:0}]);
 });});
@@ -155,12 +156,14 @@ test('compact Review wraps slide text, scrolls long feedback, and preserves navi
  try{await render(ReviewScreen,{},async r=>{
   const gain=r.root.findAllByType('text').find(n=>n.children.join('')==='+13.3 pts');
   assert.equal(gain?.props.numberOfLines,1);
-  assert.equal(gain.props.style.flat().find(style=>style?.borderRadius===999)?.flexShrink,0);
+  let pill=gain.parent;while(pill&&!(Array.isArray(pill.props.style)&&pill.props.style.flat().some(st=>st?.borderRadius===999)))pill=pill.parent;
+  assert.equal(pill.props.style.flat().find(style=>style?.borderRadius===999)?.flexShrink,0,'the pill is a View around the text');
   const scroll=()=>r.root.findByProps({testID:'slide-review-page-0'}).findByType('scroll');
   const box=r.root.findAllByType('animated').find(n=>n.props.onLayout);
   await act(async()=>box.props.onLayout({nativeEvent:{layout:{y:165,height:483}}}));
   await act(async()=>scroll().props.onContentSizeChange(342,481));
-  assert.equal(scroll().props.scrollEnabled,false);
+  assert.equal(scroll().props.scrollEnabled,true);
+  assert.equal(r.root.findByType('pan').props.onMoveShouldCapture({nativeEvent:{pageX:200,pageY:380}},{dx:0,dy:-22}),false,'slide feedback has no Q&A swipe (Q&A opens from Overall Review)');
   await act(async()=>scroll().props.onContentSizeChange(342,990));
   assert.equal(scroll().props.scrollEnabled,true);
   for(const complete of [title,`“${quote}”`,step]){
@@ -171,7 +174,7 @@ test('compact Review wraps slide text, scrolls long feedback, and preserves navi
   }
   const capture=(pageX,pageY,dx,dy)=>r.root.findByType('pan').props.onMoveShouldCapture({nativeEvent:{pageX,pageY}},{dx,dy});
   const offset=y=>act(async()=>scroll().props.onScroll({nativeEvent:{contentOffset:{y}}}));
-  assert.equal(capture(200,380,0,22),true,'down at the top goes back');
+  assert.equal(capture(200,380,0,22),false,'down at the top belongs to the card pull (gesture handler), not the responder');
   assert.equal(capture(200,380,0,-22),false,'up at the top reads more');
   await offset(130);
   assert.equal(capture(200,380,0,22),false,'down inside a scrolled page reads earlier text');
@@ -179,16 +182,46 @@ test('compact Review wraps slide text, scrolls long feedback, and preserves navi
   assert.equal(capture(200,80,0,22),true,'the fixed header still goes back mid-scroll');
   assert.equal(capture(200,380,-40,4),true,'horizontal swipes still change the review page');
   await offset(507);
-  assert.equal(capture(200,380,0,-22),true,'up at the end can open Q&A');
+  assert.equal(capture(200,380,0,-22),false,'up at the end does not open Q&A');
   await act(async()=>button(r,'Play slide 1 audio').props.onPress());
   const pan=r.root.findByType('pan').props;
-  await act(async()=>{pan.onMove({}, {dx:-90,dy:0});pan.onRelease({}, {dx:-90,dy:0});});
+  await act(async()=>{pan.onMove({}, {dx:-110,dy:0});pan.onRelease({}, {dx:-110,dy:0,vx:-110/100});});
   assert.match(text(r),/Overall per-slide feedback/);
   assert.equal(scroll().props.scrollEnabled,false);
   assert.equal(runtime.routes.length,0);
   assert.equal(runtime.players[0].paused,false);
   assert.equal(runtime.plays.length,1);
  });}finally{runtime.v3=null;}
+});
+
+test('a downward drag from the top of a scrolling slide card goes back to Overall Review; scrolled or upward drags stay with the card',async()=>{
+ setup();runtime.nav={...runtime.nav,from:'full',sel:0};runtime.failedGestures=[];runtime.activatedGestures=[];
+ try{await render(ReviewScreen,{},async r=>{
+  const box=r.root.findAllByType('animated').find(n=>n.props.onLayout);
+  await act(async()=>box.props.onLayout({nativeEvent:{layout:{y:165,height:483}}}));
+  const page=()=>r.root.findByProps({testID:'slide-review-page-0'});
+  await act(async()=>page().findByType('scroll').props.onContentSizeChange(342,990));
+  const pull=()=>page().parent.props.gesture;
+  assert.equal(pull().manualActivation,true);
+  const touch=(x,y)=>({allTouches:[{absoluteX:x,absoluteY:y}],handlerTag:7,state:0});
+  // Scrolled down: the card keeps the drag.
+  await act(async()=>page().findByType('scroll').props.onScroll({nativeEvent:{contentOffset:{y:200}}}));
+  pull().onTouchesDown(touch(200,400));
+  assert.deepEqual(runtime.failedGestures,[7]);
+  pull().onFinalize();
+  // At the top an upward drag scrolls the card.
+  await act(async()=>page().findByType('scroll').props.onScroll({nativeEvent:{contentOffset:{y:0}}}));
+  runtime.failedGestures=[];
+  pull().onTouchesDown(touch(200,400));pull().onTouchesMove(touch(200,370));
+  assert.deepEqual(runtime.failedGestures,[7]);
+  pull().onFinalize();
+  // At the top a downward drag takes over and leaves the slide.
+  runtime.failedGestures=[];
+  pull().onTouchesDown(touch(200,400));pull().onTouchesMove(touch(200,430));
+  assert.deepEqual(runtime.activatedGestures,[7]);
+  await act(async()=>{pull().onUpdate({absoluteY:560});pull().onDeactivate({absoluteY:560,velocityY:0,canceled:false});pull().onFinalize();});
+  assert.deepEqual(runtime.routes.at(-1),['full',{deckId:'deck',sel:0}]);
+ });}finally{delete runtime.failedGestures;delete runtime.activatedGestures;}
 });
 
 test('Legacy Listen Back keeps ungraded score/status tiles and discloses partial audio before playing',async()=>{setup();await render(LegacyListenBackScreen,{},async r=>{
@@ -208,21 +241,14 @@ test('Home keeps ungraded metrics neutral and separates measured pace in both th
  });
 }});
 
-test('Review content follows an upward swipe over an opaque surface until Q&A opens',async()=>{
+test('slide feedback ignores an upward swipe; Q&A opens from Overall Review only',async()=>{
  setup();runtime.reducedMotion=false;
  await render(ReviewScreen,{active:true},async r=>{
   const pan=()=>r.root.findByType('pan');
-  assert.equal(r.root.findByType('enter').props.duration,220);
-  assert.ok(r.root.findByType('enter').findByType('page-surface'));
-  assert.equal(pan().props.onMoveShould({nativeEvent:{pageY:800}},{dx:0,dy:-90}),true);
-  await act(async()=>{pan().props.onMove({}, {dx:0,dy:-90});r.update(React.createElement(ReviewScreen,{active:true}));});
-  assert.equal(pan().props.style[1].opacity,1);
-  assert.ok(r.root.findAllByType('animated').some(n=>n.props.style?.[1]?.transform?.[0]?.translateY<0));
-  await act(async()=>pan().props.onRelease({}, {dx:0,dy:-90}));
-  assert.equal(runtime.routes.at(-1)[0],'qa');
-  await act(async()=>r.update(React.createElement(ReviewScreen,{active:false})));
-  assert.equal(pan().props.style[1].opacity,1);
-  assert.ok(r.root.findByType('mini-slide'));
+  assert.equal(pan().props.onMoveShould({nativeEvent:{pageY:800}},{dx:0,dy:-120}),false);
+  await act(async()=>{pan().props.onMove({}, {dx:0,dy:-120});pan().props.onRelease({}, {dx:0,dy:-120});});
+  assert.equal(runtime.routes.length,0);
+  assert.ok(!r.root.findByType(HintRow).props.hints.some(h=>h.text==='Q&A'));
  });
 });
 
@@ -232,7 +258,7 @@ test('Review swipes down to its opening page and keeps the selected slide',async
   await render(ReviewScreen,{},async r=>{
    assert.equal(r.root.findByType('hints').children.at(-1),from==='full'?'Overall Review':'Slide preview');
    const pan=r.root.findByType('pan');
-   await act(async()=>{pan.props.onMove({}, {dx:0,dy:130});pan.props.onRelease({}, {dx:0,dy:130});});
+   await act(async()=>{pan.props.onMove({}, {dx:0,dy:150});pan.props.onRelease({}, {dx:0,dy:150});});
    assert.deepEqual(runtime.routes.at(-1),from==='full'?['full',{deckId:'deck',sel:1}]:['rehearse',{deckId:'deck',slide:1,sel:1}]);
   });
  }
@@ -240,9 +266,9 @@ test('Review swipes down to its opening page and keeps the selected slide',async
 
 test('pinned labels hand off to the actual review underlay before swipe completion', async () => {
  for (const [Source, screen, from, Underlay, underlayScreen, underlayLabel, expected] of [
-  [FeedbackScreen, 'feedback', 'full', OverviewScreen, 'full', 'Audience Q&A', true],
-  [ListenBackKaraokeScreen, 'listen', 'review', ReviewScreen, 'review', 'Next review', true],
-  [ReviewScreen, 'review', 'full', OverviewScreen, 'full', 'Audience Q&A', true],
+  [FeedbackScreen, 'feedback', 'full', OverviewScreen, 'full', 'Q&A', true],
+  [ListenBackKaraokeScreen, 'listen', 'review', ReviewScreen, 'review', 'Slide preview', true],
+  [ReviewScreen, 'review', 'full', OverviewScreen, 'full', 'Q&A', true],
  ]) {
   setup();
   runtime.feedback.items = runtime.feedback.items.map(item => ({ ...item, findings: [] }));
@@ -318,7 +344,7 @@ test('the revealed footer stays visible through route commit and never replays a
 test('Full Review fades in from rehearsal and returns to its selected slide preview',async()=>{
  setup();runtime.nav={...runtime.nav,from:'rehearse',nav:'fade',sel:1};
  await render(OverviewScreen,{},async r=>{
-  assert.equal(r.root.findByType('enter').props.duration,220);
+  assert.equal(r.root.findByType('enter').props.duration,340);
   assert.equal(r.root.findByType('enter').props.scaleIn,false);
   const title=r.root.findByProps({testID:'overall-review-title'});
   assert.equal(title.props.numberOfLines,undefined,'long review titles can still wrap');
@@ -329,11 +355,12 @@ test('Full Review fades in from rehearsal and returns to its selected slide prev
   const pan=r.root.findByType('pan');
   await act(async()=>{pan.props.onMove({}, {dy:90,dx:0});r.update(React.createElement(OverviewScreen));});
   assert.equal(r.root.findByType('pan').props.style[1].opacity,0.5);
-  await act(async()=>r.root.findByType('pan').props.onRelease({}, {dy:100,dx:0}));
+  await act(async()=>{r.root.findByType('pan').props.onMove({}, {dy:150,dx:0});r.update(React.createElement(OverviewScreen));});
+  await act(async()=>r.root.findByType('pan').props.onRelease({}, {dy:150,dx:0}));
   assert.deepEqual(runtime.routes.at(-1),['rehearse',{deckId:'deck',slide:1,sel:1}]);
  });
  setup();runtime.nav={...runtime.nav,from:'home',nav:'fade'};await render(OverviewScreen,{},async r=>{
-  assert.equal(r.root.findByType('enter').props.duration,220);
+  assert.equal(r.root.findByType('enter').props.duration,340);
   assert.equal(r.root.findByType('hints').children.at(-1),'Home');
   await act(async()=>runtime.back());assert.deepEqual(runtime.routes.at(-1),['home']);
  });
@@ -345,7 +372,7 @@ test('Review keeps its vertical fade while horizontal issue swipes move the cont
   await act(async()=>{r.root.findByType('pan').props.onMove({}, {dx:0,dy:90});r.update(React.createElement(ReviewScreen));});
   assert.ok(r.root.findAllByType('animated').some(n=>n.props.style?.[1]?.opacity===0.5));
   // A new drag starts here; the direction is chosen once per drag.
-  await act(async()=>{r.root.findByType('pan').props.onGrant({}, {dx:0,dy:0});r.root.findByType('pan').props.onMove({}, {dx:-95,dy:2});r.update(React.createElement(ReviewScreen));});
+  await act(async()=>{r.root.findByType('pan').props.onGrant({}, {dx:0,dy:0});r.root.findByType('pan').props.onMove({}, {dx:-16,dy:0});r.root.findByType('pan').props.onMove({}, {dx:-95,dy:2});r.update(React.createElement(ReviewScreen));});
   const moving=r.root.findAllByType('animated').find(n=>n.props.style?.some?.(s=>s?.transform?.[0]?.translateX<0&&s.opacity===1));
   assert.ok(moving,'the issue follows the finger without fading the page to its underlay');
   assert.equal(moving.findAllByType('mini-slide').length,0,'the slide thumbnail stays fixed above the moving review');
@@ -418,50 +445,88 @@ test('Overall Review keeps slide numbers visible above scores across a nineteen-
   assert.deepEqual(tiles[0].findAllByType('text').map(n=>n.props.children),[1]);
   assert.equal(r.root.findAllByType('view').filter(n=>n.props.style?.height===46&&n.props.style?.flexDirection==='row').length,3);
   const grid=()=>r.root.findByProps({testID:'overall-review-slides'});
+  const box=()=>r.root.findAll(n=>n.props.testID==='overall-review-slides-pull'&&n.type==='view')[0];
   assert.equal(grid().props.scrollEnabled,false);
-  await act(async()=>grid().props.onLayout({nativeEvent:{layout:{height:100}}}));
+  await act(async()=>box().props.onLayout({nativeEvent:{layout:{height:100}}}));
   assert.equal(grid().props.scrollEnabled,true,'the same slides scroll when longer text leaves less space');
-  await act(async()=>grid().props.onLayout({nativeEvent:{layout:{height:208}}}));
+  await act(async()=>box().props.onLayout({nativeEvent:{layout:{height:208}}}));
   assert.equal(grid().props.scrollEnabled,false);
  });
 });
 
 test('long Overall Review grids scroll within the space above Feedback',async()=>{
  setup();runtime.model.n=41;runtime.model.deck.slides=Array.from({length:41},(_,i)=>({title:`Slide ${i+1}`}));
- runtime.model.times=Array(41).fill(1);
- await render(OverviewScreen,{},async r=>{
+ runtime.model.times=Array(41).fill(1);runtime.failedGestures=[];runtime.activatedGestures=[];
+ try{await render(OverviewScreen,{},async r=>{
   const grid=()=>r.root.findByProps({testID:'overall-review-slides'});
+  const box=()=>r.root.findAll(n=>n.props.testID==='overall-review-slides-pull'&&n.type==='view')[0];
+  const pull=()=>box().parent.props.gesture;
   const canNavigate=dy=>r.root.findByType('pan').props.onMoveShouldCapture(
    {nativeEvent:{pageX:180,pageY:400+dy}},{dx:0,dy});
   assert.equal(grid().props.scrollEnabled,true);
-  assert.equal(grid().props.style.maxHeight,208);
+  assert.equal(box().props.style.maxHeight,208);
   assert.equal(r.root.findAllByType('pressable').filter(n=>n.props.accessibilityLabel?.startsWith('Slide ')).length,41);
-  await act(async()=>grid().props.onLayout({nativeEvent:{layout:{y:260,height:208}}}));
-  assert.equal(canNavigate(24),true);
+  await act(async()=>box().props.onLayout({nativeEvent:{layout:{y:260,height:208}}}));
+  assert.equal(canNavigate(24),false,'inside the grid its own pull decides');
   assert.equal(canNavigate(-24),false);
-  grid().props.onScroll({nativeEvent:{contentOffset:{y:50}}});
-  assert.equal(canNavigate(24),false);
-  assert.equal(canNavigate(-24),false);
-  grid().props.onScroll({nativeEvent:{contentOffset:{y:108}}});
-  assert.equal(canNavigate(24),false);
-  assert.equal(canNavigate(-24),true);
- });
+  const touch=(y)=>({allTouches:[{absoluteX:180,absoluteY:y}],handlerTag:3,state:0});
+  const decide=async(offset,dy)=>{runtime.failedGestures=[];runtime.activatedGestures=[];
+   await act(async()=>grid().props.onScroll({nativeEvent:{contentOffset:{y:offset}}}));
+   pull().onTouchesDown(touch(400));pull().onTouchesMove(touch(400+dy));pull().onFinalize();
+   return runtime.activatedGestures.length?'page':'scroll';};
+  assert.equal(await decide(0,24),'page','down at the top leaves');
+  assert.equal(await decide(0,-24),'scroll');
+  assert.equal(await decide(50,24),'scroll');
+  assert.equal(await decide(50,-24),'scroll');
+  assert.equal(await decide(108,24),'scroll');
+  assert.equal(await decide(108,-24),'page','up at the end pulls Q&A');
+ });}finally{delete runtime.failedGestures;delete runtime.activatedGestures;}
 });
 
-test('Overall Review lets long timing and update text wrap without losing the update action',async()=>{
+test('Overall Review shrinks a long timing value to one line, lets labels and update text wrap, and keeps the update action',async()=>{
  setup();runtime.model.total=1800;runtime.model.targetSum=1800;
  let updates=0;
  runtime.v3={items:[],aggregate:{improvements:0},overall:{score:null,level:null,status:'Not graded',state:null},outdated:true,update:async()=>{updates++;}};
  try{await render(OverviewScreen,{},async r=>{
-  for(const label of ['30:00 / 30:00','recorded / planned','words per minute','From before your latest changes · Tap to update']){
+  for(const label of ['recorded / planned','words per minute','From before your latest changes · Tap to update']){
    const node=r.root.findAllByType('text').find(n=>n.children.join('')===label);
    assert.ok(node,label);
    assert.equal(node.props.numberOfLines,undefined,label);
   }
+  // John (2026-12-12): the number shrinks on one line instead of pushing the stats row down.
+  const value=r.root.findAllByType('text').find(n=>n.children.join('')==='30:00 / 30:00');
+  assert.equal(value.props.numberOfLines,1);assert.equal(value.props.adjustsFontSizeToFit,true);
   const update=button(r,'Update AI feedback for the latest changes');
   await act(async()=>update.props.onPress());
   assert.equal(updates,1);
  });}finally{runtime.v3=null;}
+});
+
+// Build 140 (John): a swipe that starts inside the scrolling summary still leaves when the summary is at its top,
+// even though Android's scroll view keeps that touch natively (the summary's gesture-handler pull takes it).
+test('a downward swipe inside the summary at its top goes back; in the middle it only scrolls',async()=>{
+ setup();runtime.failedGestures=[];runtime.activatedGestures=[];
+ runtime.scores={overall:{score:null,level:null,status:'Waiting for the selected slides. '.repeat(30)},items:[]};
+ try{await render(OverviewScreen,{active:true},async r=>{
+  const summary=()=>r.root.findByProps({testID:'overall-review-summary'});
+  const pull=()=>r.root.findAll(n=>n.props.testID==='overall-review-summary-pull'&&n.type==='view')[0].parent.props.gesture;
+  await act(async()=>{summary().props.onLayout({nativeEvent:{layout:{height:270}}});summary().props.onContentSizeChange(342,700);});
+  const touch=y=>({allTouches:[{absoluteX:180,absoluteY:y}],handlerTag:5,state:0});
+  const swipe=async dy=>act(async()=>{
+   runtime.activatedGestures=[];
+   const g=pull();g.onTouchesDown(touch(300));g.onTouchesMove(touch(300+Math.min(dy,30)));
+   if(runtime.activatedGestures.length){g.onUpdate({absoluteY:300+dy});g.onDeactivate({absoluteY:300+dy,velocityY:0,canceled:false});}
+   g.onFinalize();
+  });
+  await act(async()=>summary().props.onScroll({nativeEvent:{contentOffset:{y:200}}}));
+  await swipe(160);
+  assert.deepEqual(runtime.routes,[],'inside the scroll range the summary just scrolls');
+  await act(async()=>summary().props.onScroll({nativeEvent:{contentOffset:{y:0}}}));
+  await swipe(60);
+  assert.deepEqual(runtime.routes,[],'a short pull at the top springs back');
+  await swipe(160);
+  assert.equal(runtime.routes.at(-1)?.[0],'home','a full swipe at the top leaves the page');
+ });}finally{delete runtime.failedGestures;delete runtime.activatedGestures;}
 });
 
 test('Overall Review preserves scrolling in the summary and hands off outward swipes at its edges',async()=>{
@@ -486,14 +551,12 @@ test('Overall Review preserves scrolling in the summary and hands off outward sw
    summary().props.onContentSizeChange(342,700);
   });
   assert.equal(summary().props.scrollEnabled,true);
-  assert.equal(canNavigate(180,120,24),true);
-  assert.equal(canNavigate(180,120,-24),false);
-  summary().props.onScroll({nativeEvent:{contentOffset:{y:200}}});
+  // Inside the scrolling summary its own gesture-handler pull decides; outside it the page swipe works as before.
   assert.equal(canNavigate(180,120,24),false);
   assert.equal(canNavigate(180,120,-24),false);
   summary().props.onScroll({nativeEvent:{contentOffset:{y:430}}});
   assert.equal(canNavigate(180,120,24),false);
-  assert.equal(canNavigate(180,120,-24),true);
+  assert.equal(canNavigate(180,120,-24),false);
   assert.equal(canNavigate(15,120,24),true);
   assert.equal(canNavigate(180,620,-24),true);
  });
@@ -504,7 +567,7 @@ test('Listen Back from Wait returns to Full Review, and Full Review opens Listen
  await render(ListenBackKaraokeScreen,{},async r=>{
   const area=r.root.findByProps({testID:'listenTranscriptTouchArea'});
   await act(async()=>{area.props.onTouchStart({nativeEvent:{pageX:180,pageY:550}});
-   area.props.onTouchEnd({nativeEvent:{pageX:180,pageY:660}});});
+   area.props.onTouchEnd({nativeEvent:{pageX:180,pageY:710}});});
   assert.deepEqual(runtime.routes.at(-1),['full',{deckId:'deck',sel:1,from:'wait'}]);
  });
  await render(OverviewScreen,{},async r=>{
@@ -519,7 +582,8 @@ test('Full Review and Listen Back fade halfway with a downward swipe before navi
   const pan=r.root.findByType('pan');
   await act(async()=>{pan.props.onMove({}, {dy:90,dx:0});r.update(React.createElement(OverviewScreen));});
   assert.equal(r.root.findByType('pan').props.style[1].opacity,0.5);
-  await act(async()=>r.root.findByType('pan').props.onRelease({}, {dy:100,dx:0}));
+  await act(async()=>{r.root.findByType('pan').props.onMove({}, {dy:150,dx:0});r.update(React.createElement(OverviewScreen));});
+  await act(async()=>r.root.findByType('pan').props.onRelease({}, {dy:150,dx:0}));
   assert.equal(runtime.routes.at(-1)[0],'home');
  });
  runtime.nav={...runtime.nav,from:'full'};
@@ -529,7 +593,7 @@ test('Full Review and Listen Back fade halfway with a downward swipe before navi
    area.props.onTouchMove({nativeEvent:{pageX:180,pageY:640}});
    r.update(React.createElement(ListenBackKaraokeScreen));});
   assert.equal(r.root.findAllByType('pan')[0].props.style[1].opacity,0.5);
-  await act(async()=>area.props.onTouchEnd({nativeEvent:{pageX:180,pageY:660}}));
+  await act(async()=>area.props.onTouchEnd({nativeEvent:{pageX:180,pageY:710}}));
   assert.equal(runtime.routes.at(-1)[0],'full');
  });
 });
@@ -541,11 +605,11 @@ test('Full Review stays in place and opens Q&A when the upward swipe is released
   const release=dy=>act(async()=>r.root.findByType('pan').props.onRelease({}, {dx:0,dy}));
   await drag(-30);await release(-30);
   assert.deepEqual(runtime.routes,[],'a short upward pull leaves Review open');
-  await drag(-100);
+  await drag(-150);
   assert.equal(r.root.findByType('pan').props.style[1].opacity,1);
   assert.equal(r.root.findAllByType('animated').some(n=>n.props.style?.[1]?.transform?.[0]?.translateY<0),false);
   assert.deepEqual(runtime.routes,[],'the accepted pull opens Q&A on release');
-  await release(-100);await release(-100);
+  await release(-150);await release(-150);
   assert.deepEqual(runtime.routes,[['qa',{deckId:'deck',sel:1,from:'full'}]]);
   await act(async()=>r.update(React.createElement(OverviewScreen,{active:false})));
   assert.equal(r.root.findByType('pan').props.style[1].opacity,1);
@@ -576,12 +640,13 @@ test('Feedback cards slide past a stationary page indicator while downward swipe
   const pager=()=>r.root.findAllByType('view').find(n=>n.props.style?.bottom===86&&n.props.style?.flexDirection==='row');
   const indicator=pager();
   assert.ok(indicator);
-  await act(async()=>{r.root.findByType('pan').props.onMove({}, {dx:-90,dy:2});r.update(React.createElement(FeedbackScreen));});
+  // The drag is picked up past the slop; the card follows from there (Build 150).
+  await act(async()=>{r.root.findByType('pan').props.onMove({}, {dx:-18,dy:0});r.root.findByType('pan').props.onMove({}, {dx:-110,dy:2});r.update(React.createElement(FeedbackScreen));});
   const moving=r.root.findAllByType('animated').find(n=>n.props.style?.[1]?.transform?.[0]?.translateX<0);
   assert.ok(moving);assert.equal(moving.props.style[1].opacity,1);
   assert.ok(!moving.findAllByType('view').includes(indicator),'the page indicator stays outside the horizontal transform');
   const scoreReads=runtime.scoreSelections.length;
-  await act(async()=>r.root.findByType('pan').props.onRelease({}, {dx:-90,dy:2}));
+  await act(async()=>r.root.findByType('pan').props.onRelease({}, {dx:-110,dy:2}));
   assert.match(text(r),/2 of 2/);
   assert.equal(runtime.scoreSelections.length,scoreReads,'turning a card does not reload cached run scores');
   assert.equal(pager(),indicator);
@@ -590,11 +655,11 @@ test('Feedback cards slide past a stationary page indicator while downward swipe
   assert.notEqual(dots[0].props.style[1].backgroundColor,dots[1].props.style[1].backgroundColor);
   assert.equal(dots[1].props.style[1].backgroundColor,runtime.palettes.dark.text);
   nextFrame();nextFrame();
-  await act(async()=>r.root.findByType('pan').props.onRelease({}, {dx:90,dy:2}));
+  await act(async()=>r.root.findByType('pan').props.onRelease({}, {dx:110,dy:2}));
   assert.match(text(r),/1 of 2/);
   assert.equal(pager(),indicator);
-  await act(async()=>r.root.findByType('pan').props.onMove({}, {dx:-65,dy:110}));
-  await act(async()=>r.root.findByType('pan').props.onRelease({}, {dx:-65,dy:110}));
+  await act(async()=>r.root.findByType('pan').props.onMove({}, {dx:-65,dy:160}));
+  await act(async()=>r.root.findByType('pan').props.onRelease({}, {dx:-65,dy:160}));
   assert.equal(runtime.routes.at(-1)[0],'full');
  });
 });
@@ -638,7 +703,7 @@ test('Wait finishes an accepted Home swipe ahead of the ready timer',async t=>{
  try {await render(WaitScreen,{},async r=>{
   const pan = r.root.findByType('pan');
   assert.equal(pan.findByType('page-surface').props.fullBleed,true);
-  await act(async()=>pan.props.onRelease({}, {dx:0,dy:100}));
+  await act(async()=>pan.props.onRelease({}, {dx:0,dy:150}));
   await act(async()=>t.mock.timers.tick(250));
   assert.deepEqual(runtime.routes,[]);
   await act(async()=>runtime.timingCallbacks.shift()(true));
@@ -694,6 +759,18 @@ test('comparison keeps either take and opens Review at the affected slide',async
  }
 });
 
+// Claude (Opus 5.5), 2026-12-12: after a whole-talk redo, keeping a take opens Overall review.
+test('a whole-talk comparison keeps the chosen take and opens Overall review',async()=>{
+ const {CompareScreen}=await import('../src/screens/CompareScreen.tsx');
+ setup();runtime.choices=[];runtime.nav.sel=0;runtime.model.state.takes=2;
+ const prev=runtime.model.state.run;runtime.model.state.compare={slides:[0,1],whole:true,prev,next:{...prev,id:'new',takeNo:2}};
+ await render(CompareScreen,{},async r=>{
+  await act(async()=>r.root.findByType('record-button').props.onPress());
+  assert.equal(runtime.routes.at(-1)[0],'full');
+  assert.equal(runtime.routes.at(-1)[1].from,'rehearse');
+ });
+});
+
 test('comparison swipes change the active take while action buttons stay outside the animated details',async()=>{
  const {CompareScreen}=await import('../src/screens/CompareScreen.tsx');
  setup();runtime.reducedMotion=false;
@@ -705,7 +782,7 @@ test('comparison swipes change the active take while action buttons stay outside
   assert.ok(details.findAllByType('text').some(node=>node.props.children==='Fillers'));
   assert.equal(details.findAllByType('pressable').length,0);
   assert.equal(details.findAllByType('record-button').length,0);
-  for(const [dx,vx,label,playLabel] of [[-90,0,'Keep new take','Play new take'],[-90,0.8,'Keep new take','Play new take'],[90,0,'Keep old take','Play old take']]){
+  for(const [dx,vx,label,playLabel] of [[-130,0,'Keep new take','Play new take'],[-40,-1.2,'Keep new take','Play new take'],[130,0,'Keep old take','Play old take']]){
    await act(async()=>r.root.findByType('pan').props.onRelease({}, {dx,dy:0,vx,vy:0}));
    assert.equal(r.root.findByType('record-button').props.label,label);
    assert.ok(button(r,playLabel));
@@ -743,7 +820,7 @@ test('comparison prompts before leaving and discards only the new take on confir
  runtime.model.state.compare=compare;
  await render(CompareScreen,{},async r=>{
   await act(async()=>byText(r,'New take').props.onPress());
-  const swipeDown=()=>r.root.findByType('pan').props.onRelease({}, {dx:0,dy:90,vx:0,vy:0.8});
+  const swipeDown=()=>r.root.findByType('pan').props.onRelease({}, {dx:0,dy:150,vx:0,vy:0.8});
   await act(async()=>swipeDown());
   assert.equal(r.root.findByType('dialog').props.title,'Discard new take?');
   assert.equal(r.root.findByType('pan').props.disabled,true);
@@ -805,16 +882,34 @@ test('Android Back from a grid slide returns to Overall Review',async()=>{
  });
 });
 
-test('swiping past the last slide returns to overall feedback without replacing its origin',async()=>{
- for(const [from,expected] of [['full',{deckId:'deck',sel:2}],['rehearse',{deckId:'deck',sel:2,from:'rehearse'}]]){
+// Build 102 (John): there is no sideways swipe past the last slide; Overall Review is the swipe down.
+test('swiping past the last slide springs back and the hint bar offers no sideways move',async()=>{
+ for(const from of ['full','rehearse']){
   setup();runtime.nav={...runtime.nav,from,sel:2};
   await render(ReviewScreen,{},async r=>{
-   await act(async()=>r.root.findByType('pan').props.onRelease({}, {dx:-90,dy:0}));
-   assert.deepEqual(runtime.routes.at(-1),['full',expected]);
+   assert.ok(!r.root.findByType(HintRow).props.hints.some(h=>h.icon==='h-spin'),'no sideways hint on the last page');
+   await act(async()=>r.root.findByType('pan').props.onRelease({}, {dx:-160,dy:0,vx:-1}));
+   assert.equal(runtime.routes.length,0);
   });
  }
 });
 
+test('slide review pages follow a slow drag past a third and spring back from a short one',async()=>{
+ setup();runtime.nav={...runtime.nav,from:'full',sel:2};
+ await render(ReviewScreen,{},async r=>{
+  assert.deepEqual(r.root.findByType(HintRow).props.hints.map(h=>h.text),['Overall Review'],'the last page of the last slide has no sideways hint');
+  await act(async()=>r.root.findByType('pan').props.onRelease({}, {dx:-60,dy:0,vx:-0.05}));
+  assert.equal(runtime.routes.length,0,'a short slow drag springs back');
+  await act(async()=>r.root.findByType('pan').props.onRelease({}, {dx:-60,dy:0,vx:0.6}));
+  assert.equal(runtime.routes.length,0,'a flick back toward the start does not turn');
+  await act(async()=>r.root.findByType('pan').props.onRelease({}, {dx:-160,dy:0,vx:0}));
+  assert.equal(runtime.routes.length,0,'past the last slide the page springs back');
+ });
+ setup();runtime.nav={...runtime.nav,from:'full',sel:0};
+ await render(ReviewScreen,{},async r=>{
+  assert.ok(!r.root.findAllByType('pressable').some(p=>/Slide \d →|← Slide/.test(p.props.accessibilityLabel??'')),'no slide arrows; swiping changes slides');
+ });
+});
 
 test('Keep current reviews retained audio when a mixed retake selects a newly recorded slide',async()=>{
  const {mergeTake}=await import('../src/domain/run.ts'),{CompareScreen}=await import('../src/screens/CompareScreen.tsx');
@@ -984,6 +1079,24 @@ test('a retained accessibility action cannot seek the previous selected recordin
  });
 });
 
+// Claude, Build 102 beta fix: whole-run cards say why they jump between slides (priorities first, then by score gain).
+test('Feedback labels top priorities and the gain order so cross-slide cards do not look random',async()=>{
+ setup();
+ const improvement={criterion:'explanation_depth',headline:'Mountains left out',problem:'',action:'Link them.',example:'',explanation:[],steps:['Link the river and the mountains'],
+  over_limit:[],evidence:[],gain_slide_points:4,gain_overall_points:1.4};
+ const priority={slide_index:2,headline:'Open with the question',title:'',action:'Ask it first.',example:'',why:'',explanation:[],steps:['Ask it first.'],over_limit:[]};
+ runtime.v3={items:[{slide:1,attemptId:'a',v3:{improvements:[improvement],criteria:[]}}],overall:{attemptId:'a',run:{whole:{status:'scored',top_priorities:[priority]}}},outdated:false};
+ try{
+  await render(FeedbackScreen,{},async r=>{
+   assert.match(text(r),/Open with the question/);assert.match(text(r),/Fix these first/);assert.match(text(r),/Priority 1 of 2/);
+   assert.doesNotMatch(text(r),/Ordered by how much your score can rise/);
+   const pan=r.root.findByType('pan').props;
+   await act(async()=>{pan.onMove({}, {dx:-110,dy:0});pan.onRelease({}, {dx:-110,dy:0,vx:-110/100});});
+   assert.match(text(r),/Mountains left out/);assert.match(text(r),/Ordered by how much your score can rise/);assert.match(text(r),/Priority 2 of 2/);
+  });
+ }finally{runtime.v3=null;}
+});
+
 // Supplied Claude patch, OpenAI Codex integration, Iteration 2 (2026-11-20): two regions and full text.
 test('Feedback shows two regions and opens the whole point when the server flags text as too long',async()=>{
  setup();
@@ -994,9 +1107,12 @@ test('Feedback shows two regions and opens the whole point when the server flags
  try{
   await render(FeedbackScreen,{},async r=>{
    const page=text(r);
-   for(const part of ['Mountains left out','You describe only the river','YOU SAID','Seoul is shaped by the Han River.','SAY:','“The river divides the city.”','TRY:','Link the river and the mountains','Explanation','+1.4 pts','1 of 1'])
+   for(const part of ['Mountains left out','You describe only the river','YOU SAID','Seoul is shaped by the Han River.','SAY:','“The river divides the city.”','TRY:','Link the river and the mountains','Explanation','+1.4 pts','Priority 1 of 1','Ordered by how much your score can rise'])
     assert.ok(page.includes(part),part);
    assert.equal(byText(r,'Read all'),undefined,'nothing is cut, so nothing to open');
+   assert.equal(r.root.findAllByType(HintRow).length,0,'the bar waits for the first card measurement, so it never flashes a different set');
+   await act(async()=>new Promise(resolve=>setTimeout(resolve,320)));
+   assert.deepEqual(r.root.findByType(HintRow).props.hints.map(h=>[h.text,!!h.hidden]),[['Next point',false],['Overall Review',false]],'with nothing cut, Read all is left out so the hints stay centred');
    improvement.headline='Connect the river and the surrounding mountains';
    // OpenAI Codex, 2026-11-20: an empty explanation gives the headline the remaining region height.
    const originalExplanation=improvement.explanation;
@@ -1084,7 +1200,7 @@ test('Feedback shows two regions and opens the whole point when the server flags
    }
    runtime.timingCallbacks=[];
    try {
-    await act(async()=>dismiss.onDeactivate({absoluteY:320,translationY:0,canceled:false}));
+    await act(async()=>dismiss.onDeactivate({absoluteY:400,translationY:0,canceled:false}));
     assert.ok(detailPanel(),'the detail stays mounted during exit');
     await act(async()=>runtime.timingCallbacks.shift()(true));
     assert.equal(detailPanel(),undefined);
@@ -1097,4 +1213,18 @@ test('Feedback shows two regions and opens the whole point when the server flags
    assert.equal(runtime.routes.at(-1)[0],'full');
   });
  }finally{runtime.v3=null;}
+});
+
+// Build 102 (John): the TRY steps get only the whole lines the card holds, so a step is never cut mid-line.
+test('TRY steps fit whole lines into the measured card and flag what was left out',()=>{
+  // Two two-line steps at 22 pt lines (large font setting) in 90 pt: 2 + 1 lines fit, the second step ends in "…".
+  assert.deepEqual(fitLines([2,2],2,90,22,8),{shown:[2,1],cut:true});
+  // Plenty of room: everything shows, nothing is cut.
+  assert.deepEqual(fitLines([2,1],2,120,20,8),{shown:[2,1],cut:false});
+  // A step longer than its line cap is cut even with room.
+  assert.deepEqual(fitLines([3,1],2,200,20,8),{shown:[2,1],cut:true});
+  // No room for the second step at all: it is left out.
+  assert.deepEqual(fitLines([2,2],2,48,20,8),{shown:[2,0],cut:true});
+  // Not measured yet: each step gets up to its cap.
+  assert.deepEqual(fitLines([2,3],2,null,20,8),{shown:[2,2],cut:false});
 });

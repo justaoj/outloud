@@ -7,7 +7,7 @@ import { captureFeedback, readCapture, captureVersion, subscribeCaptures } from 
 // AI-assisted with Claude Code, prompted by Seoyeon (November 15, 2026); see docs/ai-collaboration-prompts.md.
 // Single-take feedback starts in FeedbackV3Host (or on the server) right after transcription.
 // The selected-takes controller requests its own whole-assessment once the selected sources are ready.
-import { useCallback, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import { AppState } from 'react-native';
 import { API_URL } from '../../services/api';
 import { onlineAllowed, subscribePrivacy } from '../../services/storePrivacy';
@@ -22,7 +22,8 @@ import { normalizeApi } from '../transcription/analysisStorage';
 import { automaticFeedbackV3Enabled } from './automaticFeedback';
 import { feedbackRunActive, feedbackRunHasFailures, feedbackRunNeedsStart, feedbackRunOutdated, selectRunFeedbackV3,
   type FeedbackRun } from './feedbackRun';
-import { feedbackV3Capability, feedbackV3CapabilityChecked, fetchFeedbackRun, readSavedRun, readStartState, startFeedbackRun } from './feedbackRunClient';
+import { storedVersion } from '../../services/storage';
+import { feedbackV3Capability, fetchFeedbackRun, readSavedRun, readStartState, startFeedbackRun } from './feedbackRunClient';
 import { useRunPresentationScores } from './useRunPresentationScores';
 import { useSelectedFeedback } from './useSelectedFeedback';
 import { taskFinishKey } from '../../services/telemetry';
@@ -50,6 +51,45 @@ export function feedbackTargets(model: DeckModel | null, api: string): Target[] 
   });
 }
 
+// Stable small ids for object identity inside a cache key (the object itself cannot be put in a string).
+const ids = new WeakMap<object, number>();
+let nextId = 1;
+function objectId(value: object | null | undefined): number {
+  if (!value) return 0;
+  let id = ids.get(value);
+  if (!id) { id = nextId++; ids.set(value, id); }
+  return id;
+}
+function deriveInputs(model: DeckModel | null, api: string, maySync: boolean, prose: number | 'all' | undefined) {
+  const targets = feedbackTargets(model, api);
+  const runs = new Map<string, FeedbackRun | null>(targets.map(t => {
+    const capture = readCapture(t.id);
+    return [t.id, captureFeedback(capture?.api === api ? capture : null, readSavedRun(api, t.id, t.contextId))];
+  }));
+  const initial = new Map([...runs].map(([id, raw]) => [id, raw && maySync ?
+    firstFeedback(api, raw, slide => model?.state.run?.parts[slide]?.attemptId === id, targets.length === 1,
+      typeof prose === 'number' ? prose : undefined, getAppLanguage(), displayTranslations) : raw]));
+  return { targets, runs, initial };
+}
+
+// Build 102 speed-up: Overview, Review and Feedback each fetched the run again when they opened, even right after the
+// previous screen had, which could redraw the screen during its opening animation. A finished, current run saved on the phone
+// with unchanged presentation settings is not fetched again on open. Polling, Refresh, retries and
+// re-scoring always fetch; a retake is a new recording and so is never skipped.
+const fetchedAt = new Map<string, { at: number; requirements: number }>();
+const fetchKey = (api: string, t: { id: string; contextId: string | null }) => JSON.stringify([api, t.id, t.contextId]);
+function fetchedRecently(api: string, t: Target): boolean {
+  const last = fetchedAt.get(fetchKey(api, t));
+  if (last && last.requirements !== getRequirementsVersion()) return false;
+  const run = readSavedRun(api, t.id, t.contextId);
+  // Build 102 (John): a finished, current result saved on the phone is final, so opening a page never asks the server
+  // again (no reload). Unfinished, failed or outdated runs still check, and Refresh always does.
+  // Build 152: a run whose overall score was withheld can still gain one on the server (the more-than-half rule), so it
+  // is checked again on open.
+  if (run?.status === 'completed' && !feedbackRunOutdated(run) && !feedbackRunHasFailures(run) && !run.scores?.withheld?.length) return true;
+  return false;
+}
+
 export function useRunFeedbackV3(model: DeckModel | null, active = true, prose?: number | 'all') {
   const api = String(normalizeApi(API_URL));
   useSyncExternalStore(subscribeCaptures, captureVersion);
@@ -60,17 +100,16 @@ export function useRunFeedbackV3(model: DeckModel | null, active = true, prose?:
   const visible = active && foreground;
   const maySync = visible && online;
   const [offline, setOffline] = useState(false), [busy, setBusy] = useState(false);
-  const targets = feedbackTargets(model, api);
   const capability = feedbackV3Capability(api);
-  const selected = useSelectedFeedback(model, api, visible && feedbackV3CapabilityChecked(api), capability === true, online);
+  // Build 143: the saved capability is enough here. Since finished runs are no longer refetched on open, a session may never
+  // ask the server again, and waiting for that answer left a kept-retake score stuck on "Scoring selected takes…".
+  const selected = useSelectedFeedback(model, api, visible, capability === true, online);
   const selectedRun = selected?.run;
-  const runs = new Map<string, FeedbackRun | null>(targets.map(t => {
-    const capture = readCapture(t.id);
-    return [t.id, captureFeedback(capture?.api === api ? capture : null, readSavedRun(api, t.id, t.contextId))];
-  }));
-  const initial = new Map([...runs].map(([id, raw]) => [id, raw && maySync ?
-    firstFeedback(api, raw, slide => model?.state.run?.parts[slide]?.attemptId === id, targets.length === 1,
-      typeof prose === 'number' ? prose : undefined, getAppLanguage(), displayTranslations) : raw]));
+  // Build 102 speed-up: Home, Overview, Review and Feedback redraw often (swipes, animations, timers) while the saved
+  // feedback stays the same. Everything below reads only what this key describes, so rebuild it only when the key changes.
+  const derivedKey = JSON.stringify([api, objectId(model), maySync, prose ?? null, capability, captureVersion(), getRequirementsVersion(),
+    storedVersion(), displayTranslations.version(), getAppLanguage(), objectId(selectedRun), selected?.status ?? null]);
+  const { targets, runs, initial } = useMemo(() => deriveInputs(model, api, maySync, prose), [derivedKey]); // eslint-disable-line react-hooks/exhaustive-deps
   const preparingDisplay = [...initial].some(([id, value]) => runs.get(id) !== value);
   const { value: display } = useDisplayTranslation(maySync && !!model, scope => {
     if (prose === undefined) return { attempts: initial, selectedRun };
@@ -96,11 +135,11 @@ export function useRunFeedbackV3(model: DeckModel | null, active = true, prose?:
     });
     const whole = prose === 'all' && selectedRun.whole ? translatedV3Cards(selectedRun.whole, field, 'whole') : selectedRun.whole;
     return { attempts, selectedRun: { ...selectedRun, slides, whole } };
-  });
-  const selection = selectRunFeedbackV3({ n: model?.n ?? 0, parts: model?.state.run?.parts ?? [], stages: model?.stages ?? new Map(),
+  }, derivedKey);
+  const selection = useMemo(() => selectRunFeedbackV3({ n: model?.n ?? 0, parts: model?.state.run?.parts ?? [], stages: model?.stages ?? new Map(),
     runs: display.attempts, ready: new Set(targets.filter(t => t.ready).map(t => t.id)), expected: new Set(targets.filter(t => t.expected).map(t => t.id)),
     waitingForSettings: new Set(targets.filter(t => t.waitingForSettings).map(t => t.id)),
-    selected: selected ? { run: display.selectedRun ?? null, status: selected.status } : null });
+    selected: selected ? { run: display.selectedRun ?? null, status: selected.status } : null }), [display, derivedKey]); // eslint-disable-line react-hooks/exhaustive-deps
   // Beta telemetry: the first usable result on screen ends this take's Stop-to-feedback attempt.
   // A completed run with no scored slide (e.g. a near-silent take) still counts as feedback shown.
   const usableKey = [...runs].map(([id, run]) => id + ':' + (feedbackShown(run) ? 'ok'
@@ -116,18 +155,26 @@ export function useRunFeedbackV3(model: DeckModel | null, active = true, prose?:
   const live = useRef({ targets, maySync });
   useLayoutEffect(() => { live.current = { targets, maySync }; });
 
-  const sync = useCallback(async () => {
+  /** onOpen: the fetch a screen makes when it opens; it skips runs that are finished and were fetched moments ago. */
+  const sync = useCallback(async (onOpen = false) => {
     const { targets: list, maySync } = live.current;
     if (!maySync || feedbackV3Capability(api) !== true) return;  // FeedbackV3Host learns the capability.
-    const results = await Promise.allSettled(list.filter(t => t.ready).map(t => fetchFeedbackRun(api, t.id, t.contextId)));
+    const due = list.filter(t => t.ready && !(onOpen && fetchedRecently(api, t)));
+    if (!due.length) return;
+    const results = await Promise.allSettled(due.map(async t => {
+      const run = await fetchFeedbackRun(api, t.id, t.contextId);
+      fetchedAt.set(fetchKey(api, t), { at: Date.now(), requirements: getRequirementsVersion() });
+      return run;
+    }));
     setOffline(results.some(r => r.status === 'rejected'));
   }, [api, setOffline]);
+  const refresh = useCallback(() => sync(), [sync]);
 
   useEffect(() => {
     const sub = AppState.addEventListener('change', s => setForeground(s === 'active'));
     return () => sub.remove();
   }, []);
-  useEffect(() => { if (maySync) void sync(); }, [maySync, identity, capability, sync]);
+  useEffect(() => { if (maySync) void sync(true); }, [maySync, identity, capability, sync]);
   // Poll while a run is in progress, or while an automatically started run has not appeared yet.
   const waiting = targets.some(t => t.ready && t.expected && (!runs.get(t.id) || feedbackRunNeedsStart(runs.get(t.id) ?? null)));
   const running = targets.some(t => t.ready && feedbackRunActive(runs.get(t.id) ?? null));
@@ -150,7 +197,7 @@ export function useRunFeedbackV3(model: DeckModel | null, active = true, prose?:
       for (const t of live.current.targets) {
         if (!t.ready || t.blocked) continue;
         try {
-          if (pick(readSavedRun(api, t.id, t.contextId))) await startFeedbackRun(api, t.id, t.contextId, retry);
+          if (pick(readSavedRun(api, t.id, t.contextId))) { fetchedAt.delete(fetchKey(api, t)); await startFeedbackRun(api, t.id, t.contextId, retry); }
         } catch { requestFailed = true; }
       }
       setOffline(requestFailed);
@@ -177,7 +224,7 @@ export function useRunFeedbackV3(model: DeckModel | null, active = true, prose?:
     (!runs.get(t.id) || feedbackRunNeedsStart(runs.get(t.id) ?? null)));
   const blocked = !online || targets.some(t => t.blocked);
   return {
-    enabled: capability === true, capability, ...selection, retry, update, refresh: sync, busy, failures, outdated, missing, blocked, preparingDisplay,
+    enabled: capability === true, capability, ...selection, retry, update, refresh, busy, failures, outdated, missing, blocked, preparingDisplay,
     canRequest, budgetRetry,
     notice: online && offline ? 'Connection interrupted. Saved feedback is shown. Reconnecting…'
       : online && blocked ? 'Presentation settings are saved on this phone. Feedback starts after they synchronize.'

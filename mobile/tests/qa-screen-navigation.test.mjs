@@ -87,15 +87,16 @@ test('a failed read opens this rehearsal’s saved question and answer without t
  let renderer;
  try{
   await act(async()=>{renderer=create(React.createElement(QAScreen));});
+  await act(async()=>action(renderer,'View answer review').props.onPress());
   assert.match(text(renderer),/What is the timing of the pilot/);assert.doesNotMatch(text(renderer),/How was the weather/);
   assert.ok(action(renderer,'Play your recorded answer'));assert.match(text(renderer),/Saved Q&A/);
   assert.equal(renderer.root.findAllByType('record-button').length,0);
-  await act(async()=>action(renderer,'Next saved Q&A or return to current questions').props.onPress());
-  assert.match(text(renderer),/Offline or unavailable/);
+  // Build 102 (John): no history button.
+  assert.equal(action(renderer,'Next saved Q&A or return to current questions'),undefined);
   assert.deepEqual(readQaV2(API_URL,model.deck.id,81).answers,saved.answers);
  }finally{if(renderer)await act(async()=>renderer.unmount());}
 });
-test('a recovered question set from a different selected audience is available through Saved Q&A only',async()=>{
+test('a recovered question set from a different selected audience is not shown as current, and there is no history button',async()=>{
  const {saveQaV2}=await import('../src/features/qa/store.ts');const {API_URL}=await import('../src/services/api.ts');
  setup(0,'absent');const model=globalThis.qaScreenModel;model.deck.id='different-audience-fixture';
  const qa=globalThis.qaScreenValue;qa.requirements.contextId='current-context';qa.requirements.audience='New audience';
@@ -105,17 +106,17 @@ test('a recovered question set from a different selected audience is available t
  let renderer;try{
   await act(async()=>{renderer=create(React.createElement(QAScreen));});
   assert.match(text(renderer),/New audience/);assert.doesNotMatch(text(renderer),/What explains these findings/);
-  const history=action(renderer,'View saved Q&A');
-  assert.equal(history.findByType('icon').props.name,'i-replay');
-  assert.equal(history.findAllByType('text').length,0);
-  await act(async()=>history.props.onPress());
-  assert.match(text(renderer),/What explains these findings/);assert.match(text(renderer),/Original audience/);
-  assert.equal(renderer.root.findAllByType('record-button').length,0);
+  assert.equal(action(renderer,'View saved Q&A'),undefined);
  }finally{if(renderer)await act(async()=>renderer.unmount());}
 });
-test('unfinished selected sources show recording recovery and open the first unready slide without generating',async()=>{
- setup(0,'absent');const model=globalThis.qaScreenModel;model.transcribed=false;model.state.run.parts=[{attemptId:'ready'},null,{attemptId:'waiting'},{attemptId:'ready'}];model.transcripts.set('ready',{});model.stages.set('waiting','processing');globalThis.qaScreenValue.state=null;globalThis.qaScreenValue.notice='Offline or unavailable. Saved Q&A is retained.';let r;
- try{await act(async()=>{r=create(React.createElement(QAScreen));});assert.match(text(r),/upload|transcrib/i);assert.doesNotMatch(text(r),/Offline|Audience not set|audience is missing/);const review=action(r,'Review selected recordings');assert.ok(review);await act(async()=>review.props.onPress());assert.deepEqual(globalThis.qaScreenRoutes,[['review',{nav:null,deckId:model.deck.id,sel:2}]]);assert.ok(action(r,'Refresh audience questions status'));}finally{if(r)await act(async()=>r.unmount());}
+test('unfinished selected sources wait for transcription without generating or a detour',async()=>{
+ setup(0,'absent');const model=globalThis.qaScreenModel;model.transcribed=false;model.state.run.parts=[{attemptId:'ready'},{attemptId:'ready'},{attemptId:'waiting'},{attemptId:'ready'}];model.transcripts.set('ready',{});model.stages.set('waiting','processing');globalThis.qaScreenValue.state=null;globalThis.qaScreenValue.notice='Offline or unavailable. Saved Q&A is retained.';let r;
+ try{await act(async()=>{r=create(React.createElement(QAScreen));});assert.match(text(r),/upload|transcrib/i);assert.doesNotMatch(text(r),/Offline|Audience not set|audience is missing/);assert.equal(r.root.findAll(node=>node.props?.accessibilityLabel==='Review selected recordings').length,0);assert.ok(action(r,'Refresh audience questions status'));}finally{if(r)await act(async()=>r.unmount());}
+});
+// Build 151 (John): like the score, Q&A needs more than half the slides recorded (here 2 of 4); no record button.
+test('Q&A waits until more than half the slides are recorded, with no record button',async()=>{
+ setup(0,'absent');const model=globalThis.qaScreenModel;model.state.run.parts=[{attemptId:'ready'},{attemptId:'silent'},null,{attemptId:'ready'}];model.transcripts.set('ready',{});model.stages.set('silent','no_speech');globalThis.qaScreenValue.state=null;let r;
+ try{await act(async()=>{r=create(React.createElement(QAScreen));});assert.match(text(r),/more than half the slides are recorded\. 2 of 4 slides recorded so far/);assert.equal(action(r,'Generate questions'),undefined);assert.equal(action(r,'Record slide 2'),undefined);}finally{if(r)await act(async()=>r.unmount());}
 });
 test('question batch retains its historical audience when current presentation audience differs',async()=>{
  setup(1);globalThis.qaScreenValue.requirements.audience='Current presentation audience';globalThis.qaScreenValue.state.requirements.audience='Historical audience';let r;
@@ -139,14 +140,13 @@ test('a Q&A pull preview leaves cached history and retry confirmation alone unti
  } finally { if(renderer)await act(async()=>renderer.unmount()); }
 });
 
-test('Q&A footer is visible during the pull preview and becomes interactive once open',async()=>{
+test('Q&A hints stay hidden during the pull preview and appear, interactive, once open',async()=>{
  setup(3);
  let renderer;
  try{
   await act(async()=>{renderer=create(React.createElement(QAScreen,{active:false,previewing:true}));});
-  const backHint=()=>renderer.root.findByType('hints').props.hints.find(hint=>hint.text==='Back');
-  assert.ok(backHint());
-  assert.equal(backHint().onPress,undefined);
+  const backHint=()=>renderer.root.findByType('hints').props.hints.find(hint=>['Slide feedback','Overall Review'].includes(hint.text));
+  assert.equal(renderer.root.findAllByType('hints').length,0,'the page beneath keeps its own bar until Q&A is open');
   await act(async()=>renderer.update(React.createElement(QAScreen)));
   assert.equal(typeof backHint().onPress,'function');
  }finally{if(renderer)await act(async()=>renderer.unmount());}
@@ -154,5 +154,5 @@ test('Q&A footer is visible during the pull preview and becomes interactive once
 
 test('tapping the mounted Q&A Back hint returns to its selected Review without generating',async()=>{
  setup(3);let r;
- try{await act(async()=>{r=create(React.createElement(QAScreen));});const hint=r.root.findByType('hints').props.hints.find(h=>h.text==='Back');assert.equal(typeof hint?.onPress,'function');await act(async()=>hint.onPress());assert.deepEqual(globalThis.qaScreenRoutes,[['review',{nav:null,deckId:'screen-3',sel:0}]]);}finally{if(r)await act(async()=>r.unmount());}
+ try{await act(async()=>{r=create(React.createElement(QAScreen));});const hint=r.root.findByType('hints').props.hints.find(h=>['Slide feedback','Overall Review'].includes(h.text));assert.equal(typeof hint?.onPress,'function');await act(async()=>hint.onPress());assert.deepEqual(globalThis.qaScreenRoutes,[['review',{nav:null,deckId:'screen-3',sel:0}]]);}finally{if(r)await act(async()=>r.unmount());}
 });
