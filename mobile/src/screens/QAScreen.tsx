@@ -217,7 +217,7 @@ function QA({ model,qa,archived,active,previewing,pageDy,pageClosingRef }: {
     : (qaActive(qa.state) ? ui('Writing audience questions…') + ' · ' : '') + (audienceLabel || ui('Audience not set'));
   const sourcesPending=!model.transcribed;
   // Build 102 (John): like the overall score, Q&A needs the whole presentation recorded.
-  const noSpeechSlide=qaMissingSlide(run,model.stages), recorded=qaProgress(run,model.stages);
+  const noSpeechSlide=qaMissingSlide(run,model.stages,model.transcripts), recorded=qaProgress(run,model.stages,model.transcripts);
   const generationAction=qa.state?.stale?'Update questions':qa.state?.feedback_revision?'Retry questions':'Generate questions';
   const serviceUnavailable=qa.state?.availability?.state==='disabled'||qa.state?.availability?.state==='unavailable';
   const readinessMessage=noSpeechSlide>=0?`Audience questions open once more than half the slides are recorded. ${recorded.done} of ${recorded.total} slides recorded so far.`:qa.requirementsDirty?'Presentation choices are saved on this phone. Synchronize them before preparing questions.':sourcesPending?'Finish uploading and transcribing the selected recordings before preparing audience questions.':'';

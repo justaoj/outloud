@@ -1,4 +1,5 @@
 import type {Run} from '../../domain/run';
+import type {Transcript} from '../../contracts';
 import type {QaQuestion} from './client';
 export const QA_VERSION='audience-qa-v2';
 export type QaScope={context_id:string|null;slides:{slide_index:number;attempt_id:string;segments:{start_ms:number;end_ms:number}[]}[]};
@@ -20,12 +21,18 @@ export function qaScope(run:Pick<Run,'parts'>,context:string|null):QaScope {
 // Build 151 (John): Q&A, like the overall score, needs MORE than half of the slides recorded with speech, not all of
 // them. A title-style first or last slide (decks of 3+) counts only when it was recorded with speech.
 /** Slides recorded with speech and slides that count (a title-style first or last slide counts only when spoken on). */
-export function qaProgress(run:Pick<Run,'parts'>|null|undefined,stages:ReadonlyMap<string,string>|undefined){
+// Build 153: with the transcript on the phone, a slide counts only when at least 5 words were said during its segments,
+// the same rule as the overall score and the server's Q&A check; a slide that was shown but (nearly) silent does not count.
+export const QA_MIN_WORDS=5;
+export function qaProgress(run:Pick<Run,'parts'>|null|undefined,stages:ReadonlyMap<string,string>|undefined,
+  transcripts?:ReadonlyMap<string,Transcript>){
  const parts=run?.parts??[];
  let done=0,total=0,first=-1;
  for(let i=0;i<parts.length;i++){
   const p=parts[i],edge=parts.length>2&&(i===0||i===parts.length-1);
-  const spoken=!!p&&stages?.get(p.attemptId)!=='no_speech';
+  const words=p?transcripts?.get(p.attemptId)?.words:undefined;
+  const spoken=!!p&&stages?.get(p.attemptId)!=='no_speech'&&(!words||words.filter(w=>!!w.text.trim()&&
+   p.segments.some(s=>s.startMs<=w.start_ms&&w.start_ms<s.endMs)).length>=QA_MIN_WORDS);
   if(edge&&!spoken)continue;
   total++;
   if(spoken)done++;else if(first<0)first=i;
@@ -33,8 +40,9 @@ export function qaProgress(run:Pick<Run,'parts'>|null|undefined,stages:ReadonlyM
  return {done,total,first,ready:!parts.length||(total>0&&done*2>total)};
 }
 /** -1 when enough slides are recorded for Q&A, otherwise the first slide still missing. */
-export function qaMissingSlide(run:Pick<Run,'parts'>|null|undefined,stages:ReadonlyMap<string,string>|undefined):number{
- const p=qaProgress(run,stages);
+export function qaMissingSlide(run:Pick<Run,'parts'>|null|undefined,stages:ReadonlyMap<string,string>|undefined,
+  transcripts?:ReadonlyMap<string,Transcript>):number{
+ const p=qaProgress(run,stages,transcripts);
  return p.ready?-1:Math.max(0,p.first);
 }
 export function qaAnchor(scope:QaScope):string|null{return scope.slides.map(s=>s.attempt_id).sort()[0]??null;}
