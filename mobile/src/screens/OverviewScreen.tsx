@@ -129,6 +129,8 @@ export function OverviewScreen({active=true}:{active?:boolean}) {
   // Build 147 (John): Q&A needs the whole presentation recorded, so it is not offered (hint or pull) before that.
   const qaReady=qaMissingSlide(model.state.run,model.stages)<0;
   const openQA=()=>go('qa',{deckId:model.deck.id,sel:nav.sel,from:'full'});
+  // Build 147 (John): a tap on the Q&A hint fades these hints out first, as a pull does, then opens Q&A.
+  const tapQA=()=>{if(leaving.current)return;leaving.current=true;qaHintFade.set(withTiming(1,{duration:120,easing:EASE_SCREEN},done=>{if(done)runOnJS(openQA)();}));};
   const resetSwipe=()=>{fadeY.set(withTiming(0,{duration:REVIEW_PAGE_SWIPE.resetMs,easing:EASE_SCREEN}));qaHintFade.set(withTiming(0,{duration:REVIEW_PAGE_SWIPE.resetMs,easing:EASE_SCREEN}));};
   const fromRehearsal = nav.from === 'rehearse';
   const sharedTitleEntry = fromRehearsal || nav.from === 'wait';
@@ -273,7 +275,7 @@ export function OverviewScreen({active=true}:{active?:boolean}) {
   {/* OpenAI Codex, 2026-11-20: review content fades without moving its gesture cues. */}
   {footer.visible&&<Animated.View pointerEvents="box-none" style={[StyleSheet.absoluteFill,qaHintStyle]}>
     <Animated.View pointerEvents={active ? 'box-none' : 'none'} style={[StyleSheet.absoluteFill,footer.style]}>
-      <HintRow hints={[...(qaReady?[{icon:'h-up' as const,text:'Q&A',nudge:'up' as const,onPress:openQA}]:[]),{icon:'h-dn',text:nav.from==='rehearse'?'Slide preview':'Home',nudge:'down'}]}/>
+      <HintRow hints={[...(qaReady?[{icon:'h-up' as const,text:'Q&A',nudge:'up' as const,onPress:tapQA}]:[]),{icon:'h-dn',text:nav.from==='rehearse'?'Slide preview':'Home',nudge:'down'}]}/>
     </Animated.View>
   </Animated.View>}
   </>;

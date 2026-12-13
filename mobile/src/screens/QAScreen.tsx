@@ -129,7 +129,9 @@ function QA({ model,qa,archived,active,previewing,pageDy,pageClosingRef }: {
   useEffect(()=>{const active=submissions.current;return()=>{active.forEach(c=>c.abort());active.clear();};},[]);
   const [position, setI] = useState(0);
   const [part, setPart] = useState<0 | 1>(0);
-  const [questionViewKey, setQuestionViewKey] = useState<string | null>(null);
+  // Build 147 (John): Q&A opens on the question even when it is already answered ('*' = every question shows itself);
+  // the review appears right after answering, or from the answer card.
+  const [questionViewKey, setQuestionViewKey] = useState<string | null>('*');
   const [subpage, setSubpage] = useState<'followup' | 'transcript' | null>(null);
   const [followupReveal, setFollowupReveal] = useState(false);
   const [count, setCount] = useState(0);
@@ -218,7 +220,7 @@ function QA({ model,qa,archived,active,previewing,pageDy,pageClosingRef }: {
       :qa.state?.state==='failed'?'Question generation failed. Your recordings are preserved.'
       :serviceUnavailable?'Q&A is unavailable on this server.'
       :statusChecked?'Status checked. No questions are ready yet.':'Audience questions are not ready.');
-  const phase: 'ask' | 'rec' | 'review' = rec ? 'rec' : ans && questionViewKey !== key ? 'review' : 'ask';
+  const phase: 'ask' | 'rec' | 'review' = rec ? 'rec' : ans && questionViewKey !== key && questionViewKey !== '*' ? 'review' : 'ask';
   // OpenAI Codex, Iteration 5: keep problem reporting available on answer feedback.
   useReportView('qa', subpage === 'transcript' ? 'transcript' : subpage === 'followup'
     ? (phase === 'review' ? 'follow-up-feedback' : 'follow-up')
@@ -245,7 +247,8 @@ function QA({ model,qa,archived,active,previewing,pageDy,pageClosingRef }: {
   useEffect(() => { if (!previewing) { autoSpoken.current = null; return () => { Speech.stop(); }; } }, [language, previewing]);
   useEffect(() => { if (!active && !previewing) { Speech.stop(); player.stop(); } }, [active, player, previewing]);
   useEffect(() => {
-    if (!active || archived || !Q || !questionReady || count || startingCapture.current || rec || phase === 'review') return;
+    // An answered question is not read aloud again when Q&A reopens on it.
+    if (!active || archived || !Q || !questionReady || count || startingCapture.current || rec || phase === 'review' || ans) return;
     const identity = `${jobId}:${Q.id}:${part}:${language}`;
     if (autoSpoken.current === identity) return;
     autoSpoken.current = identity;
@@ -438,6 +441,7 @@ function QA({ model,qa,archived,active,previewing,pageDy,pageClosingRef }: {
       if (finished) runOnJS(finishTranscript)();
     }));
   };
+  const openReview = () => { stopSpeak(); player.stop(); setQuestionViewKey(null); };
   const showQuestion = () => {
     // OpenAI Codex, Iteration 2 (2026-11-21): the result fades over its own question, then reveals the saved transcript.
     stopSpeak(); player.stop();
@@ -455,7 +459,7 @@ function QA({ model,qa,archived,active,previewing,pageDy,pageClosingRef }: {
   useEffect(() => { if (phase !== 'review') resultDy.set(0); }, [phase, resultDy]);
   useEffect(() => { reviewScrollY.current = 0; reviewEdges.set({ ...reviewEdges.get(), top: true }); }, [i, part, reviewEdges]);
   useEffect(() => { chatScrollY.current = 0; chatEdges.set({ ...chatEdges.get(), top: true }); }, [i, part, language, Q?.question, Q?.follow_up, chatEdges]);
-  const g = useRef<'x' | 'y' | null>(null);
+  const g = useRef<'x' | 'y' | 'up' | null>(null);
   const busy = rec || !!count;
   const gestureThreshold = 14 * frame.s;
   const shouldCaptureDown = (e: GestureResponderEvent, gs: PanResponderGestureState) => {
@@ -479,6 +483,13 @@ function QA({ model,qa,archived,active,previewing,pageDy,pageClosingRef }: {
       g.current = 'x';
       return true;
     }
+    // Build 147 (John): on an answered question, a swipe up opens its review (outside the scrolling chat).
+    if (phase === 'ask' && ans && !subpage && -gs.dy >= gestureThreshold && -gs.dy >= 1.25 * Math.abs(gs.dx)) {
+      const y = (e.nativeEvent.pageY - frame.top) / frame.s;
+      if (y > CHAT_TOP && y < layout.answerTop) return false;
+      g.current = 'up';
+      return true;
+    }
     return shouldCaptureDown(e, gs);
   };
   const pan = {
@@ -488,6 +499,7 @@ function QA({ model,qa,archived,active,previewing,pageDy,pageClosingRef }: {
     onGrant: () => { if (g.current === 'y') questionSwipe.cancel(); },
     onReject: () => { g.current = null; },
     onMove: (_e: GestureResponderEvent, gs: PanResponderGestureState) => {
+      if (g.current === 'up') return;
       if (g.current === 'x') {
         const x = gs.dx / frame.s;
         pageDy.set(0); dy.set(0); resultDy.set(0);
@@ -499,7 +511,8 @@ function QA({ model,qa,archived,active,previewing,pageDy,pageClosingRef }: {
     },
     onRelease: (_e: GestureResponderEvent,gs: PanResponderGestureState) => {
       if (pageClosingRef.current) return;
-      if (g.current === 'x') { const step = pageTurn(gs.dx / frame.s, gs.vx / frame.s); if (step) goQ(step); else questionSwipe.settle(); }
+      if (g.current === 'up') { if (-gs.dy / frame.s > BACK_T) openReview(); }
+      else if (g.current === 'x') { const step = pageTurn(gs.dx / frame.s, gs.vx / frame.s); if (step) goQ(step); else questionSwipe.settle(); }
       else if (subpage === 'transcript' && transcriptDy.get() > BACK_T) closeTranscript();
       else if (subpage === 'transcript') transcriptDy.set(withTiming(0, { duration: REVIEW_PAGE_SWIPE.resetMs, easing: EASE_SCREEN }));
       else if (phase === 'review' && resultDy.get() > BACK_T) returnToQuestion();
@@ -575,7 +588,8 @@ function QA({ model,qa,archived,active,previewing,pageDy,pageClosingRef }: {
   const btnLabel = archived?'Saved Q&A · playback only':count ? `Starting in ${count}. Tap to cancel` : rec ? 'Stop answering' : ans ? (part ? 'Answer the follow-up again' : 'Answer the question again') : (part ? 'Answer the follow-up' : 'Answer the question');
   const hints: Hint[] = subpage === 'transcript' ? [{ icon: 'h-dn', text: 'Answer review', nudge: 'down', onPress: active ? closeTranscript : undefined }]
     : count ? [{ icon: 'h-tap', text: 'Tap to cancel' }] : rec ? [{ icon: 'h-tap', text: 'Tap when done' }]
-    : [...(!Q||last ? [] : [{ icon: 'h-spin' as const, text: 'Next', onPress: active ? () => goQ(1, false) : undefined }]), { icon: 'h-dn', text: phase === 'review' ? 'Question' : subpage === 'followup' ? 'Answer review' : nav.from === 'full' ? 'Overall Review' : 'Slide feedback', nudge: 'down', onPress: !active ? undefined : phase === 'review' ? returnToQuestion : subpage === 'followup' ? returnFromFollowup : () => { if (!pageClosingRef.current) back(); } }];
+    : [...(phase === 'ask' && ans && !subpage ? [{ icon: 'h-up' as const, text: 'Answer review', nudge: 'up' as const, onPress: active ? openReview : undefined }] : []),
+      ...(!Q||last ? [] : [{ icon: 'h-spin' as const, text: 'Next', onPress: active ? () => goQ(1, false) : undefined }]), { icon: 'h-dn', text: phase === 'review' ? 'Question' : subpage === 'followup' ? 'Answer review' : nav.from === 'full' ? 'Overall Review' : 'Slide feedback', nudge: 'down', onPress: !active ? undefined : phase === 'review' ? returnToQuestion : subpage === 'followup' ? returnFromFollowup : () => { if (!pageClosingRef.current) back(); } }];
   const result = answerWaiting ? undefined : displayedAnswer.value;
   const transcriptPreview = savedAnswer?.result?.transcript.text.trim();
   // Build 142 (John): an answer with no words heard gets no coaching; it only asks for the answer again.
@@ -627,7 +641,7 @@ function QA({ model,qa,archived,active,previewing,pageDy,pageClosingRef }: {
                 </EdgePull>
               </View>
               <Pressable accessibilityRole={ans&&!rec?'button':undefined} accessibilityLabel={ans&&!rec?ui('View answer review'):undefined} disabled={!ans||rec}
-                onPress={()=>{stopSpeak();player.stop();setQuestionViewKey(null);}}
+                onPress={openReview}
                 style={[styles.answerSpace,{top:layout.answerTop,height:ANSWER_HEIGHT,borderColor:rec?c.accent:c.tertiary,borderStyle:rec?'solid':'dashed',backgroundColor:rec?c.surface06:'transparent'}]}>
                 {/* OpenAI Codex, Iteration 2 (2026-11-21): preview the saved transcript in the fixed answer space. */}
                 <View style={styles.answerHead}><UIIcon name="i-mic" size={18} color={rec?c.text:c.secondary}/>
