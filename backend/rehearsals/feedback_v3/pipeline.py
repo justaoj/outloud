@@ -222,9 +222,21 @@ def edge_role(slides: list[dict], index: int) -> str | None:
     return None
 
 
+# Build 151 (John, 2026-12-13): the overall score and whole-talk feedback need MORE than half of the gradable slides
+# done (recorded with enough speech), not every slide. Skipped or near-silent slides are left out of the slide mean.
+DONE_RATIO = 0.5
+
+
+def enough_done(done: int, applicable: int) -> bool:
+    """More than DONE_RATIO of the gradable slides are done."""
+    return applicable > 0 and done > DONE_RATIO * applicable
+
+
 def presentation_complete(inputs: Inputs) -> bool:
-    """The take reached every gradable slide (an unvisited title/closing slide does not count)."""
-    return all(plan_slide_reason(inputs, i)[0] != 'not_recorded' for i in range(len(inputs.slides)))
+    """More than half of the gradable slides were spoken on (an unspoken title/closing slide does not count)."""
+    plans = [plan_slide_reason(inputs, i)[0] for i in range(len(inputs.slides))]
+    applicable = [p for p in plans if p != 'not_applicable']
+    return enough_done(sum(1 for p in applicable if p is None), len(applicable))
 
 
 def part_hash(kind: str, payload: dict, config: llm.Config, *, original_evidence=None) -> str:
@@ -489,15 +501,18 @@ def score(result: dict) -> dict:
         whole['score'] = rubric.round_half_up(whole_exact)
         whole['level'] = rubric.overall_level(whole_exact)
     missing = sorted(int(k) for k, p in applicable.items() if p.get('status') != 'scored')
+    unfinished = [k for k, p in applicable.items() if p.get('status') not in FINISHED_PARTS]
+    scored = [k for k in applicable if k in exact]
     withheld = []
     if not applicable:
         withheld.append({'reason': 'no_applicable_slides'})
-    if missing:
+    # A slide still being reviewed holds the score back; skipped slides only do while half or fewer are scored.
+    if missing and (unfinished or not enough_done(len(scored), len(applicable))):
         withheld.append({'reason': 'slides_not_scored', 'slides': missing})
     if whole_exact is None:
         incomplete = whole.get('reason') == 'presentation_incomplete'
         withheld.append({'reason': 'presentation_incomplete' if incomplete else 'whole_not_scored'})
-    count = max(1, len(applicable))
+    count = max(1, len(scored))
     for key, part in slides.items():
         criteria = {c.id: c for c in rubric.slide_criteria(RUBRIC, part.get('role'))}
         levels = {c['id']: c['level'] for c in part.get('criteria', [])}
@@ -511,7 +526,7 @@ def score(result: dict) -> dict:
     if exact:
         summary['slide_average'] = round(float(sum(exact.values()) / len(exact)), 1)
     if not withheld:
-        overall = rubric.overall_points(RUBRIC, [exact[k] for k in applicable], whole_exact)
+        overall = rubric.overall_points(RUBRIC, [exact[k] for k in scored], whole_exact)
         summary.update(overall=rubric.round_half_up(overall), overall_level=rubric.overall_level(overall))
     return summary
 
@@ -681,7 +696,7 @@ def _execute(job: FeedbackRun) -> None:
                 reused += 1
             else:
                 work[('slide', index)] = (payload, digest)
-    # Whole-presentation feedback only for a take that covers every slide.
+    # Whole-presentation feedback only for a take that covers more than half the gradable slides.
     if (result.get('whole') or {}).get('status') not in FINISHED_PARTS:
         if not presentation_complete(inputs):
             result['whole'] = {'status': 'not_recorded', 'reason': 'presentation_incomplete'}

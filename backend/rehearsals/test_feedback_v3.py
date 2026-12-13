@@ -808,6 +808,24 @@ class EdgeSlideTests(TestCase):
         self.assertEqual(self.calls, [('slide', 0)])
         self.assertEqual(body['scores']['overall'], 67)
 
+    def test_overall_score_needs_more_than_half_the_slides_scored(self):
+        # Build 151 (John): skipped or near-silent slides no longer hold back the overall score once more than half
+        # of the gradable slides are scored; the slide mean covers the scored slides only.
+        def scored():
+            return {'status': 'scored', 'criteria': [{'id': c.id, 'level': 'competent'} for c in rubric.slide_criteria(pipeline.RUBRIC, None)],
+                    'improvements': []}
+        whole = {'status': 'scored', 'criteria': [{'id': c.id, 'level': 'competent'} for c in pipeline.RUBRIC.whole]}
+        three = pipeline.score({'slides': {'0': scored(), '1': scored(), '2': scored(),
+                                           '3': {'status': 'insufficient_speech'}}, 'whole': dict(whole)})
+        self.assertEqual((three['overall'], three['withheld']), (67, []))
+        two = pipeline.score({'slides': {'0': scored(), '1': scored(), '2': {'status': 'not_recorded'},
+                                         '3': {'status': 'insufficient_speech'}}, 'whole': dict(whole)})
+        self.assertIsNone(two['overall'])
+        self.assertIn({'reason': 'slides_not_scored', 'slides': [2, 3]}, two['withheld'])
+        pending = pipeline.score({'slides': {'0': scored(), '1': scored(), '2': scored(), '3': {'status': 'pending'}},
+                                  'whole': dict(whole)})
+        self.assertIsNone(pending['overall'], 'a slide still being reviewed holds the score back')
+
     def test_closing_improvement_gains_use_closing_criteria(self):
         part = {'status': 'scored', 'role': 'closing',
                 'criteria': [{'id': c.id, 'level': 'competent'} for c in rubric.CLOSING],

@@ -211,8 +211,17 @@ class SelectedFeedbackTests(TestCase):
         self.assertNotEqual(run_id, replacement_id)
         self.assertEqual(self.client.get(self.endpoint(replacement_id)).data['scores']['overall'], 77)
 
-    def test_incomplete_selected_coverage_withholds_whole_using_existing_rules(self):
+    def test_selected_coverage_of_more_than_half_the_slides_is_scored(self):
+        # Build 151 (John): 2 of 3 slides is more than half, so the whole talk and the overall score are given.
         scope = {**self.scope, 'slides': self.scope['slides'][:2]}
+        with self.assessor():
+            run_id = self.post(scope).data['run_id']
+        result = self.client.get(self.endpoint(run_id)).data
+        self.assertIsNotNone(result['scores']['overall'])
+        self.assertIn('whole', {kind for kind, _, _ in self.calls})
+
+    def test_incomplete_selected_coverage_withholds_whole_using_existing_rules(self):
+        scope = {**self.scope, 'slides': self.scope['slides'][:1]}
         with self.assessor():
             run_id = self.post(scope).data['run_id']
         result = self.client.get(self.endpoint(run_id)).data
