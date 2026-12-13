@@ -57,13 +57,13 @@ class DurableQaTests(SyntheticCoaching, TestCase):
         for index in range(1,5):Slide.objects.get_or_create(deck=self.deck,slide_index=index,defaults={'image':'synthetic/s.png','extracted_text':'More slide text'})
         self.deck.page_count=5;self.deck.save(update_fields=['page_count'])
         response=self.submit_qa()
-        self.assertEqual((response.status_code,response.json()['error']['code']),(400,'presentation_incomplete'))
+        self.assertEqual((response.status_code,response.json()['error']['code']),(400,'no_speech'))
         self.assertFalse(FeedbackJob.objects.filter(analysis__analysis_type__startswith='qa_').exists())
         # A slide needs at least five spoken words to count (the overall score's rule); this take has two.
         from .services import audience_qa
         Slide.objects.filter(deck=self.deck,slide_index__gte=1).delete();self.deck.page_count=1;self.deck.save(update_fields=['page_count'])
         with patch.object(audience_qa,'QA_MIN_WORDS',5):
-            self.assertEqual(self.submit_qa().json()['error']['code'],'presentation_incomplete')
+            self.assertEqual(self.submit_qa().json()['error']['code'],'no_speech')
 
     def test_rejects_clipped_visit_and_different_deck(self):
         self.scope['slides'][0]['segments'][0]['end_ms']=999

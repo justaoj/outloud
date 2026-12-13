@@ -17,10 +17,9 @@ import type {DeckModel} from '../presentations/useDeckModel';
 import {qaScope,qaMissingSlide,qaUsable,qaAnchor,qaOutdated,parseQaState,qaActive,QaResponseError,type QaState} from './state';
 class QaRequestError extends Error {
  constructor(readonly status:number, submitting=false, code?:string) {
-  super(code==='no_speech'?'One of your slides was recorded without any speech. Record it again, then generate questions.'
+  super(code==='no_speech'||code==='presentation_incomplete'?'Record more than half the slides to get audience questions.'
    :code==='missing_transcript'||code==='invalid_transcript'||code==='invalid_alignment'
    ?'The server could not use the selected transcript. Review your recordings before generating questions.'
-   :code==='presentation_incomplete'?'Record more than half the slides to get audience questions.'
    :code==='missing_audience'?'Presentation audience is missing. Edit presentation time and audience to add it.'
    :status===400?(submitting?'The server rejected question generation for this rehearsal. Review its recordings, then refresh.':'Q&A could not read the selected run. Review its recordings, then refresh.')
    :status===409?'Q&A inputs changed. Refresh before retrying.'
