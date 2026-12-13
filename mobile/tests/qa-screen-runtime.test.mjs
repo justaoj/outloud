@@ -409,7 +409,7 @@ test('a Korean source question and English follow-up both speak in selected Engl
  const first={...question(1),question:'근거는 무엇인가요?',follow_up:'How would you test that conclusion?'};
  const cached=setup([first]),old=globalThis.fetch,requests=[];
  const answer={audioUri:'file:///unused-synthetic-answer.m4a',durationMs:20000,status:'done',at:'2026-01-01T00:00:00Z',
-  result:{verdict:'answered',did:'You answered directly',evidence:'The example was relevant',clarify:'Add one detail',transcript:{text:'',words:[]},duration_ms:20000}};
+  result:{verdict:'answered',did:'You answered directly',evidence:'The example was relevant',clarify:'Add one detail',transcript:{text:'The evidence is the pilot data.',words:[]},duration_ms:20000}};
  saveQaV2(API_URL,'runtime-deck',cached.jobId,{...cached,answers:{'0-0':answer}});let r;
  globalThis.fetch=async(url,init)=>{requests.push(String(url));const request=JSON.parse(init.body);
   return Response.json({id:'2'.repeat(64),language:'en',state:'completed',translations:Object.fromEntries(Object.entries(request.fields).map(([k,v])=>[k,k.endsWith('.question')?'What is the evidence?':v]))});};
@@ -663,5 +663,19 @@ test('Q&A opens on an answered question and a swipe up opens its review',async()
   const pan=r.root.findByType(PanView),event={nativeEvent:{pageY:780}};
   await act(async()=>{assert.equal(pan.props.onMoveShouldCapture(event,{dx:0,dy:-40}),true);pan.props.onMove(event,{dx:0,dy:-160});pan.props.onRelease(event,{dx:0,dy:-160,vx:0,vy:0});});
   assert.ok(button(r,'Play your recorded answer'),'the review is open');
+ }finally{if(r)await act(async()=>r.unmount());}
+});
+
+test('a saved take with no speech does not count as an answer when Q&A reopens',async()=>{
+ const cached=setup();
+ const silent={audioUri:'file:///synthetic-silent.m4a',durationMs:1000,status:'done',at:'2026-01-01T00:00:00Z',
+  result:{verdict:'too_short',did:'',evidence:'',clarify:'',transcript:{text:'(silence)',words:[]},duration_ms:1000}};
+ saveQaV2(API_URL,'runtime-deck',cached.jobId,{...cached,answers:{'0-0':silent}});
+ let r;
+ try{
+  await act(async()=>{r=create(React.createElement(QAScreen));});
+  assert.equal(r.root.findAll(n=>n.props?.accessibilityLabel==='View answer review').length,0,'no answer card opens a review');
+  assert.ok(r.root.findAll(n=>n.props?.accessibilityLabel==='Answer the question').length>0,'the record prompt is shown');
+  assert.ok(!r.root.findAllByType('text').some(n=>n.children.join('').includes('Answer review')),'no answer review hint');
  }finally{if(r)await act(async()=>r.unmount());}
 });
