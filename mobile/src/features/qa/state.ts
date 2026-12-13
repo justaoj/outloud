@@ -19,10 +19,9 @@ export function qaScope(run:Pick<Run,'parts'>,context:string|null):QaScope {
  * unrecorded first or last slide (title or closing) does not count, matching the score's rule. */
 // Build 151 (John): Q&A, like the overall score, needs MORE than half of the slides recorded with speech, not all of
 // them. A title-style first or last slide (decks of 3+) counts only when it was recorded with speech.
-/** -1 when enough slides are recorded for Q&A, otherwise the first slide still missing. */
-export function qaMissingSlide(run:Pick<Run,'parts'>|null|undefined,stages:ReadonlyMap<string,string>|undefined):number{
+/** Slides recorded with speech and slides that count (a title-style first or last slide counts only when spoken on). */
+export function qaProgress(run:Pick<Run,'parts'>|null|undefined,stages:ReadonlyMap<string,string>|undefined){
  const parts=run?.parts??[];
- if(!parts.length)return -1;
  let done=0,total=0,first=-1;
  for(let i=0;i<parts.length;i++){
   const p=parts[i],edge=parts.length>2&&(i===0||i===parts.length-1);
@@ -31,7 +30,12 @@ export function qaMissingSlide(run:Pick<Run,'parts'>|null|undefined,stages:Reado
   total++;
   if(spoken)done++;else if(first<0)first=i;
  }
- return total>0&&done*2>total?-1:Math.max(0,first);
+ return {done,total,first,ready:!parts.length||(total>0&&done*2>total)};
+}
+/** -1 when enough slides are recorded for Q&A, otherwise the first slide still missing. */
+export function qaMissingSlide(run:Pick<Run,'parts'>|null|undefined,stages:ReadonlyMap<string,string>|undefined):number{
+ const p=qaProgress(run,stages);
+ return p.ready?-1:Math.max(0,p.first);
 }
 export function qaAnchor(scope:QaScope):string|null{return scope.slides.map(s=>s.attempt_id).sort()[0]??null;}
 export function qaOutdated(state:QaState,revision:number|null,sources:Record<string,{revision:number;pending?:boolean;conflict?:boolean;sourceChanged?:boolean}>){

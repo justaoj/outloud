@@ -37,7 +37,7 @@ import { API_URL } from '../services/api';
 import { useBugReportRecordingGuard } from '../features/recording/bugReportGuard';
 import { readReview } from '../features/transcription/reviewStorage';
 import { useDurableQa } from '../features/qa/useDurableQa';
-import { qaActive,qaHistoryJobs,qaMissingSlide,qaScreenKey,qaUsable } from '../features/qa/state';
+import { qaActive,qaHistoryJobs,qaMissingSlide,qaProgress,qaScreenKey,qaUsable } from '../features/qa/state';
 import { saveAnalysisConsent } from '../features/transcription/analysisStorage';
 import { AnswerRecorder, type AnswerHandle } from '../features/qa/AnswerRecorder';
 import { reviewDurableAnswer, QaError, type QaResult } from '../features/qa/client';
@@ -217,10 +217,10 @@ function QA({ model,qa,archived,active,previewing,pageDy,pageClosingRef }: {
     : (qaActive(qa.state) ? ui('Writing audience questions…') + ' · ' : '') + (audienceLabel || ui('Audience not set'));
   const sourcesPending=!model.transcribed;
   // Build 102 (John): like the overall score, Q&A needs the whole presentation recorded.
-  const noSpeechSlide=qaMissingSlide(run,model.stages);
+  const noSpeechSlide=qaMissingSlide(run,model.stages), recorded=qaProgress(run,model.stages);
   const generationAction=qa.state?.stale?'Update questions':qa.state?.feedback_revision?'Retry questions':'Generate questions';
   const serviceUnavailable=qa.state?.availability?.state==='disabled'||qa.state?.availability?.state==='unavailable';
-  const readinessMessage=noSpeechSlide>=0?'Record more than half the slides to get audience questions.':qa.requirementsDirty?'Presentation choices are saved on this phone. Synchronize them before preparing questions.':sourcesPending?'Finish uploading and transcribing the selected recordings before preparing audience questions.':'';
+  const readinessMessage=noSpeechSlide>=0?`Audience questions open once more than half the slides are recorded. ${recorded.done} of ${recorded.total} slides recorded so far.`:qa.requirementsDirty?'Presentation choices are saved on this phone. Synchronize them before preparing questions.':sourcesPending?'Finish uploading and transcribing the selected recordings before preparing audience questions.':'';
   const generating=qa.operation==='generate';
   const statusMessage=generating?'Preparing to generate questions…':load.message||readinessMessage||qa.notice||
     (qa.state?.stale?'Questions outdated. Update using the selected recordings.'

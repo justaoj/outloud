@@ -33,6 +33,7 @@ const patterns: [RegExp, (...parts: string[]) => string][] = [
   [/^([a-z]+) colour$/, name => koreanText(name) + '색'],
   [/^(.+), current icon$/, name => koreanText(name) + ', 현재 아이콘'],
   [/^Found (\d+) slides$/, n => '슬라이드 ' + n + '장을 찾았어요'],
+  [/^Audience questions open once more than half the slides are recorded\. (\d+) of (\d+) slides recorded so far\.$/, (n, total) => '슬라이드를 절반 넘게 녹음하면 청중 질문이 열려요. 지금까지 ' + total + '장 중 ' + n + '장을 녹음했어요.'],
   [/^Open full review, presentation score (\d+) percent$/, n => '전체 검토 열기, 발표 점수 ' + n + '%'],
   [/^([\d—]+) minutes?$/, n => n + '분'],
   [/^(Record|Redo) slide (\d+)(\. Hold 1\.5 seconds to redo the whole presentation)?$/, (action, n, hold) =>
