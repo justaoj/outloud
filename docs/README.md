@@ -1,21 +1,25 @@
 # OutLoud documentation
 
+Final documents for the final release (Build 155, commit `fbca099`). The same documents are on the [project wiki](https://github.com/snuhcs-course/swpp-2026-project-team-07/wiki).
+
+| Document | Source | Wiki |
+| --- | --- | --- |
+| Requirements & Specifications v6.0 | [requirements/requirements-and-specifications.md](requirements/requirements-and-specifications.md) | [Wiki](https://github.com/snuhcs-course/swpp-2026-project-team-07/wiki/Requirements-&-Specifications) |
+| Design Documentation Rev 7.0 | [design/design-documentation.md](design/design-documentation.md) | [Wiki](https://github.com/snuhcs-course/swpp-2026-project-team-07/wiki/Design-Documentation) |
+| Testing Documentation | [testing/testing.md](testing/testing.md) | [Wiki](https://github.com/snuhcs-course/swpp-2026-project-team-07/wiki/Testing-Documentation) |
+| Release Readiness Report | [release-readiness/release-readiness.md](release-readiness/release-readiness.md) | [Wiki](https://github.com/snuhcs-course/swpp-2026-project-team-07/wiki/Release-Readiness-Report) |
+
+The submitted PDFs, schedule workbook and poster are in [`outputs/final/`](../outputs/final/).
+
 | Folder | Contents |
 | --- | --- |
-| [Requirements](requirements/README.md) | Requirements, acceptance criteria, and implementation status |
-| [Design](design/README.md) | Design documentation, architecture, and figures |
-| [Testing](testing/README.md) | Test plan, story coverage, test inventory, and dated evidence |
-| [AI collaboration](ai-collaboration/README.md) | Reporting instructions, iteration reports, and prompt logs |
-| [Meetings](meetings/README.md) | Meeting guide, record template, and dated meeting notes |
-| [Reference](reference/README.md) | API, rehearsal, transcription, feedback, and scoring |
+| [ai-collaboration](ai-collaboration/README.md) | AI collaboration guidelines, iteration reports 1–5 and prompt logs |
+| [testing](testing/README.md) | Testing documentation, AI evaluation set, dated evidence |
+| [meetings](meetings/README.md) | Meeting notes |
+| [reference](reference/README.md) | API and pipeline reference notes from development |
 
 ## Run and host OutLoud
 
-- The [quick start](../README.md#quick-start) and [local development guide](local-development.md) explain how to run OutLoud.
-- [Azure hosting](azure-hosting.md) explains how to operate the hosted demo.
-- [ONE Store release](one-store-release.md) covers the public service, signing the update candidate and the checks before submission.
-
-## Schedule and submissions
-
-- The [editable project schedule](https://docs.google.com/spreadsheets/d/1UdtKHe8mqMDaoj7WWcHZbLKiX0N7DfYbuhVIsp6yKIQ/edit#gid=1650926073) is in Google Sheets. Find submitted workbooks in the [Iteration 2 ZIP](../outputs/team7-iter2.zip) and [Iteration 3 ZIP](../outputs/team7-iter3.zip).
-- The [submission archive](../outputs/README.md) holds the original eTL submissions. The [project Wiki](https://github.com/snuhcs-course/swpp-2026-project-team-07/wiki) holds course-facing documentation.
+- [Local development](local-development.md): run the backend and the app.
+- [Azure hosting](azure-hosting.md): operate the server.
+- [ONE Store release](one-store-release.md): build and sign the store bundle.
