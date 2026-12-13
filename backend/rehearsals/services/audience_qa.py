@@ -12,6 +12,7 @@ from .descriptions import Conflict
 # Not bumped for the Build 102 question-rule change: the ONE Store app (v101) only accepts this version, and a bump
 # would also hide earlier question sets. The new rules apply to every question set generated from now on.
 VERSION = 'audience-qa-v2'
+QA_MIN_WORDS = 5  # Same as the overall score (feedback_v3 MIN_WORDS).
 class SelectedSlide(slide_review.SelectionSlide):
     attempt_id: str
 class Scope(PrivateModel):
@@ -64,6 +65,13 @@ def capture(anchor, scope):
                 parts.append(edit['text']);covered.update(range(edit['word_start'],edit['word_end']+1))
             else:parts.append(words[i]['text'])
         slides.append({**item,'effective_text':' '.join(parts)})
+    # Build 153 (John): like the app and the overall score, questions need MORE than half the slides spoken on (at least
+    # QA_MIN_WORDS words). A first or last
+    # slide of a 3+ slide deck counts only when it was spoken on.
+    spoken={s['slide_index'] for s in slides if len(s['effective_text'].split())>=QA_MIN_WORDS}
+    count=anchor.deck.page_count;edges={0,count-1} if count>2 else set()
+    total=sum(1 for i in range(count) if i not in edges or i in spoken)
+    if not total or len(spoken)*2<=total: raise FeedbackError('presentation_incomplete')
     return {'question_schema':'names-v1','version':VERSION,'scope':scope,'requirements':requirements,'sources':sources,'selected_slides':slides}
 
 def current(anchor, data):

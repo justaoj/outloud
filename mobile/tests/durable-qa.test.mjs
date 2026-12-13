@@ -84,3 +84,13 @@ test('the Q&A readiness rule reads in Korean with the counts (Build 152)',async(
  assert.equal(koreanText('Audience questions open once more than half the slides are recorded. 3 of 10 slides recorded so far.'),
   '슬라이드를 절반 넘게 녹음하면 청중 질문이 열려요. 지금까지 10장 중 3장을 녹음했어요.');
 });
+
+test('with transcripts, a slide counts for Q&A only when 5+ words were said on it (Build 153)',async()=>{
+ const {qaMissingSlide}=await import('../src/features/qa/state.ts');
+ const w=(n,at)=>Array.from({length:n},(_,k)=>({text:'word',start_ms:at+k*10,end_ms:at+k*10+5}));
+ const transcripts=new Map([['t',{text:'',words:[...w(6,0),...w(2,1000),...w(6,2000)]}]]);
+ const p=(start)=>({attemptId:'t',segments:[{startMs:start,endMs:start+1000}]});
+ // Slides 1-3 (middle): 1 has 2 words, 2 has 6 → 1 of 3 middle + spoken edge 0: 2 of 4, not more than half.
+ assert.equal(qaMissingSlide({parts:[p(0),p(1000),p(2000),null,null]},new Map(),transcripts)>=0,true);
+ assert.equal(qaMissingSlide({parts:[null,p(0),p(2000),null]},new Map(),transcripts),-1);
+});

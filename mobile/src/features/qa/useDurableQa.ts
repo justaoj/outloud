@@ -20,6 +20,7 @@ class QaRequestError extends Error {
   super(code==='no_speech'?'One of your slides was recorded without any speech. Record it again, then generate questions.'
    :code==='missing_transcript'||code==='invalid_transcript'||code==='invalid_alignment'
    ?'The server could not use the selected transcript. Review your recordings before generating questions.'
+   :code==='presentation_incomplete'?'Record more than half the slides to get audience questions.'
    :code==='missing_audience'?'Presentation audience is missing. Edit presentation time and audience to add it.'
    :status===400?(submitting?'The server rejected question generation for this rehearsal. Review its recordings, then refresh.':'Q&A could not read the selected run. Review its recordings, then refresh.')
    :status===409?'Q&A inputs changed. Refresh before retrying.'
@@ -35,7 +36,7 @@ export function useDurableQa(model:DeckModel,automatic=false,visible=true){
  const deckId=model.deck.id,runId=model.state.run?.id;
  const dirty=requirementsDirty(model.deck.id,API_URL);
  const scope=qaScope(model.state.run??{parts:[]},requirements.contextId),scopeJson=String(JSON.stringify(scope)),id=String(qaAnchor(scope)??'');
- const noSpeech=qaMissingSlide(model.state.run,model.stages)>=0;
+ const noSpeech=qaMissingSlide(model.state.run,model.stages,model.transcripts)>=0;
  const identity=JSON.stringify([api(),id,scope]),key=`qa-state:v2:${identity}`;
  const initialKey=`qa-initial:v2:${JSON.stringify([api(),model.deck.id,scope.slides])}`;
  const raw=readStored<QaState>(key);
