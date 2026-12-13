@@ -1,4 +1,5 @@
 import { useDisplayTranslation } from '../features/localization/useDisplayTranslation';
+import { isMicDenied, MIC_DENIED_HELP, showMicDenied } from '../features/recording/micPermission';
 import { displayProfileCues, translatedProfile } from '../features/localization/generatedProse';
 import { useUiText } from '../design/language';
 import { useReportView } from '../design/reportView';
@@ -509,7 +510,8 @@ function Rehearse({ model, active }: { model: DeckModel; active: boolean }) {
       saveAttempt.current = null;
       hideRing();
       haptic('reject');
-      setError(e instanceof Error ? e.message : 'Could not start recording.');
+      if (isMicDenied(e)) { setError(MIC_DENIED_HELP); showMicDenied(ui); }
+      else setError(e instanceof Error ? e.message : 'Could not start recording.');
       bump();
       setEngineKey(k => k + 1);
       setPhase('idle');

@@ -1,4 +1,5 @@
 import { useReportView } from '../design/reportView';
+import { isMicDenied, MIC_DENIED_HELP, showMicDenied } from '../features/recording/micPermission';
 import { TypingDots } from '../design/motion';
 import { displayTranslations, useDisplayTranslation } from '../features/localization/useDisplayTranslation';
 import { firstWordingPending, markNewWording } from '../features/localization/firstWording';
@@ -327,7 +328,8 @@ function QA({ model,qa,archived,active,previewing,pageDy,pageClosingRef }: {
       ringP.set(0); ringV.set(1);
     } catch (e) {
       ringV.set(withTiming(0));
-      setLoad({ kind: 'error', message: e instanceof Error ? e.message : 'Could not start recording.' });
+      if (isMicDenied(e)) showMicDenied(ui);
+      setLoad({ kind: 'error', message: isMicDenied(e) ? MIC_DENIED_HELP : e instanceof Error ? e.message : 'Could not start recording.' });
       setRecKey(k => k + 1);
     } finally { startingCapture.current = false; setCount(0); }
   };
