@@ -702,7 +702,7 @@ function QA({ model,qa,archived,active,previewing,pageDy,pageClosingRef }: {
           </View>
           {subpage==='transcript'&&<Animated.View style={[StyleSheet.absoluteFill,{backgroundColor:c.bg},transcriptFade]}>
             <View style={styles.transcriptHeader}>
-              <Txt style={styles.title}>Transcript</Txt>
+              <Txt style={styles.title}>Answer transcript</Txt>
               <Txt verbatim style={styles.label}>{Q ? presenterHeader : ui('Your answer')}</Txt>
             </View>
             <EdgePull edges={transcriptEdges} slop={12*frame.s} onMove={pullMove} onEnd={pullEnd} style={[styles.transcriptScroll,frame.compact&&{bottom:60}]}>
@@ -734,7 +734,7 @@ function QA({ model,qa,archived,active,previewing,pageDy,pageClosingRef }: {
     {active&&!previewing&&!answerConsent&&!qa.ask&&!answerAsk&&
       // Build 145 (John): the bar fades out as Q&A is dragged away, so it never overlaps the hints fading in beneath.
       <Animated.View pointerEvents="box-none" style={[StyleSheet.absoluteFill, active && !previewing ? footer.style : null]}>
-        <HintRow hints={hints} />
+        <HintRow hints={hints} swapFade />
       </Animated.View>}
     </>
   );
