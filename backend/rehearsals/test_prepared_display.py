@@ -212,6 +212,8 @@ class PreparedDisplayTests(TestCase):
         fields = self.enroll('feedback',self.run.pk).json()['fields']
         self.assertEqual(set(fields),{'slides.0.criteria.0.reason','slides.0.criteria.1.label','slides.0.criteria.1.anchor'})
 
+    # The limit mechanics, checked with a single correction (production allows CORRECTION_RETRIES).
+    @patch.object(localization, 'CORRECTION_RETRIES', 1)
     def test_only_enrolled_known_failures_retry_in_background_once(self):
         from datetime import timedelta
         from .feedback_v3.llm import LLMError
