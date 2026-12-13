@@ -54,17 +54,15 @@ function projectNow<T>(active: boolean, language: ReturnType<typeof useAppLangua
       // evidence usable while the missing coaching is synchronized independently.
       const unavailable = displayTranslations.unavailable(resource, path, source);
       if (unavailable) unavailableFields.add(path);
+      // Build 146 (John): text whose translation failed is shown as written, never replaced by a placeholder.
+      if (unavailable) return source;
       if (kind === 'profiles' && path.endsWith('.text')) {
-        if (unavailable) return language === 'ko' ? '이 도움말의 한국어 버전을 불러올 수 없어요.' : 'This cue is unavailable in English.';
         return language === 'ko' ? '한국어 도움말 동기화 대기 중' : 'Waiting for English cues';
       }
       if (/(?:^|\.)(?:question|follow_up)$/.test(path)) {
-        // Build 146 (John): a question whose translation failed is shown as written, never as a placeholder.
-        if (unavailable) return source;
         return language === 'ko' ? '한국어 질문 동기화 대기 중' : 'Waiting for the English question';
       }
       if (/(?:^|\.)(?:headline|title|problem|summary|observation|did)$/.test(path)) {
-        if (unavailable) return language === 'ko' ? '이 피드백의 한국어 버전을 불러올 수 없어요.' : 'This feedback is unavailable in English.';
         return language === 'ko' ? '한국어 피드백 동기화 대기 중' : 'Waiting for English feedback';
       }
       return '…';
