@@ -602,7 +602,7 @@ test('swiping down from an answer result quickly reveals its question and trunca
   assert.equal(button(r,'Report a problem'),report,'the report button remains available on the transcript');
   await act(async()=>report.props.onPress());
   assert.equal(reportedView(),'Audience Q&A → Transcript');
-  assert.ok(r.root.findAllByType('text').some(node=>node.children.join('')==='Transcript'));
+  assert.ok(r.root.findAllByType('text').some(node=>node.children.join('')==='Answer transcript'));
   const full=r.root.findAllByType('text').find(node=>node.children.join('')===transcript.trim()&&node.props.numberOfLines===undefined);
   assert.ok(full,'the transcript page keeps the whole answer');
   const transcriptScroll=r.root.findAllByType('scroll').find(node=>node.props.contentContainerStyle?.gap===18);
