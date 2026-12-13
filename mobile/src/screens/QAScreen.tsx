@@ -137,7 +137,12 @@ function QA({ model,qa,archived,active,previewing,pageDy,pageClosingRef }: {
   const [questionViewKey, setQuestionViewKey] = useState<string | null>('*');
   const [fresh, setFresh] = useState<ReadonlySet<string>>(() => new Set());
   // Leaving Q&A ends the visit: it reopens on the question, and no-speech takes stop counting.
-  useEffect(() => { if (!active) { setFresh(f => f.size ? new Set() : f); setQuestionViewKey('*'); } }, [active]);
+  // Reset during render when `active` turns false (React's pattern for state derived from a prop change).
+  const [wasActive, setWasActive] = useState(active);
+  if (wasActive !== active) {
+    setWasActive(active);
+    if (!active) { setFresh(f => f.size ? new Set() : f); setQuestionViewKey('*'); }
+  }
   const [subpage, setSubpage] = useState<'followup' | 'transcript' | null>(null);
   const [followupReveal, setFollowupReveal] = useState(false);
   const [count, setCount] = useState(0);
