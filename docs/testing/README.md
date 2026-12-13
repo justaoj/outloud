@@ -1,6 +1,6 @@
 # Testing
 
-- [Testing Documentation](testing.md) includes Iteration 2 results and an Iteration 3 evidence update. Use it as the submission source and keep it aligned with the [course Wiki](https://github.com/snuhcs-course/swpp-2026-project-team-07/wiki/Testing-Documentation) and the PDF for the same iteration.
+- [Testing Documentation](testing.md) is the final testing record (December 13, 2026): final test and coverage results, beta testing, and the Iteration 2–5 evidence. It is the submission source for `team7-testing.pdf`; keep the [course Wiki](https://github.com/snuhcs-course/swpp-2026-project-team-07/wiki/Testing-Documentation) aligned with it.
 - The [story-to-test matrix](story-test-matrix.md) maps acceptance criteria to tests.
 - The [test inventory](test-inventory.md) lists tests and their locations.
 - The [evidence folder](evidence/) contains dated test results, coverage reports, and verification records.

@@ -1,0 +1,574 @@
+{
+  "area": "backend",
+  "policy": {
+    "approved_by": "Injoon",
+    "approved_on": "2026-10-22",
+    "application_baseline": "c4a3f48d2a635bb2edb44828c62fb286b55f8d94",
+    "ci_mode": "enforce",
+    "human_reviewer": null,
+    "groups": {
+      "mobile_logic": {
+        "name": "Mobile logic and storage",
+        "maintainer": "Jooyoung",
+        "lines": 85,
+        "branches": 75
+      },
+      "mobile_ui": {
+        "name": "Mobile screens and components",
+        "maintainer": "Jaewon",
+        "lines": 70,
+        "branches": 60
+      },
+      "backend_logic": {
+        "name": "Backend logic and services",
+        "maintainer": "Seoyeon",
+        "lines": 85,
+        "branches": 75
+      },
+      "backend_api": {
+        "name": "Backend API and runtime",
+        "maintainer": "Injoon",
+        "lines": 80,
+        "branches": 70
+      }
+    }
+  },
+  "groups": {
+    "backend_logic": {
+      "name": "Backend logic and services",
+      "maintainer": "Seoyeon",
+      "lines": 85,
+      "branches": 75,
+      "files": [
+        "public_billing/budget.py",
+        "public_billing/models.py",
+        "rehearsals/limits.py",
+        "rehearsals/models.py",
+        "rehearsals/services/__init__.py",
+        "rehearsals/services/alignment.py",
+        "rehearsals/services/analytics_deletion.py",
+        "rehearsals/services/audience_qa.py",
+        "rehearsals/services/coaching.py",
+        "rehearsals/services/corrections.py",
+        "rehearsals/services/descriptions.py",
+        "rehearsals/services/display_translator.py",
+        "rehearsals/services/evidence.py",
+        "rehearsals/services/feedback.py",
+        "rehearsals/services/feedback_config.py",
+        "rehearsals/services/feedback_images.py",
+        "rehearsals/services/feedback_provider.py",
+        "rehearsals/services/feedback_quota.py",
+        "rehearsals/services/incremental.py",
+        "rehearsals/services/keyterms.py",
+        "rehearsals/services/localization.py",
+        "rehearsals/services/metrics.py",
+        "rehearsals/services/pdf.py",
+        "rehearsals/services/prepared_display.py",
+        "rehearsals/services/presentation_eligibility.py",
+        "rehearsals/services/presentation_evidence_selection.py",
+        "rehearsals/services/presentation_measurements.py",
+        "rehearsals/services/presentation_rubric.py",
+        "rehearsals/services/presentation_rubric_v2.py",
+        "rehearsals/services/presentation_score.py",
+        "rehearsals/services/presentation_score_v2.py",
+        "rehearsals/services/presentation_scoring.py",
+        "rehearsals/services/presentation_visit_evidence.py",
+        "rehearsals/services/processing.py",
+        "rehearsals/services/profile_parts.py",
+        "rehearsals/services/profile_work.py",
+        "rehearsals/services/public_retention.py",
+        "rehearsals/services/qa.py",
+        "rehearsals/services/review_timing.py",
+        "rehearsals/services/slide_profile_schema.py",
+        "rehearsals/services/slide_profiles.py",
+        "rehearsals/services/slide_review.py",
+        "rehearsals/services/speech_gate.py",
+        "rehearsals/services/storage.py",
+        "rehearsals/services/transcript_suggestions.py",
+        "rehearsals/services/transcription.py",
+        "rehearsals/tasks.py"
+      ],
+      "counts": {
+        "lines": {
+          "covered": 7026,
+          "total": 7484,
+          "pct": 93.88,
+          "target": 85,
+          "passed": true
+        },
+        "branches": {
+          "covered": 2307,
+          "total": 2634,
+          "pct": 87.59,
+          "target": 75,
+          "passed": true
+        }
+      },
+      "passed": true
+    },
+    "backend_api": {
+      "name": "Backend API and runtime",
+      "maintainer": "Injoon",
+      "lines": 80,
+      "branches": 70,
+      "files": [
+        "config/__init__.py",
+        "config/celery.py",
+        "config/production_settings.py",
+        "config/settings.py",
+        "config/urls.py",
+        "config/wsgi.py",
+        "manage.py",
+        "public_billing/__init__.py",
+        "public_billing/migrations/0001_initial.py",
+        "public_billing/migrations/__init__.py",
+        "rehearsals/__init__.py",
+        "rehearsals/capture_views.py",
+        "rehearsals/correction_views.py",
+        "rehearsals/description_views.py",
+        "rehearsals/durable_qa_views.py",
+        "rehearsals/feedback_v3/__init__.py",
+        "rehearsals/feedback_v3/limits.py",
+        "rehearsals/feedback_v3/llm.py",
+        "rehearsals/feedback_v3/measurements.py",
+        "rehearsals/feedback_v3/pipeline.py",
+        "rehearsals/feedback_v3/prompts.py",
+        "rehearsals/feedback_v3/rubric.py",
+        "rehearsals/feedback_v3/selected.py",
+        "rehearsals/feedback_v3/transcript.py",
+        "rehearsals/feedback_v3/views.py",
+        "rehearsals/feedback_views.py",
+        "rehearsals/localization_views.py",
+        "rehearsals/management/commands/beta_feedback_timing.py",
+        "rehearsals/management/commands/import_legacy_history.py",
+        "rehearsals/management/commands/revalidate_review_evidence.py",
+        "rehearsals/migrations/0004_preserve_existing_attempts.py",
+        "rehearsals/migrations/0008_transcriptcorrection_feedbackanalysis_analysis_type_and_more.py",
+        "rehearsals/migrations/0012_feedback_run.py",
+        "rehearsals/migrations/0013_capturesession_capturesegment_captureassessment.py",
+        "rehearsals/migrations/0014_display_translation.py",
+        "rehearsals/migrations/0015_display_translation_source_languages.py",
+        "rehearsals/migrations/0016_prepared_display.py",
+        "rehearsals/migrations/0017_public_installations.py",
+        "rehearsals/migrations/0018_durable_profile_parts.py",
+        "rehearsals/migrations/0019_feedback_run_selected_scope.py",
+        "rehearsals/migrations/__init__.py",
+        "rehearsals/ownership.py",
+        "rehearsals/presentation_context_views.py",
+        "rehearsals/presentation_score_views.py",
+        "rehearsals/public_access.py",
+        "rehearsals/qa_views.py",
+        "rehearsals/request_timing.py",
+        "rehearsals/serializers.py",
+        "rehearsals/slide_profile_views.py",
+        "rehearsals/slide_review_views.py",
+        "rehearsals/urls.py",
+        "rehearsals/views.py"
+      ],
+      "counts": {
+        "lines": {
+          "covered": 2204,
+          "total": 2418,
+          "pct": 91.15,
+          "target": 80,
+          "passed": true
+        },
+        "branches": {
+          "covered": 610,
+          "total": 724,
+          "pct": 84.25,
+          "target": 70,
+          "passed": true
+        }
+      },
+      "passed": true
+    }
+  },
+  "included": {
+    "config/__init__.py": "backend_api",
+    "config/celery.py": "backend_api",
+    "config/production_settings.py": "backend_api",
+    "config/settings.py": "backend_api",
+    "config/urls.py": "backend_api",
+    "config/wsgi.py": "backend_api",
+    "manage.py": "backend_api",
+    "public_billing/__init__.py": "backend_api",
+    "public_billing/budget.py": "backend_logic",
+    "public_billing/migrations/0001_initial.py": "backend_api",
+    "public_billing/migrations/__init__.py": "backend_api",
+    "public_billing/models.py": "backend_logic",
+    "rehearsals/__init__.py": "backend_api",
+    "rehearsals/capture_views.py": "backend_api",
+    "rehearsals/correction_views.py": "backend_api",
+    "rehearsals/description_views.py": "backend_api",
+    "rehearsals/durable_qa_views.py": "backend_api",
+    "rehearsals/feedback_v3/__init__.py": "backend_api",
+    "rehearsals/feedback_v3/limits.py": "backend_api",
+    "rehearsals/feedback_v3/llm.py": "backend_api",
+    "rehearsals/feedback_v3/measurements.py": "backend_api",
+    "rehearsals/feedback_v3/pipeline.py": "backend_api",
+    "rehearsals/feedback_v3/prompts.py": "backend_api",
+    "rehearsals/feedback_v3/rubric.py": "backend_api",
+    "rehearsals/feedback_v3/selected.py": "backend_api",
+    "rehearsals/feedback_v3/transcript.py": "backend_api",
+    "rehearsals/feedback_v3/views.py": "backend_api",
+    "rehearsals/feedback_views.py": "backend_api",
+    "rehearsals/limits.py": "backend_logic",
+    "rehearsals/localization_views.py": "backend_api",
+    "rehearsals/management/commands/beta_feedback_timing.py": "backend_api",
+    "rehearsals/management/commands/import_legacy_history.py": "backend_api",
+    "rehearsals/management/commands/revalidate_review_evidence.py": "backend_api",
+    "rehearsals/migrations/0004_preserve_existing_attempts.py": "backend_api",
+    "rehearsals/migrations/0008_transcriptcorrection_feedbackanalysis_analysis_type_and_more.py": "backend_api",
+    "rehearsals/migrations/0012_feedback_run.py": "backend_api",
+    "rehearsals/migrations/0013_capturesession_capturesegment_captureassessment.py": "backend_api",
+    "rehearsals/migrations/0014_display_translation.py": "backend_api",
+    "rehearsals/migrations/0015_display_translation_source_languages.py": "backend_api",
+    "rehearsals/migrations/0016_prepared_display.py": "backend_api",
+    "rehearsals/migrations/0017_public_installations.py": "backend_api",
+    "rehearsals/migrations/0018_durable_profile_parts.py": "backend_api",
+    "rehearsals/migrations/0019_feedback_run_selected_scope.py": "backend_api",
+    "rehearsals/migrations/__init__.py": "backend_api",
+    "rehearsals/models.py": "backend_logic",
+    "rehearsals/ownership.py": "backend_api",
+    "rehearsals/presentation_context_views.py": "backend_api",
+    "rehearsals/presentation_score_views.py": "backend_api",
+    "rehearsals/public_access.py": "backend_api",
+    "rehearsals/qa_views.py": "backend_api",
+    "rehearsals/request_timing.py": "backend_api",
+    "rehearsals/serializers.py": "backend_api",
+    "rehearsals/services/__init__.py": "backend_logic",
+    "rehearsals/services/alignment.py": "backend_logic",
+    "rehearsals/services/analytics_deletion.py": "backend_logic",
+    "rehearsals/services/audience_qa.py": "backend_logic",
+    "rehearsals/services/coaching.py": "backend_logic",
+    "rehearsals/services/corrections.py": "backend_logic",
+    "rehearsals/services/descriptions.py": "backend_logic",
+    "rehearsals/services/display_translator.py": "backend_logic",
+    "rehearsals/services/evidence.py": "backend_logic",
+    "rehearsals/services/feedback.py": "backend_logic",
+    "rehearsals/services/feedback_config.py": "backend_logic",
+    "rehearsals/services/feedback_images.py": "backend_logic",
+    "rehearsals/services/feedback_provider.py": "backend_logic",
+    "rehearsals/services/feedback_quota.py": "backend_logic",
+    "rehearsals/services/incremental.py": "backend_logic",
+    "rehearsals/services/keyterms.py": "backend_logic",
+    "rehearsals/services/localization.py": "backend_logic",
+    "rehearsals/services/metrics.py": "backend_logic",
+    "rehearsals/services/pdf.py": "backend_logic",
+    "rehearsals/services/prepared_display.py": "backend_logic",
+    "rehearsals/services/presentation_eligibility.py": "backend_logic",
+    "rehearsals/services/presentation_evidence_selection.py": "backend_logic",
+    "rehearsals/services/presentation_measurements.py": "backend_logic",
+    "rehearsals/services/presentation_rubric.py": "backend_logic",
+    "rehearsals/services/presentation_rubric_v2.py": "backend_logic",
+    "rehearsals/services/presentation_score.py": "backend_logic",
+    "rehearsals/services/presentation_score_v2.py": "backend_logic",
+    "rehearsals/services/presentation_scoring.py": "backend_logic",
+    "rehearsals/services/presentation_visit_evidence.py": "backend_logic",
+    "rehearsals/services/processing.py": "backend_logic",
+    "rehearsals/services/profile_parts.py": "backend_logic",
+    "rehearsals/services/profile_work.py": "backend_logic",
+    "rehearsals/services/public_retention.py": "backend_logic",
+    "rehearsals/services/qa.py": "backend_logic",
+    "rehearsals/services/review_timing.py": "backend_logic",
+    "rehearsals/services/slide_profile_schema.py": "backend_logic",
+    "rehearsals/services/slide_profiles.py": "backend_logic",
+    "rehearsals/services/slide_review.py": "backend_logic",
+    "rehearsals/services/speech_gate.py": "backend_logic",
+    "rehearsals/services/storage.py": "backend_logic",
+    "rehearsals/services/transcript_suggestions.py": "backend_logic",
+    "rehearsals/services/transcription.py": "backend_logic",
+    "rehearsals/slide_profile_views.py": "backend_api",
+    "rehearsals/slide_review_views.py": "backend_api",
+    "rehearsals/tasks.py": "backend_logic",
+    "rehearsals/urls.py": "backend_api",
+    "rehearsals/views.py": "backend_api"
+  },
+  "excluded": [
+    {
+      "path": "config/test_production_settings.py",
+      "reason": "Test or test helper"
+    },
+    {
+      "path": "config/test_settings.py",
+      "reason": "Test or test helper"
+    },
+    {
+      "path": "public_billing/tests.py",
+      "reason": "Test or test helper"
+    },
+    {
+      "path": "rehearsals/migrations/0001_initial.py",
+      "reason": "Generated schema migration"
+    },
+    {
+      "path": "rehearsals/migrations/0002_attempt_upload_hash_deck_content_hash_and_more.py",
+      "reason": "Generated schema migration"
+    },
+    {
+      "path": "rehearsals/migrations/0003_attempt_analysis_outcome_attempt_claim_token_and_more.py",
+      "reason": "Generated schema migration"
+    },
+    {
+      "path": "rehearsals/migrations/0005_descriptionset_descriptionjob_feedbackquotabucket_and_more.py",
+      "reason": "Generated schema migration"
+    },
+    {
+      "path": "rehearsals/migrations/0006_durable_coaching.py",
+      "reason": "Generated schema migration"
+    },
+    {
+      "path": "rehearsals/migrations/0007_presentationcontext.py",
+      "reason": "Generated schema migration"
+    },
+    {
+      "path": "rehearsals/migrations/0007_provider_request_options.py",
+      "reason": "Generated schema migration"
+    },
+    {
+      "path": "rehearsals/migrations/0009_qaanswer.py",
+      "reason": "Generated schema migration"
+    },
+    {
+      "path": "rehearsals/migrations/0010_slide_review_membership.py",
+      "reason": "Generated schema migration"
+    },
+    {
+      "path": "rehearsals/migrations/0011_merge_scribe_scoring.py",
+      "reason": "Generated schema migration"
+    },
+    {
+      "path": "rehearsals/test_alignment.py",
+      "reason": "Test or test helper"
+    },
+    {
+      "path": "rehearsals/test_beta_telemetry.py",
+      "reason": "Test or test helper"
+    },
+    {
+      "path": "rehearsals/test_coaching.py",
+      "reason": "Test or test helper"
+    },
+    {
+      "path": "rehearsals/test_coaching_migration.py",
+      "reason": "Test or test helper"
+    },
+    {
+      "path": "rehearsals/test_correction_migration.py",
+      "reason": "Test or test helper"
+    },
+    {
+      "path": "rehearsals/test_corrections.py",
+      "reason": "Test or test helper"
+    },
+    {
+      "path": "rehearsals/test_cue_guidance.py",
+      "reason": "Test or test helper"
+    },
+    {
+      "path": "rehearsals/test_description_migration.py",
+      "reason": "Test or test helper"
+    },
+    {
+      "path": "rehearsals/test_descriptions.py",
+      "reason": "Test or test helper"
+    },
+    {
+      "path": "rehearsals/test_display_translation_repair.py",
+      "reason": "Test or test helper"
+    },
+    {
+      "path": "rehearsals/test_durable_qa.py",
+      "reason": "Test or test helper"
+    },
+    {
+      "path": "rehearsals/test_evidence.py",
+      "reason": "Test or test helper"
+    },
+    {
+      "path": "rehearsals/test_feedback.py",
+      "reason": "Test or test helper"
+    },
+    {
+      "path": "rehearsals/test_feedback_provider.py",
+      "reason": "Test or test helper"
+    },
+    {
+      "path": "rehearsals/test_feedback_quota_policy.py",
+      "reason": "Test or test helper"
+    },
+    {
+      "path": "rehearsals/test_feedback_v3.py",
+      "reason": "Test or test helper"
+    },
+    {
+      "path": "rehearsals/test_incremental.py",
+      "reason": "Test or test helper"
+    },
+    {
+      "path": "rehearsals/test_issue49_measurements.py",
+      "reason": "Test or test helper"
+    },
+    {
+      "path": "rehearsals/test_keyterms.py",
+      "reason": "Test or test helper"
+    },
+    {
+      "path": "rehearsals/test_large_profile_work.py",
+      "reason": "Test or test helper"
+    },
+    {
+      "path": "rehearsals/test_legacy_history_import.py",
+      "reason": "Test or test helper"
+    },
+    {
+      "path": "rehearsals/test_localization.py",
+      "reason": "Test or test helper"
+    },
+    {
+      "path": "rehearsals/test_localization_concurrency.py",
+      "reason": "Test or test helper"
+    },
+    {
+      "path": "rehearsals/test_long_recordings.py",
+      "reason": "Test or test helper"
+    },
+    {
+      "path": "rehearsals/test_openrouter.py",
+      "reason": "Test or test helper"
+    },
+    {
+      "path": "rehearsals/test_openrouter_cutover.py",
+      "reason": "Test or test helper"
+    },
+    {
+      "path": "rehearsals/test_prepared_display.py",
+      "reason": "Test or test helper"
+    },
+    {
+      "path": "rehearsals/test_presentation_contexts.py",
+      "reason": "Test or test helper"
+    },
+    {
+      "path": "rehearsals/test_presentation_eligibility.py",
+      "reason": "Test or test helper"
+    },
+    {
+      "path": "rehearsals/test_presentation_evidence_selection.py",
+      "reason": "Test or test helper"
+    },
+    {
+      "path": "rehearsals/test_presentation_rubric_v2.py",
+      "reason": "Test or test helper"
+    },
+    {
+      "path": "rehearsals/test_presentation_score.py",
+      "reason": "Test or test helper"
+    },
+    {
+      "path": "rehearsals/test_presentation_score_budget.py",
+      "reason": "Test or test helper"
+    },
+    {
+      "path": "rehearsals/test_presentation_score_v2.py",
+      "reason": "Test or test helper"
+    },
+    {
+      "path": "rehearsals/test_presentation_score_v2_boundaries.py",
+      "reason": "Test or test helper"
+    },
+    {
+      "path": "rehearsals/test_presentation_scoring.py",
+      "reason": "Test or test helper"
+    },
+    {
+      "path": "rehearsals/test_presentation_scoring_lifecycle.py",
+      "reason": "Test or test helper"
+    },
+    {
+      "path": "rehearsals/test_presentation_visit_evidence.py",
+      "reason": "Test or test helper"
+    },
+    {
+      "path": "rehearsals/test_processing.py",
+      "reason": "Test or test helper"
+    },
+    {
+      "path": "rehearsals/test_processing_migration.py",
+      "reason": "Test or test helper"
+    },
+    {
+      "path": "rehearsals/test_profile_parts.py",
+      "reason": "Test or test helper"
+    },
+    {
+      "path": "rehearsals/test_profile_source_ids.py",
+      "reason": "Test or test helper"
+    },
+    {
+      "path": "rehearsals/test_public_installations.py",
+      "reason": "Test or test helper"
+    },
+    {
+      "path": "rehearsals/test_public_retention.py",
+      "reason": "Test or test helper"
+    },
+    {
+      "path": "rehearsals/test_qa.py",
+      "reason": "Test or test helper"
+    },
+    {
+      "path": "rehearsals/test_review_evidence.py",
+      "reason": "Test or test helper"
+    },
+    {
+      "path": "rehearsals/test_saved_feedback_images.py",
+      "reason": "Test or test helper"
+    },
+    {
+      "path": "rehearsals/test_scribe_contract.py",
+      "reason": "Test or test helper"
+    },
+    {
+      "path": "rehearsals/test_selected_feedback_v3.py",
+      "reason": "Test or test helper"
+    },
+    {
+      "path": "rehearsals/test_singleton_review_admission.py",
+      "reason": "Test or test helper"
+    },
+    {
+      "path": "rehearsals/test_slide_profiles.py",
+      "reason": "Test or test helper"
+    },
+    {
+      "path": "rehearsals/test_slide_recovery.py",
+      "reason": "Test or test helper"
+    },
+    {
+      "path": "rehearsals/test_slide_review.py",
+      "reason": "Test or test helper"
+    },
+    {
+      "path": "rehearsals/test_slide_review_context.py",
+      "reason": "Test or test helper"
+    },
+    {
+      "path": "rehearsals/test_speech_gate.py",
+      "reason": "Test or test helper"
+    },
+    {
+      "path": "rehearsals/test_storage.py",
+      "reason": "Test or test helper"
+    },
+    {
+      "path": "rehearsals/test_transcription.py",
+      "reason": "Test or test helper"
+    },
+    {
+      "path": "rehearsals/tests.py",
+      "reason": "Test or test helper"
+    }
+  ]
+}

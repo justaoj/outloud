@@ -1,8 +1,8 @@
 # OutLoud Design Documentation
 
-Team 07 · Rev. 6.0 · Iteration 5 · December 4, 2026
+Team 07 · Rev. 7.0 · Final · December 13, 2026
 
-OutLoud is an Android app for rehearsing slide presentations in English or Korean, reviewing feedback linked to saved audio, and practicing audience Q&A. This revision describes Build 99, the ONE Store release with ONE Store-managed signing ([PR #73](https://github.com/snuhcs-course/swpp-2026-project-team-07/pull/73), source `dd20a7e`). Build 88 remains live on the original ONE Store listing.
+OutLoud is an Android app for rehearsing slide presentations in English or Korean, reviewing feedback linked to saved audio, and practicing audience Q&A. This revision describes Build 101 on `main` (source [`6eac59e`](https://github.com/snuhcs-course/swpp-2026-project-team-07/commit/6eac59e1578eb96e35d0b03e3a022cd35b563366), merged at `9d99edf`), which builds on Build 99, the first ONE Store release with ONE Store-managed signing ([PR #73](https://github.com/snuhcs-course/swpp-2026-project-team-07/pull/73), source `dd20a7e`). §8 lists the Build 102 changes made after beta testing. Source links point to Build 99 (`dd20a7e`) unless another revision is named.
 
 See [Requirements v6.0](../requirements/requirements-and-specifications.md) for user-facing behavior and [Testing Documentation](../testing/testing.md) for verification and results.
 
@@ -16,6 +16,7 @@ See [Requirements v6.0](../requirements/requirements-and-specifications.md) for 
 | 3.1 | 2026-10-23 | Clarified upload and consent order, automatic analysis, take selection, database relationships, and recovery. |
 | 4.0 | 2026-11-05 | Documented v8 reviewer access, compact review screens, and recovery. [Preserved revision](https://github.com/snuhcs-course/swpp-2026-project-team-07/blob/ffe1d3acf8be31e57a113ed2ebe0c71231bc82d0/docs/design/design-documentation.md) |
 | 5.0 | 2026-11-20 | Updated the whole-app design for demo v10, including resumable recording uploads, Feedback v3, and playback across repeated slide visits. Published only on the `iteration-4-demo` branch. [Preserved revision](https://github.com/snuhcs-course/swpp-2026-project-team-07/blob/6576052/docs/design/design-documentation.md) |
+| 7.0 | 2026-12-13 | Final revision: opt-in diagnostics (Firebase Analytics and Crashlytics) and server request timing for beta telemetry, prefilled problem reports, Slide Review preloading and landscape cue refresh (Builds 100–101), and the Build 102 changes from beta feedback: deletion of server data, a save/discard prompt on Back while recording, a daily transcription limit, opening/closing slide rubrics, and gesture and performance fixes. |
 | 6.0 | 2026-12-04 | Updated the design for Build 99 and the public ONE Store service: per-installation access and a spending limit, English/Korean display with translated results, the first-run tutorial and upload consent, cue generation in parts for long decks, scoring for selected takes, and three documented design patterns (Observer, Adapter and Proxy). |
 
 ## 2. System Architecture
@@ -63,6 +64,8 @@ PostgreSQL is the source of truth for job state. Redis only carries job IDs to C
 
 **The public app needs no login or code.** On first upload, the app enrolls the installation with `POST installations/`. The token is kept in secure storage, and only its hash goes to the server. Every public request carries `Authorization: Bearer <token>`. Only routes registered with `public_path` exist on the public service. Every query is scoped to the caller’s installation, and media is served privately. Enrollment is limited to 12 per hour per network and writes to 240 per hour per installation. Data for an installation that has been inactive for 30 days is purged. Withdrawing upload consent calls `DELETE installations/current/`, which expires the credential and runs the same purge at once. If that purge is interrupted, the hourly cleanup finishes it. [Withdrawal](https://github.com/snuhcs-course/swpp-2026-project-team-07/blob/350e504c7f8307cdb61ffa4255a2e9e7a7600254/backend/rehearsals/services/public_retention.py#L24-L33) [Public access](https://github.com/snuhcs-course/swpp-2026-project-team-07/blob/dd20a7e023bc26ce7debbc01180de7b240d0fcf9/backend/rehearsals/public_access.py) · [Ownership scope](https://github.com/snuhcs-course/swpp-2026-project-team-07/blob/dd20a7e023bc26ce7debbc01180de7b240d0fcf9/backend/rehearsals/ownership.py) · [Retention](https://github.com/snuhcs-course/swpp-2026-project-team-07/blob/dd20a7e023bc26ce7debbc01180de7b240d0fcf9/backend/rehearsals/services/public_retention.py)
 
+**Telemetry is opt-in and content-free.** Firebase Analytics and Crashlytics start disabled. A presenter who ticks **Share diagnostics** sends crash and app-not-responding reports, which features they open, and the outcome and duration of four core tasks: PDF import, saving a rehearsal, viewing feedback and answering a Q&A question. Event names and values come from fixed allowlists, so recordings, slide text, file names and user IDs are never sent. Touching and holding OutLoud on Home switches it off. On the server, `RequestTimingMiddleware` logs each request's route template, method, status and duration without IDs or bodies. [Telemetry module](https://github.com/snuhcs-course/swpp-2026-project-team-07/blob/9d99edf/mobile/src/services/telemetry.ts) · [Request timing](https://github.com/snuhcs-course/swpp-2026-project-team-07/blob/9d99edf/backend/rehearsals/request_timing.py)
+
 The original reviewer service keeps its single code and shared workspace for teammates and course staff. The local development API is available over loopback. [Azure deployment](../azure-hosting.md#access-and-data-boundary) · [Local development](../local-development.md)
 
 Provider keys and raw transcription responses stay on the server. Each provider receives only what its task needs:
@@ -84,6 +87,7 @@ The public service has a shared **US$50 lifetime limit** for all providers. Befo
 | PDF and speech | pypdf, pypdfium2, Pillow, ElevenLabs Scribe v2, and the PyAV/Silero/ONNX speech-presence gate |
 | Analysis | OpenRouter Responses API for Feedback v3, slide cues, Q&A and display translation. Feedback v3 defaults to `openai/gpt-6-luna` when enabled. |
 | Public service | `public_billing` spending ledger, installation ownership (`ownership.py`, `public_access.py`) and retention cleanup |
+| Telemetry | Opt-in React Native Firebase Analytics and Crashlytics (`telemetry.ts`); server `RequestTimingMiddleware` logs route template, status and duration per request |
 
 ### Architectural decisions
 
@@ -103,7 +107,7 @@ The public service has a shared **US$50 lifetime limit** for all providers. Befo
 
 ## 3. Frontend Architecture
 
-`AppShell` keeps a stack of screens. Opening a screen that is already on the stack returns to it with its local state intact. Rehearsal opens as its own page above **Home**, and rotating the phone switches it to a full-screen landscape view. Background hosts mounted in `AppShell` keep uploads, analysis and translation running while the presenter moves between screens. Every screen shows **Report a problem**, which opens the team's Google Form in the browser and is disabled while a recording is in progress. [AppShell](https://github.com/snuhcs-course/swpp-2026-project-team-07/blob/dd20a7e023bc26ce7debbc01180de7b240d0fcf9/mobile/src/screens/AppShell.tsx) · [Screen names](https://github.com/snuhcs-course/swpp-2026-project-team-07/blob/dd20a7e023bc26ce7debbc01180de7b240d0fcf9/mobile/src/screens/shared.ts#L19)
+`AppShell` keeps a stack of screens. Opening a screen that is already on the stack returns to it with its local state intact. Rehearsal opens as its own page above **Home**, and rotating the phone switches it to a full-screen landscape view. Background hosts mounted in `AppShell` keep uploads, analysis and translation running while the presenter moves between screens. Every screen shows **Report a problem**, which opens the team's Google Form with the current screen and view already filled in, and is disabled while a recording is in progress. [AppShell](https://github.com/snuhcs-course/swpp-2026-project-team-07/blob/dd20a7e023bc26ce7debbc01180de7b240d0fcf9/mobile/src/screens/AppShell.tsx) · [Screen names](https://github.com/snuhcs-course/swpp-2026-project-team-07/blob/dd20a7e023bc26ce7debbc01180de7b240d0fcf9/mobile/src/screens/shared.ts#L19)
 
 ```mermaid
 flowchart LR
@@ -121,7 +125,7 @@ flowchart LR
     Overall -->|Swipe up| QA[Audience Q&A]
 ```
 
-*Main screen flow in Build 99.*
+*Main screen flow in Build 101.*
 
 The app saves audience and timing edits on the phone first, then syncs them to the server. For each recorded slide, it remembers which take and which audio intervals to play. [Settings draft](https://github.com/snuhcs-course/swpp-2026-project-team-07/blob/dd20a7e023bc26ce7debbc01180de7b240d0fcf9/mobile/src/features/presentations/requirementsDraft.ts) · [Run model](https://github.com/snuhcs-course/swpp-2026-project-team-07/blob/dd20a7e023bc26ce7debbc01180de7b240d0fcf9/mobile/src/domain/run.ts)
 
@@ -137,7 +141,7 @@ The app saves audience and timing edits on the phone first, then syncs them to t
 | Playback and retakes | `ListenBackKaraokeScreen`, `CompareScreen` | Play saved audio with a transcript that can be swiped or tapped to move the audio, and choose which take to keep for each slide. |
 | Audience Q&A | `QAScreen` | Present questions and follow-ups, record answers, and show answer feedback. |
 | Language and access | `language.ts`, `LanguageToggle`, `localization/*`, `storeAccess` | Keep the language setting and cached translations, and enroll the installation and attach its token only after the presenter allows uploads. |
-| Problem reports | `ReportProblemButton`, `bugReport` | Open the report form, and block it while recording. |
+| Problem reports and diagnostics | `ReportProblemButton`, `bugReport`, `telemetry` | Open the report form prefilled with the current screen, block it while recording, and record opt-in diagnostics events. |
 
 ## 4. Data Model
 
@@ -242,6 +246,7 @@ All routes start with `/api/` (`/store/api/` on the public service). Deck, prese
 | `GET/POST attempts/{id}/presentation-score/`, `GET/POST attempts/{id}/slide-review/` | Read or request the overall score and the per-slide review used by earlier coaching. |
 | `GET/PATCH attempts/{id}/corrections/`, `GET/POST attempts/{id}/correction-suggestions/` | Read or save confirmed transcript corrections, and request suggested corrections. |
 | `GET attempts/{id}/feedback/`, `POST attempts/{id}/feedback/generate/` | Earlier coaching results, kept for compatibility. |
+| `DELETE decks/{id}/`, `DELETE attempts/{id}/` | Build 102. Delete a presentation, or one rehearsal, with its audio, segments and results, scoped to the caller's installation. If a file cannot be removed, the rows are kept so the app can retry. |
 
 ### Audience Q&A
 
@@ -386,25 +391,41 @@ A separate job generates questions and follow-ups from the selected transcript e
 
 Coaching, cues and questions are generated in the speaker's language. When the app language differs, the app asks the server to translate only the generated wording of that saved result. Evidence quotes, transcripts, slide text and practice examples are never sent. Each translated field must keep the same numbers and placeholders and be in the requested language, or it is rejected, and the original text is shown instead. Claim tokens make a late worker delivery harmless. The original result is never changed. [Translation fields](https://github.com/snuhcs-course/swpp-2026-project-team-07/blob/dd20a7e023bc26ce7debbc01180de7b240d0fcf9/backend/rehearsals/services/localization.py) · [Translator checks](https://github.com/snuhcs-course/swpp-2026-project-team-07/blob/dd20a7e023bc26ce7debbc01180de7b240d0fcf9/backend/rehearsals/services/display_translator.py)
 
-## 8. Iteration 5 Changes and Remaining Design
+## 8. Iteration 5 and Final Changes, and Remaining Design
 
 ### Released in Iteration 5
 
 Iteration 5 turned the reviewer-code demo into a public ONE Store app. Each installation gets its own private workspace, AI use shares a US$50 lifetime limit, and data from installations inactive for 30 days is deleted. The app was redesigned around a Home carousel, an eight-page tutorial and a bundled Seoul sample deck. One setting shows the interface and AI results in English or Korean. Long decks get cues in 5-slide parts, interrupted PDF processing resumes, and combined takes are now scored. Build 99 is the managed-signing release ([PR #73](https://github.com/snuhcs-course/swpp-2026-project-team-07/pull/73)). The required upload consent described in §6 is [PR #74](https://github.com/snuhcs-course/swpp-2026-project-team-07/pull/74).
 
+### Beta builds and changes from beta feedback
+
+**Builds 100 and 101** added opt-in diagnostics and server request timing for the beta week, a problem-report form prefilled with the current screen, Slide Review pages prepared ahead of the swipe, cue refresh in landscape, and a crossfade from PDF setup into Rehearsal. Build 101 is on `main` and was submitted to ONE Store on December 7.
+
+**Build 102** responds to beta and alpha feedback:
+
+| Change | Design |
+| --- | --- |
+| Delete a presentation everywhere | A confirmation names the presentation and its saved rehearsals. The app deletes server data first, then local audio and derived data. A failed deletion stays pending with **Retry**. [`635abd5`](https://github.com/snuhcs-course/swpp-2026-project-team-07/commit/635abd5) · [`650fe3d`](https://github.com/snuhcs-course/swpp-2026-project-team-07/commit/650fe3d) |
+| Back while recording | Asks **Stop and save**, **Discard** or **Keep recording**; Discard asks again. [`635abd5`](https://github.com/snuhcs-course/swpp-2026-project-team-07/commit/635abd5) |
+| Daily transcription limit | The server counts each phone's transcribed audio per KST day before calling the provider and refuses past 120 minutes with a plain message; the recording stays on the phone. [`84a0ffa`](https://github.com/snuhcs-course/swpp-2026-project-team-07/commit/84a0ffa) |
+| Opening and closing slides | Spoken title and closing slides are graded with their own rubrics (hook and purpose; summary and takeaway) instead of being skipped. Q&A questions stay on the point they quote. [`c294a5d`](https://github.com/snuhcs-course/swpp-2026-project-team-07/commit/c294a5d) |
+| Navigation | Review pages and Listen back follow the finger; hint bars name where each swipe goes, including Q&A; a drag at the end of a scrolling box continues into the page swipe. [`4ae4bb5`](https://github.com/snuhcs-course/swpp-2026-project-team-07/commit/4ae4bb5) · [`be4fda5`](https://github.com/snuhcs-course/swpp-2026-project-team-07/commit/be4fda5) · [`6b0d614`](https://github.com/snuhcs-course/swpp-2026-project-team-07/commit/6b0d614) |
+| Speed | Feedback is rebuilt only when its inputs change, cached reads survive unrelated writes, and finished results are not refetched on open. [`b0347c5`](https://github.com/snuhcs-course/swpp-2026-project-team-07/commit/b0347c5) |
+| Import guard | Store mode refuses PDFs over 100 pages before rendering. [`fb80443`](https://github.com/snuhcs-course/swpp-2026-project-team-07/commit/fb80443) |
+
 ### Known limitations and future work
 
-These items come from the Iteration 4 list, UAT Cycle 1 and the in-class alpha test on November 30.
+These items come from the Iteration 4 list, UAT Cycle 1, the in-class alpha test on November 30 and the beta week.
 
-| Area | Current Build 99 behavior | Future work |
+| Area | Behavior (Build 99 unless noted) | Future work |
 | --- | --- | --- |
-| Recording | Android Back is ignored while recording, so Stop is the only way out. Locking the screen or leaving the app stops the take and keeps it for recovery. Alpha testers reported recordings stopping when the screen locked. | On Back, ask whether to stop and save or discard. Decide whether recording should continue with the screen locked, or warn before recording that it will stop. |
+| Recording | Build 102 asks to save, discard or keep recording when Back is pressed. Locking the screen or leaving the app stops the take and keeps it for recovery; alpha testers reported recordings stopping when the screen locked. | Decide whether recording should continue with the screen locked, or warn before recording that it will stop. |
 | Setup | Saving Setup without picking an audience, before the default **General audience** is applied, saves a blank audience. Feedback then uses general-audience guidance, but Audience Q&A needs an audience. | Keep the **General audience** default when untouched Setup is saved. |
-| Scores | Alpha testers found the scores unclear. The UAT usability work to explain scoring criteria before practice is still in progress, and the human vs AI scoring comparison is unfinished. | Show the rubric before practice. Finish the comparison and record whether totals differ by more than 10 points. Validate with presenters that the advice is useful. |
+| Scores | Alpha and beta testers found the scores unclear or strict. Build 102 grades spoken opening and closing slides with their own rubrics. The human vs AI scoring comparison is unfinished. | Show the rubric before practice. Finish the comparison and record whether totals differ by more than 10 points. Validate with presenters that the advice is useful. |
 | Review and accessibility | Alpha testers saw conflicting transcript status between screens. Most text is capped at 1.1× system font scaling. The Iteration 4 report that **Next** can stall at some slide-visit boundaries has not been retested. | Show one transcript status everywhere, support larger text, and retest **Next** at visit boundaries. |
 | UAT usability | After UAT Cycle 1, the Home carousel was slowed and swiping in Review and Q&A was made more predictable. | Make current-sentence highlighting in **Listen back** clearer. |
 | Retakes | **Compare takes** plays either take and compares time, fillers, key points covered and pace. | Compare both takes' transcripts and AI feedback, add summaries of what was said, and add a checklist for choosing which slides to redo. |
-| Deletion | Removing a presentation on **Home** hides it with **Undo** and deletes the phone's PDF copy if no saved rehearsal needs it. Its server data stays until the 30-day inactivity cleanup, unless upload consent is withdrawn, which deletes all of the installation's server data. | Confirm what will be deleted, delete the matching server data, and offer recovery if deletion is incomplete. |
+| Deletion | Build 102 deletes a presentation's server data, then its local copies, after a confirmation that lists its rehearsals; a failed deletion can be retried. Withdrawing upload consent still deletes all of the installation's server data. | Offer an undo window before server deletion. |
 
 [Recording stop on background](https://github.com/snuhcs-course/swpp-2026-project-team-07/blob/dd20a7e023bc26ce7debbc01180de7b240d0fcf9/mobile/src/features/rehearsal/CaptureEngine.tsx#L110-L116) · [Text scaling](https://github.com/snuhcs-course/swpp-2026-project-team-07/blob/dd20a7e023bc26ce7debbc01180de7b240d0fcf9/mobile/src/design/frame.tsx#L106) · [Compare takes](https://github.com/snuhcs-course/swpp-2026-project-team-07/blob/dd20a7e023bc26ce7debbc01180de7b240d0fcf9/mobile/src/screens/CompareScreen.tsx) · [Requirements v6.0](../requirements/requirements-and-specifications.md) · [Testing Documentation](../testing/testing.md)
 

@@ -1,5 +1,99 @@
 # Testing Documentation
 
+Team 07 · OutLoud · Final · December 13, 2026
+
+**Contents.** [Final evidence update](#final-evidence-update--december-13-2026) (builds, final tests and coverage, beta testing, beta fixes) · [Iteration 5: UAT Cycle 2 and alpha testing](#iteration-5-evidence-update--december-4-2026) · [Coverage commands](#coverage-on-main) · [Iteration 3](#iteration-3-evidence-update--november-5-2026) and [Iteration 4](#iteration-4-evidence-update--november-20-2026) updates · [1. Responsibility and schedule](#1-test-responsibility--schedule-iteration-2) · [2. Unit and integration testing](#2-unit-testing--integration-testing-starting-from-iteration-2) · [3. AI module testing](#3-ai-module-testing-starting-from-iteration-3) · [4. Acceptance testing](#4-acceptance-testing-starting-from-iteration-3) · [5. Alpha and beta testing](#5-alpha--beta-testing-iteration-5)
+
+## Final evidence update — December 13, 2026
+
+This update closes Iteration 5 with the beta week (December 7–11), the final automated test and coverage results, and the fixes made from beta feedback.
+
+### Builds under test
+
+| Build | Source | Status |
+| --- | --- | --- |
+| Build 99 | [`dd20a7e`](https://github.com/snuhcs-course/swpp-2026-project-team-07/commit/dd20a7e023bc26ce7debbc01180de7b240d0fcf9), PR #73 | Approved by ONE Store and released in South Korea on December 4, 16:53 KST. |
+| Beta build | Build 100 line with Slide Review preloading | Posted in `#testing-team07` on December 6, 23:11 KST as `OutLoud-Android-Beta-2026-12-07-arm64.apk`; used for the December 7–11 beta. |
+| Build 101 | [`6eac59e`](https://github.com/snuhcs-course/swpp-2026-project-team-07/commit/6eac59e1578eb96e35d0b03e3a022cd35b563366), tag `outloud-onestore-v101-20261210`, on `main` at [`9d99edf`](https://github.com/snuhcs-course/swpp-2026-project-team-07/commit/9d99edf) | Submitted to ONE Store review on December 7 with automatic release on approval. |
+| Build 102 candidate | Branch `claude/project-thread-1wga51`, latest CI-verified commit [`53af5be`](https://github.com/snuhcs-course/swpp-2026-project-team-07/commit/53af5be) | Beta fixes listed below. Its server part (`650fe3d`) runs on the public service since December 13, 00:05 KST. |
+
+### Automated tests and coverage
+
+GitHub Actions runs the full suites, type checking, lint, migration checks, the Android JavaScript export and the coverage gates on every push.
+
+| Build | CI run | Mobile tests | Backend tests (PostgreSQL) |
+| --- | --- | --- | --- |
+| `main` `9d99edf` (Build 101) | [48753899813](https://github.com/snuhcs-course/swpp-2026-project-team-07/actions/runs/48753899813), Dec 11 | 918 passed, 0 failed, 0 skipped | 850 passed, 0 failed, 1 skipped |
+| Build 102 candidate `53af5be` | [49053320773](https://github.com/snuhcs-course/swpp-2026-project-team-07/actions/runs/49053320773), Dec 13 | 934 passed, 0 failed, 0 skipped | 867 passed, 0 failed, 1 skipped |
+
+Coverage on `main` `9d99edf`, December 11, 2026 (line / branch):
+
+| Component | Target | October 22 | December 11 | Result |
+| --- | --- | --- | --- | --- |
+| Mobile logic and storage | 85% / 75% | 80.73% / 86.26% | **91.67% / 86.93%** | Pass |
+| Mobile screens and components | 70% / 60% | 61.78% / 70.89% | **85.91% / 81.57%** | Pass |
+| Backend logic and services | 85% / 75% | 94.67% / 87.84% | **93.88% / 87.59%** | Pass |
+| Backend API and runtime | 80% / 70% | 87.62% / 78.00% | **91.15% / 84.25%** | Pass |
+
+All four groups now meet their targets. The two mobile groups, which missed their line targets in October, gained 10.9 and 24.1 points of line coverage. The Build 102 candidate also passes all four gates (mobile 91.68% / 87.01% and 85.94% / 81.63%; backend 93.98% / 87.73% and 91.50% / 84.81%). Type checking, collector validation, Django system and migration checks, and the Android export passed; lint reports one unused-variable warning.
+
+![Mobile coverage groups, December 11](evidence/coverage-2026-12-11/mobile-groups.png)
+
+![Backend coverage groups, December 11](evidence/coverage-2026-12-11/backend-groups.png)
+
+Native reports: [mobile c8](evidence/coverage-2026-12-11/mobile-native.png) · [backend coverage.py](evidence/coverage-2026-12-11/backend-native.png) · group data: [mobile](evidence/coverage-2026-12-11/mobile-groups.json), [backend](evidence/coverage-2026-12-11/backend-groups.json). Reproduce with the [coverage commands](#coverage-on-main).
+
+### Beta testing — December 7–11, 2026
+
+**Setup.** The course assigned the same three testers as the alpha test. Testers installed the beta APK on their own Android phones beside the ONE Store app and used it during the week. Testers reported problems in the channel or through **Report a problem** (prefilled with the current screen from Build 101). Diagnostics (Firebase Analytics and Crashlytics: crashes, app-not-responding events, feature use, task outcomes and timing) are off by default and run only for testers who opt in. Events carry fixed names and outcomes, never recordings, slides, text or names.
+
+**Server telemetry.** The public service's database records what was actually used during the beta week. The counts include team members' own phones. [Full tables and method](evidence/beta-server-telemetry-2026-12-13.md)
+
+| Feature, December 7–11 | Count | Outcome |
+| --- | ---: | --- |
+| PDF decks uploaded | 27 | from 11 installations |
+| Rehearsal recordings | 64 | 63 completed (98%), 65 minutes of audio |
+| Live segment uploads | 143 | 143 transcribed (100%) |
+| Feedback v3 runs | 20 | 20 completed, 0 failed |
+| Feedback v3 model calls | 60 | 60 succeeded |
+| Q&A question sets generated | 20 | 19 completed, 1 waiting for slide profiles |
+| Spoken Q&A answers | 6 | 4 answer-feedback jobs completed |
+| Slide cue/profile jobs | 28 | 24 completed, 4 rejected by output validation |
+
+Use rose at the end of the week: 27 recordings on December 10 and 28 on December 11, the days before the poster deadline.
+
+**Response time.** AI feedback for a whole rehearsal finished in a median **11.2 s** (p90 41.4 s, n = 20); a single model call took a median 9.3 s (p95 27.6 s, n = 60). Request-level timing is logged per API container. The container was replaced on December 13 for Build 102, so request timing is available only for December 13, 00:05–11:03 KST: 1,445 requests, **0 server errors**, median 77 ms. 13 of the 15 most frequent routes meet the 500 ms target at p95. Overall p95 is 1,182 ms because two polling routes for AI cues and audience questions take a median 681 ms and 801 ms; these are the next performance target.
+
+**Tester feedback.** Two testers posted written beta reports in `#testing-team07`. Tester A used OutLoud to rehearse their own poster talk during the week.
+
+> “말한 내용의 전사 능력, 설명이 빠진 파트가 있을 때 해당 부분을 찾아주는 피드백은 실제로 크게 유용했습니다.” — Tester A
+>
+> “발표 자료에 대해 주어지는 질문도 실제로 나올만한 질문이어서 대비하는 데에 도움이 되었습니다.” — Tester A
+>
+> “내 발표를 문장 별로 다시 들을 수 있고, 슬라이드와 함께 보며 검토할 수 있다는 점에서 굉장히 유용했습니다.” — Tester B
+
+Both described the app as useful for real preparation. Strengths named: transcription accuracy, feedback that finds missing explanations, “try saying it like this” examples, realistic audience questions, and sentence-by-sentence playback beside the slide.
+
+### Beta findings and fixes
+
+| # | Finding (tester) | Change in the Build 102 candidate | Verification |
+| --- | --- | --- | --- |
+| BT1 | Overall Review could not scroll to its last lines (B). | Review pages 2+ scroll on Android ([`3444cf9`](https://github.com/snuhcs-course/swpp-2026-project-team-07/commit/3444cf9)); a drag that reaches the end of a scrolling box continues into the page swipe ([`be4fda5`](https://github.com/snuhcs-course/swpp-2026-project-team-07/commit/be4fda5)); feedback steps never cut mid-line ([`9b8f69a`](https://github.com/snuhcs-course/swpp-2026-project-team-07/commit/9b8f69a)). | Screen tests in CI; device retest by the team. |
+| BT2 | Slide feedback swipes became slow after many recordings (A). | Feedback is rebuilt only when its inputs change, cached reads survive unrelated writes, and finished results are not refetched on open ([`b0347c5`](https://github.com/snuhcs-course/swpp-2026-project-team-07/commit/b0347c5), [`4119646`](https://github.com/snuhcs-course/swpp-2026-project-team-07/commit/4119646)); slide thumbnails decode up front ([`750328f`](https://github.com/snuhcs-course/swpp-2026-project-team-07/commit/750328f)). | Unit and screen tests in CI. |
+| BT3 | Audience Q&A was hard to find (B). | Hint bars on the review pages name where each swipe goes, including Q&A ([`b4a9d19`](https://github.com/snuhcs-course/swpp-2026-project-team-07/commit/b4a9d19), [`abb3336`](https://github.com/snuhcs-course/swpp-2026-project-team-07/commit/abb3336), [`6b0d614`](https://github.com/snuhcs-course/swpp-2026-project-team-07/commit/6b0d614)). | Screen tests in CI. |
+| BT4 | Questions quoted one point and asked about another (B). | Questions stay on the point they quote ([`c294a5d`](https://github.com/snuhcs-course/swpp-2026-project-team-07/commit/c294a5d)). | Backend tests in CI; question quality not re-rated by testers. |
+| BT5 | Some gestures gave no immediate visual response (B). | Review pages and Listen back follow the finger and settle on a flick; swipe thresholds and transitions are consistent app-wide ([`4ae4bb5`](https://github.com/snuhcs-course/swpp-2026-project-team-07/commit/4ae4bb5), [`bcf5eba`](https://github.com/snuhcs-course/swpp-2026-project-team-07/commit/bcf5eba), [`83b61b2`](https://github.com/snuhcs-course/swpp-2026-project-team-07/commit/83b61b2), [`6b0d614`](https://github.com/snuhcs-course/swpp-2026-project-team-07/commit/6b0d614)). | Screen tests in CI. |
+| BT6 | Scores felt strict; after fixing one issue, new issues appeared (A). | Title and closing slides now have their own rubric ([`c294a5d`](https://github.com/snuhcs-course/swpp-2026-project-team-07/commit/c294a5d)). The content-slide rubric is unchanged. | Open: rubric calibration needs the human–AI score comparison (§3). |
+
+The candidate also closes three earlier design limitations: Back while recording now asks to save, discard or keep recording; deleting a presentation removes its server data ([`635abd5`](https://github.com/snuhcs-course/swpp-2026-project-team-07/commit/635abd5), [`650fe3d`](https://github.com/snuhcs-course/swpp-2026-project-team-07/commit/650fe3d)); and each phone is limited to two hours of transcribed audio per day ([`84a0ffa`](https://github.com/snuhcs-course/swpp-2026-project-team-07/commit/84a0ffa)).
+
+### Limits
+
+- Two of the three assigned beta testers posted written feedback. No formal post-beta interviews were held.
+- Crash, ANR and task-completion events exist only in the opt-in Firebase project; they are reported with the release decision in the Release Readiness Report.
+- Request-level timing for December 7–11 was lost with the replaced container; AI job durations for that week come from the database.
+- Beta fixes are verified by automated tests; no tester has rerun them on the candidate.
+
 ## Iteration 5 evidence update — December 4, 2026
 
 ### Cycle 2 UAT results and feedback
@@ -70,6 +164,8 @@ The `release/outloud-onestore-v99` source includes a new ONE Store app package a
 | Exercise portrait/landscape transitions and Settings return. | Rotate with a slow or failed slide-image load; confirm the correct slide and controls remain visible through the transition, then return from Settings with the footer available. | Automated source tests exist; no device result recorded. |
 | Check cold start and score/review states. | Confirm the empty-library view does not flash before saved presentations load, Home metrics remain aligned as scores change, and Review clearly says “Not recorded” when that slide has no audio. | Automated source tests exist; no device result recorded. |
 
+Outcome: ONE Store approved Build 99 and released it in South Korea on December 4, 16:53 KST. On December 6, the Build 100 test APK from ONEconsole was installed on a USB-connected Galaxy S25 and its checksum verified. The rows above were not run as a separate checklist; the beta week and the [final update](#final-evidence-update--december-13-2026) supersede them.
+
 ## Coverage on main
 
 GitHub Actions measures line and branch coverage and enforces the [four group targets](../../tools/coverage-policy.json). The mobile and backend jobs upload their coverage reports after the checks run.
@@ -94,7 +190,7 @@ python -m coverage html
 python ../tools/coverage_report.py backend --check
 ```
 
-Open `coverage/groups.html` in either directory for the targets and results. The archived Iteration 2 instructions and results below describe the October snapshot.
+Open `coverage/groups.html` in either directory for the targets and results. The latest results (December 11, all four groups passing) are in the [final update](#automated-tests-and-coverage). The archived Iteration 2 instructions and results below describe the October snapshot.
 
 ## Iteration 3 evidence update — November 5, 2026
 
@@ -189,6 +285,8 @@ Run CI on each push and pull request. Before merge, require mobile type/lint che
 ### Results
 
 Main CI passed on October 20. [October 22 coverage CI](https://github.com/snuhcs-course/swpp-2026-project-team-07/actions/runs/39718480282) passed the backend job; the mobile job failed its line-coverage targets. GitHub merge enforcement remains unverified.
+
+Final: [main CI on December 11](https://github.com/snuhcs-course/swpp-2026-project-team-07/actions/runs/48753899813) passed both jobs, including all four coverage gates.
 
 ## 2. Unit Testing & Integration Testing (starting from Iteration 2)
 
@@ -322,13 +420,15 @@ A separate October 22 run on `f1af9dd` reports **456 backend passes, 19 PostgreS
 
 Available Iteration 3 evidence is listed in the [reconciliation](evidence/iteration-3-reconciliation-2026-11-05.md); Iteration 4 scoring and timing evidence is summarized above and in the linked notes. Automated provider mocks test source references, failure states, retries and arithmetic; they do not establish semantic correctness. The Iteration 4 repeated-rubric comparison is exploratory, and the synthetic pipeline benchmark does not measure score accuracy or end-to-end production latency. Full AI evaluation must record language, source/build, sample size, supported/unsupported suggestions, missed issues, unavailable results, repeat-score consistency and human usefulness. Numerical acceptance thresholds remain unset.
 
+In production use during the beta week, all 20 Feedback v3 runs and all 60 model calls completed, and all 74 Live per-slide assessments completed. Output validation rejected 4 of 28 slide-cue jobs (`invalid_descriptions`) instead of saving their output. Two beta testers found the feedback's missing-point detection and the audience questions useful; one found scores strict. [Beta telemetry](evidence/beta-server-telemetry-2026-12-13.md)
+
 ## 4. Acceptance Testing (starting from Iteration 3)
 
-Use the unchanged acceptance criteria and [Story-to-Test Matrix](story-test-matrix.md) to record each case's build, device/OS, tester, steps, expected/actual result and evidence. Prioritize import/settings, recording and repeated visits, disclosure timing, playback/precise seeking, Redo/Keep/Overwrite, recovery and restart persistence, Q&A, large text and TalkBack. Keep incomplete deletion, spoken summaries, full comparison and stop/save/discard criteria open. Iteration 4 has bounded phone evidence and a November 16 UAT practice, but no complete acceptance run or calibrated scoring/usefulness acceptance is established.
+Use the unchanged acceptance criteria and [Story-to-Test Matrix](story-test-matrix.md) to record each case's build, device/OS, tester, steps, expected/actual result and evidence. Prioritize import/settings, recording and repeated visits, disclosure timing, playback/precise seeking, Redo/Keep/Overwrite, recovery and restart persistence, Q&A, large text and TalkBack. Keep incomplete deletion, spoken summaries, full comparison and stop/save/discard criteria open. Iteration 4 has bounded phone evidence and a November 16 UAT practice, but no complete acceptance run or calibrated scoring/usefulness acceptance is established. In Cycle 2 (Iteration 5), two testers accepted 63/76 and 68/76 steps; results and follow-ups are in the [Iteration 5 update](#iteration-5-evidence-update--december-4-2026). The human–AI score comparison remains open.
 
 ## 5. Alpha & Beta Testing (Iteration 5)
 
-Cycle 2 UAT and Alpha testing results are summarized in the Iteration 5 evidence update above. No Beta testing results were present in the reviewed workbook.
+Alpha testing (November 30) and Cycle 2 UAT results are in the [Iteration 5 evidence update](#iteration-5-evidence-update--december-4-2026). Beta testing (December 7–11): release, participants, server telemetry, tester feedback and triage are in the [final update](#beta-testing--december-711-2026).
 
 ## Supplementary Manual Testing
 
