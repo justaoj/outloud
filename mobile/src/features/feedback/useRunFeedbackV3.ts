@@ -84,7 +84,9 @@ function fetchedRecently(api: string, t: Target): boolean {
   const run = readSavedRun(api, t.id, t.contextId);
   // Build 102 (John): a finished, current result saved on the phone is final, so opening a page never asks the server
   // again (no reload). Unfinished, failed or outdated runs still check, and Refresh always does.
-  if (run?.status === 'completed' && !feedbackRunOutdated(run) && !feedbackRunHasFailures(run)) return true;
+  // Build 152: a run whose overall score was withheld can still gain one on the server (the more-than-half rule), so it
+  // is checked again on open.
+  if (run?.status === 'completed' && !feedbackRunOutdated(run) && !feedbackRunHasFailures(run) && !run.scores?.withheld?.length) return true;
   return false;
 }
 

@@ -408,6 +408,33 @@ class PipelineTests(TestCase):
         # The audience is part of every slide's input, so every slide is graded again.
         self.assertEqual(sorted(c[1] for c in self.calls if c[0] == 'slide'), [1, 1, 2, 2])
 
+    def test_one_time_rescore_gives_old_withheld_runs_an_overall_score(self):
+        # Build 152 (John): a run withheld under the old every-slide rule gets its whole-talk part once; a scored run
+        # is left alone.
+        from io import StringIO
+        from django.core.management import call_command
+        with self.fake():
+            self.post()
+        run = FeedbackRun.objects.get()
+        result = dict(run.result)
+        result['whole'] = {'status': 'not_recorded', 'reason': 'presentation_incomplete'}
+        result['scores'] = pipeline.score(result)
+        FeedbackRun.objects.filter(pk=run.pk).update(result=result)
+        self.assertIsNone(self.get().json()['scores']['overall'])
+        out = StringIO()
+        call_command('rescore_partial_presentations', '--dry-run', stdout=out)
+        self.assertIn('1 run(s) found', out.getvalue())
+        self.calls.clear()
+        with self.fake(), self.captureOnCommitCallbacks(execute=True):
+            call_command('rescore_partial_presentations', stdout=StringIO())
+        self.assertEqual(self.calls, [('whole', None)])
+        self.assertEqual(self.get().json()['scores']['overall'], 67)
+        self.calls.clear()
+        with self.fake(), self.captureOnCommitCallbacks(execute=True):
+            call_command('rescore_partial_presentations', stdout=out)
+        self.assertEqual(self.calls, [])
+        self.assertIn('0 run(s) queued', out.getvalue())
+
     def test_unvisited_slide_withholds_the_overall_score(self):
         self.attempt.slide_events = [{'slide_index': 0, 'at_ms': 0}, {'slide_index': 1, 'at_ms': 3000}]
         self.attempt.save()
