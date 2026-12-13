@@ -87,6 +87,7 @@ test('a failed read opens this rehearsal’s saved question and answer without t
  let renderer;
  try{
   await act(async()=>{renderer=create(React.createElement(QAScreen));});
+  await act(async()=>action(renderer,'View answer review').props.onPress());
   assert.match(text(renderer),/What is the timing of the pilot/);assert.doesNotMatch(text(renderer),/How was the weather/);
   assert.ok(action(renderer,'Play your recorded answer'));assert.match(text(renderer),/Saved Q&A/);
   assert.equal(renderer.root.findAllByType('record-button').length,0);

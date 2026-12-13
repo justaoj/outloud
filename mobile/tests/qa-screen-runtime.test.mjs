@@ -116,6 +116,8 @@ test('a swipe over answer review keeps the panel visible and selects the next qu
  let r;
  try{
   await act(async()=>{r=create(React.createElement(QAScreen));});
+  // Build 147 (John): Q&A opens on the question; the saved answer's review is one tap away.
+  await act(async()=>button(r,'View answer review').props.onPress());
   const pan=r.root.findByType(PanView),event={nativeEvent:{pageY:300}},gesture={dx:-110,dy:5};
   const resultScroll=r.root.findAllByType('scroll').find(node=>node.props.contentContainerStyle);
   await act(async()=>resultScroll.props.onScroll({nativeEvent:{contentOffset:{y:90}}}));
@@ -413,6 +415,8 @@ test('a Korean source question and English follow-up both speak in selected Engl
   return Response.json({id:'2'.repeat(64),language:'en',state:'completed',translations:Object.fromEntries(Object.entries(request.fields).map(([k,v])=>[k,k.endsWith('.question')?'What is the evidence?':v]))});};
  try{
   await act(async()=>{r=create(React.createElement(QAScreen));});
+  // Build 147 (John): Q&A opens on the question; the saved answer's review is one tap away.
+  await act(async()=>button(r,'View answer review').props.onPress());
   assert.equal(runtime.speeches.length,0,'an already answered question is not automatically replayed');
   // OpenAI Codex, Iteration 4 (2026-11-21): the follow-up button opens its own question page.
   await act(async()=>button(r,'Open follow-up page').props.onPress());
@@ -501,6 +505,8 @@ test('Scribe consent Cancel keeps a saved answer and Continue submits that same 
  const byText=text=>r.root.findAllByType('pressable').find(n=>n.findAllByType('text').some(t=>t.children.join('').includes(text)));
  try{
   await act(async()=>{r=create(React.createElement(QAScreen));});
+  // Build 147 (John): Q&A opens on the question; the saved answer's review is one tap away.
+  await act(async()=>button(r,'View answer review').props.onPress());
   await act(async()=>byText('Couldn’t review this answer').props.onPress());
   assert.ok(byText('Continue'),JSON.stringify({requests,saved:readQaV2(API_URL,'runtime-deck',cached.jobId).answers,text:r.root.findAllByType('text').map(n=>n.children.join(''))}));assert.ok(requests.every(q=>q.method==='GET'));
   await act(async()=>byText('Cancel').props.onPress());
@@ -569,6 +575,8 @@ test('swiping down from an answer result quickly reveals its question and trunca
  try{
   await act(async()=>{r=create(React.createElement(ReportViewContext.Provider,{value:register},
    React.createElement(QAScreen),React.createElement(ReportProblemButton,{getLocation:()=>location})));});
+  // Build 147 (John): Q&A opens on the question; the saved answer's review is one tap away.
+  await act(async()=>button(r,'View answer review').props.onPress());
   const report=button(r,'Report a problem');
   assert.ok(button(r,'Play your recorded answer'));
   assert.ok(report,'the report button is available on answer results');
@@ -638,4 +646,22 @@ test('swiping down from an answer result quickly reveals its question and trunca
   assert.ok(button(r,'View answer review'),'Android Back from the result returns to its question');
   assert.deepEqual(runtime.routes,[]);
  }finally{runtime.deferTimings=false;runtime.finishTimings();if(r)await act(async()=>r.unmount());}
+});
+
+// Build 147 (John): an answered question opens on the question; swipe up (or the card) opens its review.
+test('Q&A opens on an answered question and a swipe up opens its review',async()=>{
+ const cached=setup();
+ const answer={audioUri:'file:///synthetic-answer.m4a',durationMs:20000,status:'done',at:'2026-01-01T00:00:00Z',
+  result:{verdict:'answered',did:'Direct answer',evidence:'Relevant example',clarify:'One detail',
+   transcript:{text:'A recorded answer.',words:[]},duration_ms:20000}};
+ saveQaV2(API_URL,'runtime-deck',cached.jobId,{...cached,answers:{'0-0':answer}});
+ let r;
+ try{
+  await act(async()=>{r=create(React.createElement(QAScreen));});
+  assert.equal(button(r,'Play your recorded answer'),undefined,'the review is not open');
+  assert.ok(r.root.findAllByType('text').some(n=>n.children.join('')==='Answer review'),'the hint bar offers the review');
+  const pan=r.root.findByType(PanView),event={nativeEvent:{pageY:780}};
+  await act(async()=>{assert.equal(pan.props.onMoveShouldCapture(event,{dx:0,dy:-40}),true);pan.props.onMove(event,{dx:0,dy:-160});pan.props.onRelease(event,{dx:0,dy:-160,vx:0,vy:0});});
+  assert.ok(button(r,'Play your recorded answer'),'the review is open');
+ }finally{if(r)await act(async()=>r.unmount());}
 });
