@@ -1,5 +1,9 @@
 # OutLoud · Team 07
 
+> **Personal mirror** of [snuhcs-course/swpp-2026-project-team-07](https://github.com/snuhcs-course/swpp-2026-project-team-07), the official repository of SNU SWPP 2026 Team 07. Issues and pull requests live there.
+>
+> **My role (최재원 / JJ):** mobile app UI/UX: the gesture-first redesign and UI overhaul, the rehearsal and review screens, the eight-page bilingual tutorial, the app icon, and local PDF import with the practice viewer.
+
 OutLoud is an Android app for rehearsing presentations. Import your PDF slides, rehearse out loud, and get feedback and a score for every slide. Redo just the slide that needs work and keep the better take, then practice the questions your audience is likely to ask.
 
 **Final release:** Build 155 (version 0.1.0), commit [`fbca099`](https://github.com/snuhcs-course/swpp-2026-project-team-07/commit/fbca09939a3540ae2d01f7bfe53a25f916f7fafa) · [Download the APK](https://github.com/snuhcs-course/swpp-2026-project-team-07/releases/tag/outloud-final-v155-20261213) · [ONE Store](https://m.onestore.co.kr/v2/ko-kr/app/0001013865) · Android 7.0 (API 24) or later
