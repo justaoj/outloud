@@ -1,1 +1,8 @@
 OutLoud_Design_Documentation.pdf binary
+
+# Language statistics: count the app's source code, not its test suites
+backend/**/test_*.py linguist-detectable=false
+backend/**/tests/** linguist-detectable=false
+mobile/tests/** linguist-detectable=false
+**/*.test.ts linguist-detectable=false
+**/*.test.tsx linguist-detectable=false
